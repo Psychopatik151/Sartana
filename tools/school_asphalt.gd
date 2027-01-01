@@ -9,7 +9,7 @@ const YAW := -1.2501
 const BLOCKS := [[-30.70, 29.98, 11.09, 22.83], [-24.62, 24.65, -11.82, 11.19], [-30.66, 30.04, -22.83, -11.72], [-33.65, -24.0, -6.95, 6.65], [24.0, 33.65, -6.95, 6.65]]
 ## Крыльца задних дверей: вокруг них дорожка шире. У боковых дверей плиты короче дорожки.
 const PORCHES := [[17.76, 22.08, -25.09, -22.0], [-22.70, -18.38, -25.09, -22.0]]
-const WIDTH := 2.0  # дорожка у стен, как прежняя отмостка: доходит ровно до плитки площади
+const WIDTH := 7.0  # от стены до наружного края, у входа сохраняем плитку
 const ROUND_PORCH := 1.0
 const NICHE := 0.5  # узкие углы между корпусами заасфальтированы целиком
 ## Площадь перед школой и плитка у входа, в метрах от входа: вдоль фасада на юг и к улице.
@@ -61,6 +61,23 @@ func _init(height: Callable, old: Callable, road_line: PackedVector2Array) -> vo
 		var side := (road_line[mini(i + 1, road_line.size() - 1)] - road_line[maxi(i - 1, 0)]).normalized().orthogonal() * ROAD_HALF
 		left.append(road_line[i] + side)
 		right.append(road_line[i] - side)
+	# Заполняем двор до ближнего края проезда, включая оба крыльца.
+	var along := Vector2(cos(YAW), -sin(YAW))
+	var across := Vector2(-along.y, along.x)
+	var start := float(BLOCKS[2][0]) - WIDTH
+	var end := float(BLOCKS[2][1]) + WIDTH
+	var yard := PackedVector2Array([CENTRE + along * start - across * 25.0])
+	for i in range(1, right.size()):
+		var offset := (right[i] - CENTRE).dot(along)
+		if offset < start:
+			continue
+		if yard.size() == 1:
+			var prev := (right[i - 1] - CENTRE).dot(along)
+			yard.append(right[i - 1].lerp(right[i], inverse_lerp(prev, offset, start)))
+		yard.append(right[i])
+	yard.append(CENTRE + along * end - across * (22.83 + WIDTH))
+	yard.append(CENTRE + along * end - across * 25.0)
+	walk = _join(walk, yard)
 	right.reverse()
 	road = left + right
 
@@ -92,7 +109,7 @@ func road_mesh() -> Mesh:
 
 
 func walk_mesh() -> Mesh:
-	return _drape(walk, [school, entrance], "asphalt_walk")
+	return _drape(walk, [school, entrance, square], "asphalt_walk")
 
 
 ## Бордюр дороги и дорожки. Дорожки из плитки у стыка проходят без камней, съезды на щебень утоплены.
@@ -106,6 +123,8 @@ func kerb_mesh(paths: Array, crossings: Array) -> Mesh:
 		if i == road.size() - 1:  # со стороны Жовтневой асфальт переходит в асфальт
 			continue
 		_edge(tool, a, b, road, func(p: Vector2) -> float:
+			if _signed(p, walk) < 0.15:
+				return 0.0
 			if p.distance_to(GATE) < 4.2 or p.y < GATE.y or p.y > ROAD_END - 0.6:
 				return KERB_LOW
 			for line: PackedVector2Array in crossings:
@@ -114,14 +133,14 @@ func kerb_mesh(paths: Array, crossings: Array) -> Mesh:
 			return KERB_ROAD)
 	for i in walk.size():
 		_edge(tool, walk[i], walk[(i + 1) % walk.size()], walk, func(p: Vector2) -> float:
-			if _signed(p, square) < 0.25:
+			if _signed(p, square) < 0.25 or _signed(p, road) < 0.15:
 				return 0.0
 			for path: Array in paths:
 				if _to_line(p, path[0]) < path[1] / 2.0 + 0.3:
 					return 0.0
 			return KERB_WALK)
 	tool.generate_normals()
-	tool.set_material(load("res://assets/materials/kerb_grey.tres"))
+	tool.set_material(load("res://assets/materials/kerb_white.tres"))
 	return tool.commit()
 
 

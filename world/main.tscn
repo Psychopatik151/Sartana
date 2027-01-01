@@ -1,4 +1,8 @@
 [gd_scene format=3]
+[ext_resource type="Script" path="res://scripts/school_market.gd" id="19_market"]
+[ext_resource type="Script" path="res://scripts/audio/school_bell.gd" id="18_bell"]
+[ext_resource type="Script" path="res://scripts/street_night.gd" id="17_night"]
+[ext_resource type="PackedScene" path="res://world/shop_front.tscn" id="16_store"]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/car_2103.tscn" id="7_car"]
@@ -18,6 +22,8 @@
 [ext_resource type="Script" path="res://scripts/day_cycle.gd" id="12_day"]
 [ext_resource type="PackedScene" path="res://world/school_gate.tscn" id="13_gate"]
 [ext_resource type="PackedScene" path="res://world/school_toilet.tscn" id="12_toilet"]
+
+[ext_resource type="PackedScene" path="res://world/school_plaque.tscn" id="15_plaque"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.29, 0.5, 0.78, 1)
@@ -69,6 +75,10 @@ region_size = 512
 data_directory = "res://world/terrain"
 material = SubResource("TerrainMat")
 assets = ExtResource("3_assets")
+
+[node name="SchoolPlaque" parent="." instance=ExtResource("15_plaque")]
+position = Vector3(407.2, 14.266, 278.17)
+rotation = Vector3(0, -1.2501, 0)
 
 [node name="StreetKurkchi" parent="." instance=ExtResource("4_street")]
 
@@ -125,3 +135,23 @@ offset_top = 20.0
 theme_override_constants/outline_size = 6
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 22
+
+[node name="ShopFront" parent="." instance=ExtResource("16_store")]
+position = Vector3(324.75, 13.559, 375.63)
+rotation = Vector3(0, -2.8973, 0)
+
+[node name="StreetNight" type="Node" parent="."]
+script = ExtResource("17_night")
+
+[node name="SchoolBell" type="AudioStreamPlayer3D" parent="."]
+position = Vector3(384.7, 19.8, 285.1)
+unit_size = 27.0
+max_distance = 175.0
+max_db = -3.0
+volume_db = -3.0
+script = ExtResource("18_bell")
+
+[node name="SchoolMarket" type="Node3D" parent="."]
+position = Vector3(348, 13.5, 297)
+rotation = Vector3(0, -1.25, 0)
+script = ExtResource("19_market")

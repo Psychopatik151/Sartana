@@ -44,6 +44,8 @@ func _initialize() -> void:
 				var at := p + along * corner.x * TOILET_HALF.x + out * corner.y * TOILET_HALF.y
 				print("земля под туалетом ", _height(at))
 				node.position.y = maxf(node.position.y, snappedf(_height(at), 0.001))
+		if item[1].begins_with("school_bag_"):
+			node.position.y = block.position.y + 0.445  # на верхней плоскости блока
 		node.rotation.y = snappedf(south + deg_to_rad(item[4]), 0.001)
 		node.name = item[0]
 		root.add_child(node, true)

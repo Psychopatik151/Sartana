@@ -229,7 +229,7 @@ paint = []
 for at in crossings:
     p, q = main_line.interpolate(at - .5), main_line.interpolate(at + .5)
     dx, dz = q.x - p.x, q.y - p.y
-    for k in range(-9, 4):  # минус: к школе
+    for k in range(-9, 5):  # минус: к школе
         cx, cz = (p.x + q.x) / 2 - dz * k, (p.y + q.y) / 2 + dx * k
         paint.append(LineString([(cx - dx * 2, cz - dz * 2), (cx + dx * 2, cz + dz * 2)]).buffer(.22, cap_style="flat"))  # осевой линии нет, только переходы
 
@@ -237,6 +237,8 @@ for at in crossings:
 
 def reach_west(s):
     """Край асфальта Куркчі со стороны домов, метры от старой оси. У школы улица шире и сдвинута к школе."""
+    if -7.3 < s - cross_at < 16.3:  # асфальт доходит до парковки магазина
+        return 4.6
     return 4.5 - 1.0 * wide_part(s)
 
 
@@ -249,8 +251,8 @@ def walk_west(s):
     return 6.6 + .45 * wide_part(s)
 
 
-def shop_plot(a=-6.5, b_=7.0, near=7.05, far=23.0):
-    """Участок магазина напротив ворот школы, сам магазин в world/shop.tscn: вдоль улицы от перехода и вглубь от оси."""
+def shop_plot(a=-7.3, b_=16.3, near=4.55, far=36.0):
+    """Магазин с парковкой напротив ворот школы строит scripts/school_market.gd: вдоль улицы от перехода и вглубь от оси."""
     return Polygon([(348 + .3163 * u - .9487 * v, 297 + .9487 * u + .3163 * v) for u, v in ((a, near), (b_, near), (b_, far), (a, far))])
 
 
@@ -471,7 +473,7 @@ for x, z in ((366, 372), (340, 255)):
     s = main_line.project(Point(x, z))
     px, pz, dx, dz = at_line(main_line, s)
     side = 1 if (x - px) * dz - (z - pz) * dx > 0 else -1  # 1: восток
-    back = reach_east(s) + 1.75 if side > 0 else 8.6  # на западной стороне остановка стоит за тротуаром
+    back = reach_east(s) + 1.75 if side > 0 else 8.2  # на западной стороне остановка стоит за тротуаром
     put("props/bus_stop", px + side * dz * back, pz - side * dx * back, facing(-side * dz, side * dx), group="Остановки")
     stops.append((px + side * dz * 6.4, pz - side * dx * 6.4))
 for at in crossings[:1]:
@@ -521,7 +523,7 @@ for k in range(3):
 west = main_line.offset_curve(7.9)
 pipe = west.intersection(region).difference(unary_union(
     [l.buffer(w + 4) for n, l, w in roads if "Куркчі" not in (n or "")] + [publics, apron, gravel.buffer(1)]
-    + [shop_plot(-6.8, 7.3)] + [Point(x, z).buffer(1) for x, z, *_ in poles] + [Point(x, z).buffer(4) for x, z in stops]))
+    + [Point(x, z).buffer(1) for x, z, *_ in poles] + [Point(x, z).buffer(4) for x, z in stops]))
 
 
 def fillet(points, r=.14, n=4):
@@ -566,14 +568,21 @@ def tube(verts, faces, points, r, n=8):
 
 pipe_v, pipe_f = [], []
 over_gate, low = 4.1, 2.35
+tall_posts = []
 for g in segments(pipe):
     if g.length < 14:
         continue
     g = g.simplify(.15)
     spans = []  # над воротами труба поднимается П-образно
+    over_shop = [g.project(Point(348 + .3163 * u - .9487 * 7.9, 297 + .9487 * u + .3163 * 7.9)) for u in (-7.6, 1.2, 8.9, 16.6)]
+    if over_shop[-1] - over_shop[0] > 20:  # арка над всем въездом к магазину, на двух высоких стойках
+        spans.append([over_shop[0], over_shop[-1]])
+        for v in over_shop[1:-1]:
+            q = g.interpolate(v)
+            tall_posts.append((q.x, q.y))
     for q in gates:
         c = q.centroid
-        if g.distance(c) < 2:
+        if g.distance(c) < 2 and not SHOP.contains(c):
             m = g.project(c)
             spans.append([m - 2.9, m + 2.9])
     spans.sort()
@@ -609,6 +618,11 @@ for g in segments(pipe):
             path.append(at(v, over_gate if any(a < v < b_ for a, b_ in merged) else low))
     path.append(at(g.length, -.6))
     tube(pipe_v, pipe_f, fillet(path), .045)
+    for x, z in tall_posts:
+        y = level(g.project(Point(x, z))) + over_gate
+        tube(pipe_v, pipe_f, [(x, height(x, z) - .8, z), (x, y - .03, z)], .04, 8)
+        walls.append([round(q, 3) for q in (x, y - 2.0, z, 0, .1, 4.3)])
+    tall_posts.clear()
     for v in stations:
         if 0 < v < g.length and not any(a < v < b_ for a, b_ in merged):
             x, y, z = at(v, low)
@@ -740,7 +754,7 @@ stop_pads = []
 for x, z in stops:
     px, pz, dx, dz = at_line(main_line, main_line.project(Point(x, z)))
     side = 1 if (x - px) * dz - (z - pz) * dx > 0 else -1
-    near, far = (reach_east(main_line.project(Point(x, z))) - .5, 13.3) if side > 0 else (3, 10.3)
+    near, far = (reach_east(main_line.project(Point(x, z))) - .5, 13.3) if side > 0 else (3, 9.9)
     stop_pads.append(Polygon([(px + side * dz * o + dx * t, pz - side * dx * o + dz * t) for o, t in ((near, -3.4), (far, -3.4), (far, 3.4), (near, 3.4))]))
 walls_near = unary_union([houses.buffer(.35), school_yard.buffer(.15)])
 west_walk = band(walk_west, lambda v: 0).intersection(region)
@@ -765,7 +779,7 @@ for g in [q for q in gates[:-1] if not SHOP.contains(q.centroid)]:  # после
         tracks.append(slab(reach, n, -.4))
 drives = unary_union(drives).difference(unary_union([wide.buffer(.02), houses.buffer(.1)]))
 tracks = unary_union(tracks).difference(unary_union([wide, walk, drives, houses.buffer(.1)]))
-walk = walk.difference(drives)
+walk = walk.difference(unary_union([drives, SHOP]))
 
 # обочина с рваным краем: щебень наезжает на асфальт и на траву
 def ragged(line, low, high, step=.9):
@@ -781,7 +795,8 @@ def ragged(line, low, high, step=.9):
 edges = segments(wide.boundary.intersection(inside)) if wide.boundary.geom_type != "LineString" else [wide.boundary]
 shoulder = unary_union([ragged(e, .08, .5) for e in edges]).union(
     wide.buffer(WALK - .1).difference(wide).intersection(walk.buffer(1)))
-knots_in = unary_union([drives.buffer(.1), *links, *stop_pads, front_yard.buffer(.1)])
+shoulder = shoulder.difference(SHOP.buffer(.05))
+knots_in = unary_union([drives.buffer(.1), shop_plot(-7.1, 16.1, 3.4, 5), *links, *stop_pads, front_yard.buffer(.1)])
 road = wide.intersection(inside).difference(unary_union([shoulder.difference(knots_in), houses.buffer(.3)]))
 shoulder = shoulder.difference(unary_union([road, walk, drives, paving, houses.buffer(.2)]))
 asphalt_yard = asphalt.difference(unary_union([wide, walk, *[f.buffer(1.15) for f in foot]]).buffer(.01))  # отмостка и прочее
@@ -864,7 +879,7 @@ def tidy(g):
     return [q for q in segments(line_merge(unary_union(segments(g)))) if q.length > .35]
 
 
-open_way = unary_union([drives.buffer(.02), *links, front_yard, service_cut, paving.buffer(.05)])
+open_way = unary_union([drives.buffer(.02), SHOP, *links, front_yard, service_cut, paving.buffer(.05)])
 stone_w = wide.buffer(WALK - .09).boundary.intersection(walk.buffer(.25)).difference(unary_union([open_way, *[l.buffer(.9) for l in foot]]))
 for q in tidy(stone_w):
     kerb(q, "kerb_white", .09, .145, .95)
@@ -941,6 +956,10 @@ for model, rows in pieces.items():
     pieces[model] = [r for r in rows if not SHOP.contains(Point(r[0] + half * math.cos(r[3]), r[2] - half * math.sin(r[3])))]
 cut_walls = []
 for w_ in walls:
+    if w_[4] <= .1:  # стойки газовой трубы
+        if w_[5] > 4 or not SHOP.contains(Point(w_[0], w_[2])):
+            cut_walls.append(w_)
+        continue
     cx, cy, cz, a, size, tall = w_
     ux, uz = math.cos(a) * size / 2, -math.sin(a) * size / 2
     line = LineString([(cx - ux, cz - uz), (cx + ux, cz + uz)])
