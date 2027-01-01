@@ -1,0 +1,223 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://world/football_pitch/turf.res" id="1_velu7"]
+[ext_resource type="Shape3D" path="res://world/football_pitch/turf_shape.res" id="2_us6o6"]
+[ext_resource type="ArrayMesh" path="res://world/football_pitch/kerb.res" id="3_3pt7l"]
+[ext_resource type="PackedScene" path="res://assets/models/pitch/goal_mini.glb" id="4_rbw6a"]
+[ext_resource type="PackedScene" path="res://assets/models/pitch/fence_corner.glb" id="5_vndkk"]
+[ext_resource type="PackedScene" path="res://assets/models/pitch/fence_panel_high.glb" id="6_hxp5f"]
+[ext_resource type="PackedScene" path="res://assets/models/pitch/fence_panel.glb" id="7_7v4e2"]
+[ext_resource type="PackedScene" path="res://assets/models/pitch/fence_wicket.glb" id="8_kqpt1"]
+[ext_resource type="PackedScene" path="res://assets/models/pitch/wicket_leaf.glb" id="9_afiro"]
+[ext_resource type="PackedScene" path="res://assets/models/pitch/lamp_mast.glb" id="10_jp6xb"]
+
+[node name="FootballPitch" type="Node3D" unique_id=2003820258]
+transform = Transform3D(0.9779057, 0, 0.20904669, 0, 1, 0, -0.20904669, 0, 0.9779057, 512.7, 14.206, 335.15)
+
+[node name="Газон" type="MeshInstance3D" parent="." unique_id=1956226768]
+cast_shadow = 0
+mesh = ExtResource("1_velu7")
+
+[node name="Опора" type="StaticBody3D" parent="Газон" unique_id=1171340971]
+
+[node name="Форма" type="CollisionShape3D" parent="Газон/Опора" unique_id=1450354159]
+shape = ExtResource("2_us6o6")
+
+[node name="Бордюр" type="MeshInstance3D" parent="." unique_id=447702304]
+mesh = ExtResource("3_3pt7l")
+
+[node name="Ворота" parent="." unique_id=1116402369 instance=ExtResource("4_rbw6a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.136, -20)
+
+[node name="Ворота2" parent="." unique_id=675692539 instance=ExtResource("4_rbw6a")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, -0.13, 20)
+
+[node name="Забор" type="Node3D" parent="." unique_id=1236588695]
+
+[node name="Угол" parent="Забор" unique_id=1322413464 instance=ExtResource("5_vndkk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.25, -0.214, -21.25)
+
+[node name="Секция" parent="Забор" unique_id=1707051104 instance=ExtResource("6_hxp5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.25, -0.173, -21.25)
+
+[node name="Секция2" parent="Забор" unique_id=1903720995 instance=ExtResource("6_hxp5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.75, -0.095, -21.25)
+
+[node name="Секция3" parent="Забор" unique_id=317421898 instance=ExtResource("6_hxp5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.25, -0.023, -21.25)
+
+[node name="Секция4" parent="Забор" unique_id=2085382018 instance=ExtResource("6_hxp5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.75, 0.042, -21.25)
+
+[node name="Секция5" parent="Забор" unique_id=1788226102 instance=ExtResource("6_hxp5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.25, 0.098, -21.25)
+
+[node name="Секция6" parent="Забор" unique_id=1441033200 instance=ExtResource("6_hxp5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, 0.147, -21.25)
+
+[node name="Секция7" parent="Забор" unique_id=491556572 instance=ExtResource("6_hxp5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 0.187, -21.25)
+
+[node name="Секция8" parent="Забор" unique_id=159449367 instance=ExtResource("6_hxp5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.25, 0.219, -21.25)
+
+[node name="Секция9" parent="Забор" unique_id=1630179394 instance=ExtResource("6_hxp5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 0.244, -21.25)
+
+[node name="Угол2" parent="Забор" unique_id=583582 instance=ExtResource("5_vndkk")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 11.25, 0.254, -21.25)
+
+[node name="Секция10" parent="Забор" unique_id=1879550178 instance=ExtResource("7_7v4e2")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 11.25, 0.253, -21.25)
+
+[node name="Секция11" parent="Забор" unique_id=513649888 instance=ExtResource("7_7v4e2")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 11.25, 0.249, -18.75)
+
+[node name="Секция12" parent="Забор" unique_id=75876503 instance=ExtResource("7_7v4e2")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 11.25, 0.241, -16.25)
+
+[node name="Секция13" parent="Забор" unique_id=910441936 instance=ExtResource("7_7v4e2")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 11.25, 0.231, -13.75)
+
+[node name="Секция14" parent="Забор" unique_id=1242867147 instance=ExtResource("7_7v4e2")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 11.25, 0.218, -11.25)
+
+[node name="Секция15" parent="Забор" unique_id=281013399 instance=ExtResource("7_7v4e2")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 11.25, 0.203, -8.75)
+
+[node name="Секция16" parent="Забор" unique_id=586033621 instance=ExtResource("7_7v4e2")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 11.25, 0.185, -6.25)
+
+[node name="Секция17" parent="Забор" unique_id=1330466558 instance=ExtResource("7_7v4e2")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 11.25, 0.166, -3.75)
+
+[node name="Секция18" parent="Забор" unique_id=532514269 instance=ExtResource("7_7v4e2")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 11.25, 0.144, -1.25)
+
+[node name="Секция19" parent="Забор" unique_id=1126489966 instance=ExtResource("7_7v4e2")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 11.25, 0.121, 1.25)
+
+[node name="Секция20" parent="Забор" unique_id=1651237588 instance=ExtResource("7_7v4e2")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 11.25, 0.096, 3.75)
+
+[node name="Секция21" parent="Забор" unique_id=627810923 instance=ExtResource("7_7v4e2")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 11.25, 0.07, 6.25)
+
+[node name="Секция22" parent="Забор" unique_id=973401507 instance=ExtResource("7_7v4e2")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 11.25, 0.041, 8.75)
+
+[node name="Секция23" parent="Забор" unique_id=919692574 instance=ExtResource("7_7v4e2")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 11.25, 0.012, 11.25)
+
+[node name="Секция24" parent="Забор" unique_id=835064084 instance=ExtResource("7_7v4e2")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 11.25, -0.019, 13.75)
+
+[node name="Секция25" parent="Забор" unique_id=1551166305 instance=ExtResource("7_7v4e2")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 11.25, -0.051, 16.25)
+
+[node name="Секция26" parent="Забор" unique_id=1364505840 instance=ExtResource("7_7v4e2")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 11.25, -0.084, 18.75)
+
+[node name="Угол3" parent="Забор" unique_id=1806006266 instance=ExtResource("5_vndkk")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 11.25, -0.101, 21.25)
+
+[node name="Секция27" parent="Забор" unique_id=44820571 instance=ExtResource("6_hxp5f")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 11.25, -0.106, 21.25)
+
+[node name="Секция28" parent="Забор" unique_id=929876964 instance=ExtResource("6_hxp5f")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 8.75, -0.118, 21.25)
+
+[node name="Секция29" parent="Забор" unique_id=922525952 instance=ExtResource("6_hxp5f")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 6.25, -0.134, 21.25)
+
+[node name="Секция30" parent="Забор" unique_id=1829713250 instance=ExtResource("6_hxp5f")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 3.75, -0.156, 21.25)
+
+[node name="Секция31" parent="Забор" unique_id=471063602 instance=ExtResource("6_hxp5f")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 1.25, -0.184, 21.25)
+
+[node name="Секция32" parent="Забор" unique_id=1866233746 instance=ExtResource("6_hxp5f")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -1.25, -0.216, 21.25)
+
+[node name="Секция33" parent="Забор" unique_id=108921336 instance=ExtResource("6_hxp5f")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -3.75, -0.252, 21.25)
+
+[node name="Секция34" parent="Забор" unique_id=1600071017 instance=ExtResource("6_hxp5f")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -6.25, -0.293, 21.25)
+
+[node name="Секция35" parent="Забор" unique_id=1079188508 instance=ExtResource("6_hxp5f")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -8.75, -0.338, 21.25)
+
+[node name="Угол4" parent="Забор" unique_id=424640665 instance=ExtResource("5_vndkk")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -11.25, -0.361, 21.25)
+
+[node name="Секция36" parent="Забор" unique_id=521836303 instance=ExtResource("7_7v4e2")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -11.25, -0.355, 21.25)
+
+[node name="Секция37" parent="Забор" unique_id=1546958675 instance=ExtResource("7_7v4e2")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -11.25, -0.343, 18.75)
+
+[node name="Секция38" parent="Забор" unique_id=127910510 instance=ExtResource("7_7v4e2")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -11.25, -0.332, 16.25)
+
+[node name="Калитка" parent="Забор" unique_id=1003828530 instance=ExtResource("8_kqpt1")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -11.25, -0.321, 13.75)
+
+[node name="Створка" parent="Забор" unique_id=2030302845 instance=ExtResource("9_afiro")]
+transform = Transform3D(-0.9659258, 0, -0.25881907, 0, 1, 0, 0.25881907, 0, -0.9659258, -11.25, -0.321, 13.71)
+
+[node name="Секция39" parent="Забор" unique_id=2042485842 instance=ExtResource("7_7v4e2")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -11.25, -0.311, 11.25)
+
+[node name="Секция40" parent="Забор" unique_id=1338091945 instance=ExtResource("7_7v4e2")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -11.25, -0.302, 8.75)
+
+[node name="Секция41" parent="Забор" unique_id=1125850651 instance=ExtResource("7_7v4e2")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -11.25, -0.292, 6.25)
+
+[node name="Секция42" parent="Забор" unique_id=1404447882 instance=ExtResource("7_7v4e2")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -11.25, -0.284, 3.75)
+
+[node name="Секция43" parent="Забор" unique_id=1582875933 instance=ExtResource("7_7v4e2")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -11.25, -0.275, 1.25)
+
+[node name="Секция44" parent="Забор" unique_id=422308715 instance=ExtResource("7_7v4e2")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -11.25, -0.267, -1.25)
+
+[node name="Секция45" parent="Забор" unique_id=1862350085 instance=ExtResource("7_7v4e2")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -11.25, -0.259, -3.75)
+
+[node name="Секция46" parent="Забор" unique_id=1325084391 instance=ExtResource("7_7v4e2")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -11.25, -0.251, -6.25)
+
+[node name="Секция47" parent="Забор" unique_id=1332033483 instance=ExtResource("7_7v4e2")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -11.25, -0.244, -8.75)
+
+[node name="Калитка2" parent="Забор" unique_id=1383507071 instance=ExtResource("8_kqpt1")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -11.25, -0.237, -11.25)
+
+[node name="Створка2" parent="Забор" unique_id=1822793342 instance=ExtResource("9_afiro")]
+transform = Transform3D(-0.9659258, 0, -0.25881907, 0, 1, 0, 0.25881907, 0, -0.9659258, -11.25, -0.237, -11.29)
+
+[node name="Секция48" parent="Забор" unique_id=1118666342 instance=ExtResource("7_7v4e2")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -11.25, -0.23, -13.75)
+
+[node name="Секция49" parent="Забор" unique_id=1350087507 instance=ExtResource("7_7v4e2")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -11.25, -0.224, -16.25)
+
+[node name="Секция50" parent="Забор" unique_id=860914946 instance=ExtResource("7_7v4e2")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -11.25, -0.217, -18.75)
+
+[node name="Фонари" type="Node3D" parent="." unique_id=279283864]
+
+[node name="Фонарь" parent="Фонари" unique_id=850150736 instance=ExtResource("10_jp6xb")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -11.6, -0.252, -11.25)
+
+[node name="Фонарь2" parent="Фонари" unique_id=450514989 instance=ExtResource("10_jp6xb")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -11.6, -0.325, 11.25)
+
+[node name="Фонарь3" parent="Фонари" unique_id=1281525299 instance=ExtResource("10_jp6xb")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 11.6, 0.228, -11.25)
+
+[node name="Фонарь4" parent="Фонари" unique_id=63048769 instance=ExtResource("10_jp6xb")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 11.6, 0.029, 11.25)

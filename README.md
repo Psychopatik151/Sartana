@@ -40,6 +40,8 @@
 | `world/street_kurkchi.tscn` | улица у школы: дома, заборы, деревья, столбы |
 | `world/tractor_yard.tscn` | двор за школой: тракторы МТЗ-80, бетонный забор и ворота. Створки можно повернуть в редакторе |
 | `world/school_playground.tscn` | турники, детская площадка и скамейки у школы |
+| `world/school_road.tscn` | щебёночная дорога с травой вокруг школы. Сколько травы, задаёт `grass` в `assets/materials/gravel_grass.tres` |
+| `world/football_pitch.tscn` | футбольная площадка с искусственным газоном у беговой дорожки |
 | `world/entrance_sign.tscn` | въездной знак «Сартана 1780» с деревьями |
 | `world/npc_kurkchi.tscn` | прохожие у школы и их пути |
 | `scenes/player.tscn` | персонаж |
@@ -98,6 +100,7 @@
 - По данным OpenStreetMap: дороги, контуры и места зданий, школьный двор, остановки, три этажа школы.
 - По фотографиям школы 2010 и 2021 годов: фасад с рисунком, вход, ограда с кирпичными столбами, ворота, плитка, беседки, клумбы, голубые ели, здание слева от ворот.
 - По снимкам Sentinel-2 за июль и август 2021 года: общий тон земли и травы, самые крупные красные крыши. Точность снимка 10 м, мелких деталей на нём не видно.
+- По фотографиям похожих улиц: потёртый асфальт, белёные бордюры, клумбы у заборов, бетонные въезды. Ширина улиц 9 и 7 м, тротуаров около 1,6 и 2,2 м, она условная.
 - Условно, без проверки по фото: боковые и задняя стороны школы, фасады остальных домов, заборы, деревья, столбы, газовая труба, место музея и его вывеска, вывеска «Продукти».
 
 Дома и предметы можно двигать прямо в `world/street_kurkchi.tscn`. Команды ниже пересоздают эту сцену, и ручные правки в ней пропадут.
@@ -105,6 +108,8 @@
 ```
 pip install numpy pillow scipy shapely bpy
 python tools/models/make_materials.py
+python tools/models/make_leaf_textures.py
+python tools/models/make_road_textures.py    # асфальт, бордюры, клумбы
 python tools/models/make_facade.py           # рисунок на фасаде школы
 python tools/build_street.py                 # нужны raw_data/height.r16 и raw_data/color.png
 python tools/models/build_houses.py tools/models/street_buildings.json
@@ -122,6 +127,17 @@ godot --script res://tools/build_street.gd     # без --headless, иначе �
 python tools/models/build_playground.py
 godot --headless --import
 godot --headless --script res://tools/build_playground.gd
+```
+
+## Футбольная площадка
+
+Площадка 22,5 × 42,5 м у беговой дорожки. Место по контуру поля в OpenStreetMap, газон, сетчатый забор и фонари по фото, ворота 3 × 2 м и полная разметка типовые. Сцена `world/football_pitch.tscn`, площадку можно двигать за корневой узел, створки калиток поворачиваются в редакторе. Цвет газона, ширина линий, круг и штрафные меняются в `assets/materials/turf.tres`. Команды ниже пересоздают модели и сцену, ручные правки в ней пропадут.
+
+```
+python tools/models/make_pitch_textures.py
+python tools/models/build_football_pitch.py
+godot --headless --import
+godot --headless --script res://tools/build_football_pitch.gd
 ```
 
 ## Въездной знак
