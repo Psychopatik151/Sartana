@@ -1,0 +1,88 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://world/stadium/track.res" id="1_ut1m4"]
+[ext_resource type="Shape3D" path="res://world/stadium/track_shape.res" id="2_8ygj3"]
+[ext_resource type="MultiMesh" path="res://world/stadium/grass_1_0.res" id="3_wpy6d"]
+[ext_resource type="MultiMesh" path="res://world/stadium/grass_0_0.res" id="4_p1ua2"]
+[ext_resource type="MultiMesh" path="res://world/stadium/grass_1_1.res" id="5_pu740"]
+[ext_resource type="MultiMesh" path="res://world/stadium/grass_0_1.res" id="6_iyrhu"]
+[ext_resource type="Material" path="res://assets/materials/asphalt_crumb.tres" id="7_n6r6y"]
+[ext_resource type="MultiMesh" path="res://world/stadium/crumbs_0_1.res" id="8_52act"]
+[ext_resource type="MultiMesh" path="res://world/stadium/crumbs_0_0.res" id="9_r13x3"]
+[ext_resource type="MultiMesh" path="res://world/stadium/crumbs_1_1.res" id="10_ssbua"]
+[ext_resource type="MultiMesh" path="res://world/stadium/crumbs_1_0.res" id="11_wowso"]
+[ext_resource type="PackedScene" path="res://assets/models/pitch/net_torn_a.glb" id="12_bkl03"]
+[ext_resource type="PackedScene" path="res://assets/models/pitch/net_torn_b.glb" id="13_mm56b"]
+
+[node name="Stadium" type="Node3D" unique_id=1731234349]
+
+[node name="БеговаяДорожка" type="MeshInstance3D" parent="." unique_id=1928038875]
+cast_shadow = 0
+mesh = ExtResource("1_ut1m4")
+
+[node name="Опора" type="StaticBody3D" parent="БеговаяДорожка" unique_id=1880051072]
+
+[node name="Форма" type="CollisionShape3D" parent="БеговаяДорожка/Опора" unique_id=1846243131]
+shape = ExtResource("2_8ygj3")
+
+[node name="Трава" type="Node3D" parent="." unique_id=1758653023]
+
+[node name="Трава_1_0" type="MultiMeshInstance3D" parent="Трава" unique_id=1759374287]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 483, 13.727874, 335)
+cast_shadow = 0
+visibility_range_end = 50.0
+multimesh = ExtResource("3_wpy6d")
+
+[node name="Трава_0_0" type="MultiMeshInstance3D" parent="Трава" unique_id=616429867]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 445, 12.884248, 335)
+cast_shadow = 0
+visibility_range_end = 50.0
+multimesh = ExtResource("4_p1ua2")
+
+[node name="Трава_1_1" type="MultiMeshInstance3D" parent="Трава" unique_id=1656066030]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 483, 13.107625, 373)
+cast_shadow = 0
+visibility_range_end = 50.0
+multimesh = ExtResource("5_pu740")
+
+[node name="Трава_0_1" type="MultiMeshInstance3D" parent="Трава" unique_id=50666441]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 445, 13.032313, 373)
+cast_shadow = 0
+visibility_range_end = 50.0
+multimesh = ExtResource("6_iyrhu")
+
+[node name="Обломки" type="Node3D" parent="." unique_id=409599615]
+
+[node name="Обломки_0_1" type="MultiMeshInstance3D" parent="Обломки" unique_id=1641753578]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 445, 13.050282, 373)
+material_override = ExtResource("7_n6r6y")
+cast_shadow = 0
+visibility_range_end = 30.0
+multimesh = ExtResource("8_52act")
+
+[node name="Обломки_0_0" type="MultiMeshInstance3D" parent="Обломки" unique_id=1780783382]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 445, 12.862689, 335)
+material_override = ExtResource("7_n6r6y")
+cast_shadow = 0
+visibility_range_end = 30.0
+multimesh = ExtResource("9_r13x3")
+
+[node name="Обломки_1_1" type="MultiMeshInstance3D" parent="Обломки" unique_id=2021689675]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 483, 13.189389, 373)
+material_override = ExtResource("7_n6r6y")
+cast_shadow = 0
+visibility_range_end = 30.0
+multimesh = ExtResource("10_ssbua")
+
+[node name="Обломки_1_0" type="MultiMeshInstance3D" parent="Обломки" unique_id=943071535]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 483, 13.747612, 335)
+material_override = ExtResource("7_n6r6y")
+cast_shadow = 0
+visibility_range_end = 30.0
+multimesh = ExtResource("11_wowso")
+
+[node name="РванаяСетка" parent="." unique_id=369126776 instance=ExtResource("12_bkl03")]
+transform = Transform3D(0.20816293, 0, -0.97809416, 0, 1, 0, 0.97809416, 0, 0.20816293, 487.581, 13.482, 340.459)
+
+[node name="РванаяСетка2" parent="." unique_id=392097061 instance=ExtResource("13_mm56b")]
+transform = Transform3D(-0.20817013, 0, 0.9780926, 0, 1, 0, -0.9780926, 0, -0.20817013, 440.633, 12.818, 350.452)

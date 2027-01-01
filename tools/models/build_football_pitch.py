@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Забор, калитка, ворота и фонарь футбольной площадки у школы №8 -> assets/models/pitch/*.glb.
+"""Забор, калитка, ворота и фонарь футбольной площадки у школы №8, рваные сетки для ворот стадиона -> assets/models/pitch/*.glb.
 
 Запуск из корня проекта: python tools/models/build_football_pitch.py [имя ...]   (нужен модуль bpy)
 Сетчатый забор и фонарь по фото площадки, ворота типовые 3 x 2 м. Размеры в метрах.
-Расставляет их tools/build_football_pitch.gd. Новой модели нужен тот же .import, что у остальных.
+Расставляют их tools/build_football_pitch.gd и tools/build_stadium.gd. Новой модели нужен тот же .import, что у остальных.
 """
+import math
+import random
 import sys
 from pathlib import Path
 
@@ -14,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_playground import DEEP, pipe  # noqa: E402
 from build_props import COLORS, ROOT, Mesh  # noqa: E402
 
-COLORS.update(pitch_green=(.02, .05, .035), mesh_welded=(.02, .05, .035), goal_net=(.8, .8, .78))
+COLORS.update(pitch_green=(.02, .05, .035), mesh_welded=(.02, .05, .035), goal_net=(.8, .8, .78), goal_net_old=(.6, .57, .48))
 BAY, LOW, HIGH = 2.5, 3.0, 5.0  # шаг столбов, забор вдоль поля, забор за воротами
 DOOR = 1.25  # проём калитки вместе со столбом
 ITEMS = {}
@@ -125,6 +127,92 @@ def lamp_mast(b):
         b.box(-.1, .1, -.032, -.02, .06, .57, "paint_white", skip="Y")
     b.box(-.07, .07, .9, 1.25, -.11, -.07, "metal_grey")  # дверца
     b.solid(-.085, .085, -.5, 7.2, -.085, .085)
+
+
+def torn_net(b, seed, holes, loose):
+    """Старая сетка на большие ворота (модель props/football_goal): обвисла, в дырах, снизу местами оторвана.
+
+    holes: сторона ("back", "left", "right"), место по ширине и вниз от перекладины, полуоси. loose: куски оторванного низа, от и до.
+    """
+    rng = random.Random(seed)
+    step, w, drop = .125, 3.7, 2.62
+    frame = [(0, 2.44, 0), (.71, 2.34, -.7), (drop + .71, .03, -1.58)]  # длина по сетке, высота, глубина
+    phase = [rng.uniform(0, math.tau) for _ in range(6)]
+
+    def wave(u, v):
+        return sum(math.sin(u * f + p) * math.sin(v * f * .8 + p * 2) for f, p in zip((1.3, 2.9, 5.3), phase)) / 3
+
+    def torn(side, u, v, grow=0.0):
+        for s, hu, hv, ru, rv in holes:
+            if s == side and math.hypot((u - hu) / ru, (v - hv) / rv) + .28 * wave(u * 4 + 1, v * 4) < 1 + grow:
+                return True
+        return False
+
+    def back(u, v):
+        for (l0, y0, z0), (l1, y1, z1) in zip(frame, frame[1:]):
+            if v <= l1 + 1e-6:
+                t = (v - l0) / (l1 - l0)
+                break
+        y, z = y0 + (y1 - y0) * t, z0 + (z1 - z0) * t
+        k = v / frame[2][0]
+        side = 1 - abs(u / w) ** 4  # у стоек держится
+        y -= side * (.26 * math.sin(min(k * 4.2, 1) * math.pi) + .05 * abs(wave(u, v)))  # провис между перекладиной и задней трубой
+        z += side * .3 * math.sin(k * math.pi) + .06 * wave(u * 1.5, v) * side
+        for a, c in loose:  # низ оторван и болтается
+            if a < u < c:
+                free = math.sin((u - a) / (c - a) * math.pi) ** .6 * max(0, (k - .45) / .55)
+                y += free * .42
+                z += free * (.45 + .12 * wave(u * 3, 1))
+        return u, max(y, .03), z
+
+    def flank(s):
+        def at(u, v):  # u вглубь 0..1, v сверху вниз 0..1
+            zt, zb = -.7 * u, -1.58 * u
+            y = (2.44 - .1 * u) * (1 - v) + .03 * v
+            x = s * (w - .18 * math.sin(v * math.pi) * math.sin(u * math.pi) - .03 * wave(u * 4, v * 5))
+            return x, y, zt + (zb - zt) * v
+        return at
+
+    def cloth(side, at, nu, nv, su, sv, u0=0.0):
+        for i in range(nu):
+            for j in range(nv):
+                cs = [(i, j + 1), (i + 1, j + 1), (i + 1, j), (i, j)]
+                mid = (u0 + (i + .5) * su, (j + .5) * sv)
+                if torn(side, *mid):
+                    continue
+                b.face([at(u0 + p * su, q * sv) for p, q in cs],
+                       [((u0 + p * su) * (1 if side == "back" else 1.5), -q * sv * (1 if side == "back" else 2.4)) for p, q in cs], "goal_net_old")
+
+    nu = round(2 * w / step)
+    nv = round(frame[2][0] / step)
+    cloth("back", back, nu, nv, 2 * w / nu, frame[2][0] / nv, -w)
+    for name, s in (("left", -1), ("right", 1)):
+        cloth(name, flank(s), 10, 18, .1, 1 / 18)
+    for s, hu, hv, ru, rv in holes:  # лоскуты свисают с верхнего края дыр
+        if s != "back":
+            continue
+        for _ in range(3):
+            u, wide, long = hu + rng.uniform(-.7, .7) * ru, rng.uniform(.1, .2), rng.uniform(.3, .75)
+            x, y, z = back(u, max(hv - rv * .85, 0))
+            y = min(y, 2.4)
+            twist = rng.uniform(-.1, .1)
+            rows = [(x + twist * t * t, max(y - long * t, .04), z + .05 * math.sin(t * 5 + u)) for t in (0, .33, .66, 1)]
+            for k, (p, q) in enumerate(zip(rows, rows[1:])):
+                a, c = wide * (1 - .2 * k), wide * (1 - .2 * (k + 1))
+                b.face([(q[0] - c, q[1], q[2]), (q[0] + c, q[1], q[2]), (p[0] + a, p[1], p[2]), (p[0] - a, p[1], p[2])],
+                       [(u - c, -(k + 1) * long / 3), (u + c, -(k + 1) * long / 3), (u + a, -k * long / 3), (u - a, -k * long / 3)], "goal_net_old")
+
+
+@item
+def net_torn_a(b):
+    torn_net(b, 4, [("back", -1.5, 1.7, .95, .7), ("back", 1.9, 1.35, .55, .6), ("back", .6, 2.8, .5, .35), ("left", .5, .45, .22, .2),
+                    ("back", 3.0, .2, .6, .35)], [(-3.1, -.4)])
+
+
+@item
+def net_torn_b(b):
+    torn_net(b, 9, [("back", .9, 1.6, 1.25, .8), ("back", -2.6, 2.4, .5, .6), ("back", -1.2, .9, .25, .3), ("right", .6, .6, .3, .25),
+                    ("left", .4, .2, .2, .12)], [(.2, 3.2)])
 
 
 def main():

@@ -50,6 +50,7 @@
 | `world/school_gate.tscn` | ворота на щебёночной дороге у школы, с 6:00 до 21:00 открыты. Пересобрать: `godot --headless --script res://tools/build_school_gate.gd` |
 | `world/school_toilet.tscn` | старый туалет на замке за школой, за ним бетонный блок и рюкзаки. Школьники стоят в `world/npc_kurkchi.tscn`, деревья в `world/school_green.tscn` |
 | `world/football_pitch.tscn` | футбольная площадка с искусственным газоном у беговой дорожки, асфальт с бордюром вокруг неё, два дерева и трава рядом |
+| `world/stadium.tscn` | разбитый асфальт беговой дорожки у школы и рваные сетки на её больших воротах |
 | `world/entrance_sign.tscn` | въездной знак «Сартана 1780» с деревьями |
 | `world/npc_kurkchi.tscn` | жители у школы, их пути и разговоры |
 | `world/transport.tscn` | велосипеды, где они стоят, и доступ к транспорту. В `main.tscn` её нет, сцену добавляет `scripts/main.gd` |
@@ -222,6 +223,17 @@ python tools/models/make_pitch_textures.py
 python tools/models/build_football_pitch.py
 godot --headless --import
 godot --script res://tools/build_football_pitch.gd     # без --headless, иначе трава будет пустой
+```
+
+## Старый стадион
+
+Асфальт лежит поверх рыжей беговой дорожки, нарисованной на земле. Где край, ямы, трещины и трава, записано в картинке `assets/textures/track_wear.png`, её делает `tools/models/make_track_textures.py`. Цвет, силу трещин и зелень можно менять в `assets/materials/asphalt_broken.tres`. Ямы мелкие, герой, велосипед и машина в них не застревают. Сами ворота лежат в `world/street_kurkchi.tscn`, сетки отдельно: если передвинуть ворота, сцену нужно пересобрать.
+
+```
+python tools/models/make_track_textures.py
+python tools/models/build_football_pitch.py net_torn_a net_torn_b
+godot --headless --import
+godot --script res://tools/build_stadium.gd     # без --headless, иначе трава будет пустой
 ```
 
 ## Въездной знак
