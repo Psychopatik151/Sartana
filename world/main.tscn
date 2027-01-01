@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://world/school_road.tscn" id="10_road"]
 [ext_resource type="PackedScene" path="res://world/football_pitch.tscn" id="10_pitch"]
 [ext_resource type="PackedScene" path="res://world/school_green.tscn" id="11_green"]
+[ext_resource type="PackedScene" path="res://world/school_toilet.tscn" id="12_toilet"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.29, 0.5, 0.78, 1)
@@ -65,6 +66,8 @@ assets = ExtResource("3_assets")
 [node name="SchoolRoad" parent="." instance=ExtResource("10_road")]
 
 [node name="SchoolGreen" parent="." instance=ExtResource("11_green")]
+
+[node name="SchoolToilet" parent="." instance=ExtResource("12_toilet")]
 
 [node name="FootballPitch" parent="." instance=ExtResource("10_pitch")]
 

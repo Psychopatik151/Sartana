@@ -24,6 +24,7 @@ enum State { WALK, BUSY, DODGE, CHAT, FALL, LIE, RISE }
 @export var friend: Npc  # с ним останавливается поговорить, проходя мимо
 @export var talk_time := Vector2(12.0, 20.0)
 @export var talk_clip := &"Talk"
+@export var listen_clip := &""  # чем занят, пока говорит сосед. Пусто: просто стоит или сидит
 @export_group("Анимация")
 @export var walk_clip := &"Walk"
 @export var walk_stride := 1.6  # метров за цикл шага у модели в полный рост
@@ -35,6 +36,8 @@ enum State { WALK, BUSY, DODGE, CHAT, FALL, LIE, RISE }
 @export var falls_back := true  # в клипе падают на спину
 @export var lie_time := Vector2(3.0, 5.0)
 
+const SMOKING: Array[StringName] = [&"Smoke", &"Sit_Smoke"]  # в клипе две затяжки
+const DRAG := Vector2(0.06, 0.56)  # доля затяжки, когда рука у рта и голову поворачивать нельзя
 const LIBRARY := "res://assets/models/npc/npc_anims.res"
 const MODEL_HEIGHT := 1.768  # рост моделей до масштаба
 const RADIUS := 0.28
@@ -423,7 +426,10 @@ func chatter(line: String, listener: Npc) -> void:
 	listener._timer = 20.0
 	if _clip != _chat_clip():
 		_play(_chat_clip())
-	listener._play(&"Sit" if listener.seated else &"Stand")
+	var pose := listener.listen_clip
+	if pose == &"":
+		pose = &"Sit" if listener.seated else &"Stand"
+	listener._play(pose)
 	if not _bubble:
 		_bubble = Label3D.new()
 		_bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -552,7 +558,15 @@ func _watch_player() -> void:
 		target = crowd.player_head
 	elif _partner:
 		target = _partner.global_position + Vector3.UP * (1.15 if _partner.seated else _partner.height * 0.93)
-	_head.target = target
+	_head.target = Vector3.INF if _is_at_lips() else target
+
+
+## Рука с сигаретой у рта.
+func _is_at_lips() -> bool:
+	if _clip not in SMOKING or _animation.current_animation != _clip:
+		return false
+	var part := fmod(_animation.current_animation_position / _animation.current_animation_length * 2.0, 1.0)
+	return part > DRAG.x and part < DRAG.y
 
 
 func _turn(to: Vector2, delta: float) -> void:
