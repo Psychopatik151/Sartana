@@ -1,5 +1,5 @@
 extends SceneTree
-## Собирает world/school_road.tscn: щебёночная дорога с травой вокруг школы №8.
+## Собирает world/school_road.tscn: щебёночная дорога с травой вокруг школы №8 и дорожки из плитки у музея.
 ## Запуск из корня проекта после tools/models/make_gravel.py и импорта текстур:
 ##     godot --script res://tools/build_gravel_road.gd
 ## Без --headless: в этом режиме Godot не хранит положения копий MultiMesh.
@@ -18,7 +18,18 @@ const CELL := 32.0  # ячейка MultiMesh в метрах
 const MAIN := [[421.1, 206.0], [426.8, 225.0], [432.9, 245.0], [440.4, 270.0], [446.4, 290.0], [449.2, 299.5], [449.0, 306.0], [445.5, 311.8],
 	[439.0, 315.4], [430.0, 318.0], [418.0, 321.2], [408.0, 324.2], [401.0, 326.8]]
 ## Ответвление вдоль северной стены школы, между ней и детской площадкой.
-const SIDE := [[429.2, 233.0], [422.5, 233.9], [414.0, 236.3], [404.5, 240.1], [396.5, 242.3], [389.0, 245.3], [381.0, 248.6], [373.0, 250.2]]
+const SIDE := [[429.2, 233.0], [422.5, 233.9], [414.0, 236.3], [404.5, 240.1], [396.5, 242.3], [389.0, 245.3], [381.0, 248.6], [373.0, 250.2], [366.8, 251.8]]
+## Ветка к беговой дорожке, восточнее скамейки у её края.
+const BRANCH := [[448.9, 306.5], [448.9, 313.0], [448.7, 319.0], [447.2, 327.4]]
+
+## Дорожки из плитки, середина в метрах от входа в школу: вдоль фасада на юг и от фасада к улице.
+const DOOR := Vector2(385.4, 285.0)
+const ALONG := Vector2(0.3163, 0.9487)
+const PATHS := [
+	{"name": "ДорожкаУМузея", "file": "path_museum", "width": 1.7, "line": [[-17.2, 7.0], [-24.0, 7.0], [-27.5, 8.0], [-31.0, 9.6], [-36.0, 10.4], [-43.0, 10.4]]},
+	{"name": "ДорожкаУгол", "file": "path_corner", "width": 1.5, "line": [[-30.6, 1.0], [-32.4, 0.5], [-34.0, -0.8], [-35.2, -2.4]]},
+]
+const PATH_LIFT := 0.06
 
 var _heights: Image
 var _lines: Array[PackedVector2Array] = []
@@ -28,7 +39,7 @@ var _old := {}  # треугольники старого проезда по к
 func _initialize() -> void:
 	_heights = (load(REGION) as Terrain3DRegion).height_map
 	DirAccess.make_dir_recursive_absolute(OUT)
-	_lines = [_smooth(MAIN), _smooth(SIDE)]
+	_lines = [_smooth(MAIN), _smooth(SIDE), _smooth(BRANCH)]
 	_read_old_drive()
 	var root := Node3D.new()
 	root.name = "SchoolRoad"
@@ -42,6 +53,14 @@ func _initialize() -> void:
 	shape.shape = _save(surface.mesh.create_trimesh_shape(), "surface_shape")
 	_add(root, body, shape, "Форма")
 	_scatter(root)
+	for path: Dictionary in PATHS:
+		var walk := MeshInstance3D.new()
+		walk.mesh = _save(_paved(path), path.file)
+		walk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_add(root, root, walk, path.name)
+		var base := CollisionShape3D.new()
+		base.shape = _save(walk.mesh.create_trimesh_shape(), path.file + "_shape")
+		_add(root, body, base, path.name)
 	var scene := PackedScene.new()
 	scene.pack(root)
 	print(SCENE, " ", error_string(ResourceSaver.save(scene, SCENE)))
@@ -61,18 +80,32 @@ func _smooth(points: Array) -> PackedVector2Array:
 	return line
 
 
+## Развилка: 1 там, где рядом две дороги. Колеи и полоса травы между ними здесь пропадают.
+func _fork(at: Vector2) -> float:
+	var near: Array[float] = []
+	for line in _lines:
+		var d := 1e3
+		for p in line:
+			d = minf(d, at.distance_to(p))
+		near.append(d)
+	near.sort()
+	return smoothstep(4.2, 2.6, near[1])
+
+
 ## Расстояние до середины дороги (x) и до ближайшего конца вдоль неё (y). У развилки углы скругляются.
 func _road(at: Vector2) -> Vector2:
-	var far := [1e3, 1e3]
-	var end := 1e3
-	for l in 2:
-		var line := _lines[l]
-		for i in line.size():
-			far[l] = minf(far[l], at.distance_to(line[i]))
+	var d := 1e3
+	for line in _lines:
+		var near := 1e3
+		for p in line:
+			near = minf(near, at.distance_to(p))
+		var h := clampf(0.5 + 0.5 * (near - d) / 3.0, 0.0, 1.0)
+		d = lerpf(near, d, h) - 3.0 * h * (1.0 - h)
+	# у площадки щебень сходит на нет, на остальных концах обрывается сразу
+	var end := at.distance_to(_lines[0][0])
+	for line: PackedVector2Array in _lines.slice(1):
 		end = minf(end, at.distance_to(line[-1]))
-	end = minf(end, at.distance_to(_lines[0][0]) + 5.0)
-	var h := clampf(0.5 + 0.5 * (far[1] - far[0]) / 3.0, 0.0, 1.0)
-	return Vector2(maxf(lerpf(far[1], far[0], h) - 3.0 * h * (1.0 - h), 0.0), end)
+	return Vector2(maxf(d, 0.0), minf(at.distance_to(_lines[0][-1]), end + 5.0))
 
 
 func _surface() -> Mesh:
@@ -84,9 +117,11 @@ func _surface() -> Mesh:
 	var size := Vector2i((box.size / STEP).ceil())
 	var start := (box.position / STEP).floor() * STEP
 	var grid := {}
+	var forks := {}
 	for i in size.x + 1:
 		for j in size.y + 1:
 			grid[Vector2i(i, j)] = _road(start + Vector2(i, j) * STEP)
+			forks[Vector2i(i, j)] = _fork(start + Vector2(i, j) * STEP)
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in size.x:
@@ -99,15 +134,57 @@ func _surface() -> Mesh:
 				var r: Vector2 = grid[corners[k]]
 				tool.set_color(Color(1, 1, 1, clampf((r.y - 1.0) / 6.0, 0.0, 1.0)))
 				tool.set_uv(p)
-				tool.set_uv2(Vector2(r.x, 0))
+				tool.set_uv2(Vector2(r.x, forks[corners[k]]))
 				# насыпь: посередине выше, к краям сходит на нет, колеи чуть продавлены
 				var lift := lerpf(0.09, 0.025, smoothstep(1.6, HALF + 0.4, r.x)) - 0.02 * smoothstep(0.5, 0.1, absf(r.x - 0.85))
+				lift = lerpf(0.025, lift, smoothstep(2.4, 6.0, p.distance_to(_lines[1][-1])))  # вровень с плиткой
 				tool.add_vertex(Vector3(p.x, _height(p.x, p.y) + lift, p.y))
 	tool.index()
 	tool.generate_normals()
 	tool.generate_tangents()
 	tool.set_material(load("res://assets/materials/gravel_grass.tres"))
 	return tool.commit()
+
+
+## Плитка лентой по рельефу, с боками, чтобы не висела над землёй.
+func _paved(path: Dictionary) -> Mesh:
+	var line := _smooth(path.line.map(func(q: Array) -> Array:
+		var p: Vector2 = DOOR + ALONG * q[0] - Vector2(ALONG.y, -ALONG.x) * q[1]
+		return [p.x, p.y]))
+	var rows: Array = []
+	for i in line.size():
+		var ahead := (line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]).normalized()
+		var side: Vector2 = Vector2(-ahead.y, ahead.x) * path.width * 0.5
+		var row: Array[Vector3] = []
+		for k in 5:
+			var p: Vector2 = line[i] + side * (k * 0.5 - 1.0)
+			row.append(Vector3(p.x, _height(p.x, p.y) + PATH_LIFT, p.y))
+		row.push_front(row[0] + Vector3.DOWN * 0.25)
+		row.append(row[-1] + Vector3.DOWN * 0.25)
+		rows.append(row)
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_smooth_group(-1)
+	for i in rows.size() - 1:
+		for k in 6:
+			_quad(tool, rows[i][k], rows[i][k + 1], rows[i + 1][k + 1], rows[i + 1][k])
+	for row: Array in [rows[0], rows[-1]]:  # торцы
+		for k in range(1, 5):
+			var down := Vector3.DOWN * 0.25
+			if row == rows[0]:
+				_quad(tool, row[k] + down, row[k + 1] + down, row[k + 1], row[k])
+			else:
+				_quad(tool, row[k], row[k + 1], row[k + 1] + down, row[k] + down)
+	tool.generate_normals()
+	tool.generate_tangents()
+	tool.set_material(load("res://assets/materials/paving.tres"))
+	return tool.commit()
+
+
+func _quad(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
+	for p: Vector3 in [a, c, b, a, d, c]:
+		tool.set_uv(Vector2(p.x, p.z + p.y))
+		tool.add_vertex(p)
 
 
 ## Отдельные камни и кустики травы: трава посередине и по краям, камни больше по краям.
