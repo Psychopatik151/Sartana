@@ -434,6 +434,7 @@ func chatter(line: String, listener: Npc) -> void:
 		_bubble = Label3D.new()
 		_bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		_bubble.font_size = 64
+		_bubble.layers = 2  # на снимках телефона реплик не видно
 		_bubble.outline_size = 18
 		_bubble.pixel_size = 0.0019
 		_bubble.width = 900.0
