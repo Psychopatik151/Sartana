@@ -119,14 +119,16 @@ def door(b, x0, x1, y0, y1):
 
 @item
 def concrete_block(b):
-    """Квадратный бетонный блок 1,5 x 1,5 м, на нём сидят. Верх на 0,445 м, под него подогнана поза."""
-    r, top, c = .75, .445, .025
-    b.box(-r, r, -.6, top - c, -r, r, "concrete_old", skip="yY")
-    b.box(-r + c, r - c, top - .001, top, -r + c, r - c, "concrete_old", skip="xXyzZ")
+    """Длинный бетонный блок 8,5 x 1,5 м, на нём сидят. Верх на 0,445 м, под него подогнана поза."""
+    half, r, top, c = 4.25, .75, .445, .025
+    b.box(-half, half, -.6, top - c, -r, r, "concrete_old", skip="yY")
+    b.box(-half + c, half - c, top - .001, top, -r + c, r - c, "concrete_old", skip="xXyzZ")
     for k in range(4):  # стёсанные рёбра
+        a, d = (half, r) if k % 2 == 0 else (r, half)
         with b.at(ry=90 * k):
-            b.face([(-r, top - c, r), (r, top - c, r), (r - c, top, r - c), (-r + c, top, r - c)], [(-r, 0), (r, 0), (r, .04), (-r, .04)], "concrete_old")
-    b.solid(-r, r, -.5, top, -r, r)
+            b.face([(-a, top - c, d), (a, top - c, d), (a - c, top, d - c), (-a + c, top, d - c)],
+                   [(-a, 0), (a, 0), (a, .04), (-a, .04)], "concrete_old")
+    b.solid(-half, half, -.5, top, -r, r)
     for x in (-.4, .4):  # монтажные петли
         b.tube([(x, top - .03, -.5), (x, top + .05, -.47), (x, top + .07, -.4), (x, top + .05, -.33), (x, top - .03, -.3)], .008, "metal_worn", 6)
     with b.at(x=-.02, y=top, z=.45):  # банка вместо пепельницы
