@@ -136,27 +136,37 @@ def save(name, x, sources, ogg=False):
     print(f"{path.relative_to(OUT)}  {len(x) / SR:.1f} с")
 
 
-def steps(name, number, low, count=6, lead=0.03, length=0.3, rms=-20):
-    """Вырезает отдельные шаги: самые чёткие удары, по разным местам записи."""
+def loudness(x, window=0.05):
+    """Громкость самого громкого момента в дБ с поправкой на слух (кривая A)."""
+    f = np.fft.rfftfreq(len(x), 1 / SR) ** 2
+    curve = 1.2589 * 12194 ** 2 * f ** 2 / (
+        (f + 20.6 ** 2) * np.sqrt((f + 107.7 ** 2) * (f + 737.9 ** 2)) * (f + 12194 ** 2))
+    n = int(window * SR)
+    power = np.convolve(np.fft.irfft(np.fft.rfft(x) * curve, len(x)) ** 2, np.ones(n) / n, "same")
+    return 10 * np.log10(power.max())
+
+
+def steps(name, number, low, count=6, length=0.3, loud=-19):
+    """Вырезает отдельные шаги: самые чёткие одиночные удары, по разным местам записи."""
     x = band(clip(number), low)
     hop = SR // 200
     env = np.sqrt(np.convolve(x ** 2, np.ones(hop * 4) / (hop * 4), "same"))[::hop]
-    size = len(env)
+    size, span = len(env), int(length * 200)
     order = np.argsort(-env)
     clarity = {}
     for i in order[:size // 3]:
         if i < 20 or i + 70 >= size or any(abs(i - j) < 50 for j in clarity):
             continue
-        before = env[i - 18:i - 6].mean()
-        after = env[i + int(length * 200) - 8:i + int(length * 200)].mean()
-        clarity[i] = env[i] / (before + after + 1e-6)
+        # до удара тихо, после него нет второго такого же
+        clarity[i] = env[i] / (env[i - 18:i - 6].mean() + env[i + 12:i + span].max() + 1e-6)
     picked = sorted(clarity, key=clarity.get, reverse=True)[:count]
     assert len(picked) == count, (name, len(picked))
     for k, i in enumerate(sorted(picked)):
-        start = i * hop - int(lead * SR)
-        part = fade(x[start:start + int(length * SR)], 0.008, 0.12)
-        part = np.clip(part * 10 ** (rms / 20) / np.sqrt(np.mean(part ** 2)), -4, 4)
-        part *= min(1, 0.95 / abs(part).max())
+        before = x[(i - 8) * hop:i * hop]  # файл начинается прямо перед ударом, чтобы звук не опаздывал
+        start = (i - 8) * hop + int(np.argmax(abs(before) > 0.1 * abs(x[(i - 8) * hop:(i + 4) * hop]).max())) - int(0.006 * SR)
+        part = fade(x[start:start + int(length * SR)], 0.005, 0.12)
+        for _ in range(8):  # острый щелчок прижимается, поэтому громкость подбирается в несколько проходов
+            part = level(part, 20 * np.log10(part.std()) + loud - loudness(part), 0.92)
         save(f"steps/{name}_{k + 1}", part, [number])
 
 
