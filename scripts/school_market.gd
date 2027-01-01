@@ -10,9 +10,7 @@ const BASE := preload("res://assets/materials/concrete_old.tres")
 const FRAME := preload("res://assets/materials/paint_white.tres")
 const GLASS := preload("res://assets/materials/glass.tres")
 const TRIM := preload("res://assets/materials/metal_dark.tres")
-const GREEN := preload("res://assets/materials/metal_green.tres")
-const WOOD := preload("res://assets/materials/wood_light.tres")
-const PAVING := preload("res://assets/materials/paving.tres")
+
 const STEEL := preload("res://assets/materials/car_chrome.tres")
 var _groups := {}
 var _body := StaticBody3D.new()
@@ -25,8 +23,8 @@ func _ready() -> void:
 	_clear_frontage(get_node("../StreetKurkchi"))
 	_lot()
 	_shop()
-	_park("ВАЗ-2103", Vector2(4.9,13.4), -1.49, Color("842c35"), false)
-	_park("ВАЗ-2102", Vector2(5.1,21.65), -1.925, Color("82b4c0"), true)
+	_park("ВАЗ-2103", Vector2(6.7,23.3), -1.49, Color("842c35"), false)
+	_park("ВАЗ-2102", Vector2(6.95,30.1), -1.925, Color("82b4c0"), true)
 	for material in _groups:
 		var mesh := MeshInstance3D.new()
 		var tool: SurfaceTool = _groups[material]
@@ -36,6 +34,8 @@ func _ready() -> void:
 	_groups.clear()
 
 func _clear_frontage(street: Node3D) -> void:
+	var pillar: Node3D = street.get_node("Школьная ограда/pillar_school62")
+	_gate_tiles(pillar)
 	# Этот контур карты был заполнен типовым домом и частным двором.
 	for path in ["Дома/w775752655","Заборы/gate_green","Заборы/wicket_green","Деревья/tree_cherry18","Деревья/tree_cherry50"]:
 		var old := street.get_node_or_null(path)
@@ -51,6 +51,8 @@ func _clear_frontage(street: Node3D) -> void:
 		for i in mm.instance_count:
 			var t := mm.get_instance_transform(i)
 			var p := to_local(node.to_global(t.origin))
+			var entry := pillar.to_local(node.to_global(t.origin))
+			if entry.x > -.24 and entry.x < 4.15 and entry.z > 0 and entry.z < 1.48: continue
 			if node.name.begins_with("fence_"):
 				p = to_local(node.to_global(t.origin + t.basis.x))
 				if p.z > 8.1 and p.z < 8.9 and p.x > -7.3 and p.x < 16.2: continue
@@ -69,26 +71,60 @@ func _clear_frontage(street: Node3D) -> void:
 	for id in ["gas_pipe","kerb_white","kerb_grey","bed_soil"]:
 		var part: MeshInstance3D = street.get_node("Дорога/"+id)
 		var src := part.mesh
-		if not src.get_aabb().intersects(AABB(Vector3(323,11,286),Vector3(32,10,37))): continue
+		if not src.get_aabb().intersects(AABB(Vector3(323,11,282),Vector3(45,10,37))): continue
 		var arrays := src.surface_get_arrays(0)
 		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 		var valid := PackedInt32Array()
+		var gate := pillar.global_transform.affine_inverse() * part.global_transform
+		var changed := false
+		if id == "bed_soil":
+			for j in points.size():
+				var v := gate * points[j]
+				if v.x > -.16 and v.x < 1.48 and v.z > .05 and v.z < 1.47:
+					v.x = -.16
+					points[j] = gate.affine_inverse() * v
+					changed = true
+			arrays[Mesh.ARRAY_VERTEX] = points
 		var local := global_transform.affine_inverse() * part.global_transform
 		for i in range(0,indices.size(),3):
 			var a := points[indices[i]]
-			if a.z > 283 and a.z < 325:
-				var p: Vector3 = local * ((a + points[indices[i+1]] + points[indices[i+2]])/3.0)
+			if a.z > 282 and a.z < 325:
+				var mid := (a + points[indices[i+1]] + points[indices[i+2]])/3.0
+				var entry := gate * mid
+				if id.begins_with("kerb_") and entry.x > -.17 and entry.x < 4.15 and entry.z > .03 and entry.z < 1.49: continue
+				var p: Vector3 = local * mid
 				if p.x > -7.2 and p.x < 16.2 and p.z > 4.15 and p.z < 9.5: continue
 			valid.append(indices[i])
 			valid.append(indices[i+1])
 			valid.append(indices[i+2])
-		if valid.size() == indices.size(): continue
+		if not changed and valid.size() == indices.size(): continue
 		arrays[Mesh.ARRAY_INDEX] = valid
 		var replacement := ArrayMesh.new()
 		replacement.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		replacement.surface_set_material(0,src.surface_get_material(0))
 		part.mesh = replacement
+
+# От столба до существующей плитки. У ворот и тротуара разные уклоны.
+func _gate_tiles(pillar: Node3D) -> void:
+	var t := global_transform.affine_inverse() * pillar.global_transform
+	var tile := _surface(preload("res://assets/materials/paving.tres"))
+	var corners := [Vector3(-.2,.045,-.23),Vector3(4.16,-.043,-.23),
+		Vector3(4.16,-.016,1.48),Vector3(-.2,.068,1.48)]
+	var faces := PackedVector3Array()
+	for i in [0,1,2,0,2,3]:
+		var v: Vector3 = t * corners[i]
+		var world := to_global(v)
+		tile.set_normal(Vector3.UP)
+		tile.set_uv(Vector2(world.x,world.z))
+		tile.add_vertex(v)
+		faces.append(v)
+	var shape := ConcavePolygonShape3D.new()
+	shape.set_faces(faces)
+	var hit := CollisionShape3D.new()
+	hit.shape = shape
+	_body.add_child(hit)
+	_box(Vector3(-.2,.005,.77),Vector3(.108,.29,1.37),preload("res://assets/materials/kerb_white.tres"),false,t)
 
 func _ground(x: float,z: float) -> float:
 	var p := to_global(Vector3(x,0,z))
@@ -102,22 +138,57 @@ func _top(x: float,z: float) -> float:
 	var level := 0.25 - maxf(x-9.0,0.0)*0.024 + maxf(-x,0.0)*0.024
 	return lerpf(_ground(x,z)+0.045,maxf(level,_ground(x,z)+0.115),smoothstep(4.48,6.1,z))
 
+func _yard_surface() -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	var shader := Shader.new()
+	shader.code = """
+shader_type spatial;
+uniform sampler2D road : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D breaks : repeat_enable, filter_linear_mipmap;
+uniform sampler2D gravel : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D gravel_n : repeat_enable, filter_linear_mipmap;
+uniform sampler2D road_n : repeat_enable, filter_linear_mipmap;
+void fragment() {
+	vec3 c = texture(breaks, UV * .226).rgb;
+	vec3 grit = texture(gravel, UV * .72).rgb;
+	float wear = COLOR.r + (c.b-.65)*.24 + (grit.r-.4)*.26 + c.g*.1;
+	float slag = smoothstep(.44,.55,wear);
+	vec3 old = texture(road, UV*.115).rgb * vec3(.73,.68,.59);
+	old *= 1.0 - .78*max(c.r,c.g*.78);
+	vec3 loose = grit * vec3(.91,.76,.61);
+	ALBEDO = mix(old,loose,slag) * (.66+.34*smoothstep(.0,.11,abs(wear-.47)));
+	NORMAL_MAP = mix(texture(road_n,UV*.65).rgb,texture(gravel_n,UV*.72).rgb,slag);
+	ROUGHNESS = .97;
+}
+"""
+	mat.shader = shader
+	mat.set_shader_parameter("road",ROAD.albedo_texture)
+	mat.set_shader_parameter("road_n",ROAD.normal_texture)
+	mat.set_shader_parameter("breaks",preload("res://assets/textures/track_cracks.png"))
+	mat.set_shader_parameter("gravel",preload("res://assets/textures/gravel_stones.png"))
+	mat.set_shader_parameter("gravel_n",preload("res://assets/textures/gravel_stones_n.png"))
+	return mat
+
 func _lot() -> void:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var noise := FastNoiseLite.new()
+	noise.frequency = .19
 	for i in range(-14,32):
 		for j in range(9,72):
 			if i < -12 and j > 22: continue
 			if i < -5 and j > 54: continue
 			for corner in [Vector2(0,0),Vector2(1,0),Vector2(1,1),Vector2(0,0),Vector2(1,1),Vector2(0,1)]:
 				var p: Vector2 = (Vector2(i,j)+corner)*0.5
+				var wear := .56 + noise.get_noise_2dv(p)*.85 - smoothstep(17,24,p.y)*.45
+				tool.set_color(Color(clampf(wear,0,1),0,0))
 				tool.set_uv(p)
 				tool.set_uv2(p)
 				tool.add_vertex(Vector3(p.x,_top(p.x,p.y),p.y))
 	tool.index()
 	tool.generate_normals()
 	tool.generate_tangents()
-	tool.set_material(ROAD)
+	tool.set_material(_yard_surface())
 	var asphalt := MeshInstance3D.new()
 	asphalt.name = "Асфальт"
 	asphalt.mesh = tool.commit()
@@ -134,61 +205,76 @@ func _lot() -> void:
 		for j in roundi(start.distance_to(rim[k])*2):
 			var p := start + step*(j+0.5)
 			_box(Vector3(p.x,_top(p.x,p.y)-0.31,p.y),Vector3(absf(step.x)+.025,.6,absf(step.y)+.025),BASE)
-	for i in 8:
-		var z := 11.6 + i*2.85
-		for x in [2.94,6.91]:
-			_box(Vector3(x,_top(x,z)+0.005,z),Vector3(0.54,0.008,0.064),BASE)
 	for i in 6:
 		var z := 12.8+i*3.65
 		_box(Vector3(15.75,_top(15.75,z),z),Vector3(.18,.22,3.62),BASE,true)
 
 func _shop() -> void:
-	# Фронтон к дороге, витрины и вход на длинной стороне к парковке.
-	var front := Transform3D(Basis(Vector3.UP,-0.047),Vector3(-3.11,0,18.05))
-	_wing(front,6.65,17.4,3.98)
-	var rear := Transform3D(Basis(Vector3.UP,-0.098),Vector3(-4.32,-0.18,41.8))
-	_wing(rear,7.05,30.05,3.48)
-	_box(Vector3(0,0.29,0),Vector3(1.95,0.19,17.6),PAVING,true,front.translated_local(Vector3(4.28,0,0)))
-	for z in [-6.25,-2.58,3.7,6.77]:
-		_window(front,z,2.52)
-	for z in [-11.2,-7.3,1.8,5.6,10.3]:
-		_window(rear,z,2.36)
-	for x in [-1.52,1.52]:
-		_box(Vector3(x,1.97,-8.72),Vector3(1.86,1.66,0.08),FRAME,false,front)
-		_box(Vector3(x,1.97,-8.77),Vector3(1.73,1.51,0.04),GLASS,false,front)
-		_box(Vector3(x,1.97,-8.8),Vector3(.06,1.57,.04),FRAME,false,front)
-	_box(Vector3(3.42,1.55,.61),Vector3(.14,2.37,1.88),FRAME,false,front)
-	for z in [.18,1.04]:
-		_box(Vector3(3.505,1.69,z),Vector3(.05,1.91,.775),GLASS,false,front)
-		_box(Vector3(3.56,1.41,z),Vector3(.06,.046,.64),STEEL,false,front)
-	_box(Vector3(4.17,2.98,.61),Vector3(1.94,.104,3.28),GREEN,false,front)
-	_box(Vector3(5.1,2.85,.61),Vector3(.085,.24,3.28),GREEN,false,front)
-	for z in [-.93,2.15]:
-		_box(Vector3(4.94,1.64,z),Vector3(.068,2.57,.068),GREEN,true,front)
-	for z in [-8.65,8.65]:
-		_box(Vector3(3.47,2.02,z),Vector3(.09,3.64,.09),BASE,false,front)
-	_box(Vector3(3.42,3.51,.61),Vector3(.13,.74,5.8),GREEN,false,front)
-	_sign("П Р О Д У К Т И",front,Vector3(3.5,3.51,.61),PI/2,.0076)
-	_box(Vector3(0,3.43,-8.78),Vector3(5.15,.74,.1),GREEN,false,front)
-	_sign("ПРОДУКТИ",front,Vector3(0,3.43,-8.85),PI,.0084)
-	for z in [-2.7,6.0]:
-		_box(Vector3(4.73,.58,z),Vector3(.54,.42,1.67),BASE,true,front)
-		for j in 5:
-			var flowers := preload("res://assets/models/vegetation/flowers_clump.glb").instantiate()
-			add_child(flowers)
-			flowers.transform = front * Transform3D(Basis(Vector3.UP,j*1.5).scaled(Vector3.ONE*.72),Vector3(4.73,.78,z-.62+.31*j))
-	_box(Vector3(3.73,1.48,-3.3),Vector3(.24,2.7,2.11),GREEN,false,rear)
-	_box(Vector3(3.73,1.48,-3.3),Vector3(.27,2.7,.048),TRIM,false,rear)
+	# Фасад на отметке 21.5 м от оси Куркчи. Дальний торец склада остаётся на месте.
+	var front := Transform3D(Basis.IDENTITY, Vector3(-1.6,0,21.5))
+	var rear := Transform3D(Basis(Vector3.UP,-0.098),Vector3(-4.75,-0.18,46.1))
+	_wing(front.translated_local(Vector3(0,0,7)),9.6,14,6.1,2.12)
+	_wing(rear,7.05,21.5,3.48,1.18)
+	for z in [-7.4,-3.6,0.2,4.0,7.8]:
+		_window(rear,z,2.36,3.54,1.92)
+	for z in [2.05,5.35,8.65,11.95]:
+		_window(front,z,2.25,4.82,1.94)
+		_window(front,z,1.38,4.82,4.92)
+		_window(front.rotated_local(Vector3.UP,PI),-z,1.38,4.82,4.92)
+		_window(front.rotated_local(Vector3.UP,PI),-z,2.25,4.82,1.94)
+	var board := FRAME.duplicate() as StandardMaterial3D
+	board.albedo_color = Color("e6cc98")
+	for side in [-1,1]:
+		# Три пары узких окон под скатами.
+		for dx in [.52,2.46,3.42]:
+			var h: float = 2.48 if dx < 1 else 1.65
+			var x: float = side*dx
+			_box(Vector3(x,4.28+h/2,-.045),Vector3(.68,h,.12),BASE,false,front)
+			_box(Vector3(x,4.28+h/2,-.116),Vector3(.59,h-.11,.034),GLASS,false,front)
+			_box(Vector3(x,5.18,-.14),Vector3(.61,.052,.04),BASE,false,front)
+			_box(Vector3(x,4.26,-.12),Vector3(.76,.064,.24),BASE,false,front)
+		var center: float = side*2.85
+		_box(Vector3(center,1.96,-.065),Vector3(2.42,1.88,.15),TRIM,false,front)
+		var pane := GLASS.duplicate() as StandardMaterial3D
+		pane.emission_enabled = true
+		pane.emission = Color("ffebc5") if side > 0 else Color("fff3dc")
+		pane.emission_energy_multiplier = .19 if side > 0 else .44
+		for j in [-1,0,1]:
+			_box(Vector3(center+j*.774,1.96,-.15),Vector3(.71,1.74,.048),pane,false,front)
+		# В нижней части витрин видны полки с товарами.
+		for row in 2:
+			var y := 1.18+row*.43
+			_box(Vector3(center,y,-.185),Vector3(2.27,.046,.026),TRIM,false,front)
+			for k in 12:
+				if (k+row)%5==0: continue
+				var h := .12+.035*((k*3+row)%5)
+				var item: Material = [WALL,BASE,TRIM][(k+row)%3]
+				_box(Vector3(center-.99+k*.18,y+h*.5,-.183),Vector3(.134,h,.018),item,false,front)
+		_box(Vector3(center,1.01,-.16),Vector3(2.52,.092,.31),BASE,false,front)
+		_box(Vector3(center,3.04,-.43),Vector3(3.14,.14,.95),TRIM,false,front)
+		# Единственная входная группа, под металлическим козырьком.
+		_box(Vector3(side*.63,1.75,-.13),Vector3(1.25,2.5,.25),TRIM,false,front)
+		_box(Vector3(side*.63,1.88,-.27),Vector3(1.09,2.03,.04),GLASS,false,front)
+		_box(Vector3(side*.15,1.62,-.34),Vector3(.045,.5,.08),STEEL,false,front)
+		var slope := front.translated_local(Vector3(side*.84,3.35,-1.03)).rotated_local(Vector3.BACK,-side*.39)
+		_box(Vector3.ZERO,Vector3(1.84,.12,2.2),TRIM,false,slope)
+		_box(Vector3(0,0,-1.11),Vector3(1.84,.084,.06),BASE,false,slope)
+		_box(Vector3(side*1.48,1.8,-1.81),Vector3(.085,2.61,.085),TRIM,true,front)
+	_box(Vector3(0,3,-2.12),Vector3(3.36,.068,.07),BASE,false,front)
+	_box(Vector3(0,.39,-1.03),Vector3(3.28,.34,2.1),BASE,true,front)
+	_box(Vector3(0,.31,-2.28),Vector3(3.53,.22,.42),BASE,true,front)
+	_box(Vector3(2.92,3.7,-.09),Vector3(2.68,.56,.14),board,false,front)
+	_sign("ПРОДУКТИ",front,Vector3(2.92,3.7,-.18),PI,.0056)
 	_box(Vector3(1.1,4.52,8),Vector3(.65,1.87,.59),WALL,false,rear)
 	_box(Vector3(1.1,5.46,8),Vector3(.76,.11,.73),BASE,false,rear)
 
-func _wing(t: Transform3D,w: float,d: float,eave: float) -> void:
+func _wing(t: Transform3D,w: float,d: float,eave: float,rise: float) -> void:
 	_box(Vector3(0,eave/2,0),Vector3(w,eave,d),WALL,true,t)
 	_box(Vector3(0,0,0),Vector3(w+.09,1.06,d+.09),BASE,false,t)
-	var rise := w*.168
+	var pitch := atan2(rise,w*.5)
 	for side in [-1,1]:
-		var transform_roof := t.translated_local(Vector3(side*(w*.25+.13),eave+rise*.5-.04,0)).rotated_local(Vector3.BACK,-side*.324)
-		_box(Vector3.ZERO,Vector3((w*.5+.35)*1.055,.128,d+.58),ROOF,false,transform_roof)
+		var transform_roof := t.translated_local(Vector3(side*(w*.25+.13),eave+rise*.5-.13*tan(pitch),0)).rotated_local(Vector3.BACK,-side*pitch)
+		_box(Vector3.ZERO,Vector3((w*.5+.35)/cos(pitch),.128,d+.58),ROOF,false,transform_roof)
 		_box(Vector3(side*(w*.5+.28),eave-.094,0),Vector3(.13,.15,d+.56),BASE,false,t)
 		var z: float = side*d*.5
 		var tool := _surface(WALL)
@@ -198,14 +284,13 @@ func _wing(t: Transform3D,w: float,d: float,eave: float) -> void:
 			tool.add_vertex(t*v)
 	_box(Vector3(0,eave+rise+.04,0),Vector3(.22,.11,d+.59),BASE,false,t)
 
-func _window(t: Transform3D,z: float,width: float) -> void:
-	var x := 3.34 if t.origin.z < 24 else 3.54
-	_box(Vector3(x,1.92,z),Vector3(.083,1.82,width),FRAME,false,t)
-	_box(Vector3(x+.05,1.92,z),Vector3(.036,1.68,width-.14),GLASS,false,t)
+func _window(t: Transform3D,z: float,width: float,x: float,y: float) -> void:
+	_box(Vector3(x,y,z),Vector3(.083,1.82,width),FRAME,false,t)
+	_box(Vector3(x+.05,y,z),Vector3(.036,1.68,width-.14),GLASS,false,t)
 	for k in [-1,1]:
-		_box(Vector3(x+.08,1.92,z+k*width/6),Vector3(.04,1.68,.044),FRAME,false,t)
-	_box(Vector3(x+.08,2.42,z),Vector3(.045,.054,width),FRAME,false,t)
-	_box(Vector3(x+.08,1.02,z),Vector3(.22,.08,width+.11),BASE,false,t)
+		_box(Vector3(x+.08,y,z+k*width/6),Vector3(.04,1.68,.044),FRAME,false,t)
+	_box(Vector3(x+.08,y+.5,z),Vector3(.045,.054,width),FRAME,false,t)
+	_box(Vector3(x+.08,y-.9,z),Vector3(.22,.08,width+.11),BASE,false,t)
 
 func _sign(title: String,t: Transform3D,p: Vector3,yaw: float,pixel: float) -> void:
 	var label := Label3D.new()
@@ -213,9 +298,9 @@ func _sign(title: String,t: Transform3D,p: Vector3,yaw: float,pixel: float) -> v
 	label.text = title
 	label.font_size = 64
 	label.pixel_size = pixel
-	label.outline_size = 1
+	label.outline_size = 0
 	label.double_sided = false
-	label.modulate = Color("fff1cb")
+	label.modulate = Color("54251d")
 	label.visibility_range_end = 115
 	add_child(label)
 
