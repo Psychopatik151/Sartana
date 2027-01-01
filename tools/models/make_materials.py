@@ -35,7 +35,7 @@ def save(name, gray, height=None, strength=2.0, tint=None):
 
 soft, fine = noise(2, 12), noise(40, 200, 0.3)
 save("plaster", 0.92 + 0.012 * soft + 0.015 * fine, fine * 0.08, 1.0)
-save("concrete", 0.86 + 0.02 * soft + 0.03 * fine, fine * 0.15, 1.5)
+save("concrete", 0.86 + 0.02 * soft + 0.03 * fine, fine * 0.06, 1.0)
 save("plain", 0.94 + 0.02 * soft + 0.01 * fine)
 chips = np.clip(fine, -1, 3)
 save("asphalt", 0.8 + 0.02 * noise(1, 6) + 0.07 * chips, chips * 0.25, 1.5)
@@ -56,6 +56,23 @@ board = np.minimum(U * 8 % 1, 1 - U * 8 % 1) < 0.03
 save("wood", np.where(board, 0.45, 0.85 + 0.06 * grain), np.where(board, 0, 1) + 0.05 * grain, 0.8)
 tile = (np.minimum(U * 4 % 1, 1 - U * 4 % 1) < 0.02) | (np.minimum(V * 4 % 1, 1 - V * 4 % 1) < 0.02)
 save("tiles", np.where(tile, 0.55, 0.88) + 0.03 * soft, np.where(tile, 0.0, 1.0), 0.6)
+# Двор школы: шестигранная плитка с розоватым узором по фото, плитка текстуры 2 x 2 м
+gx, gy = U * 6, V * 7
+best = np.full((N, N), 9.0); second = best.copy(); idx = np.zeros((N, N), int)
+for r_ in range(-1, 8):
+    for c_ in range(-1, 7):
+        dist = np.hypot(gx - c_ - .5 * (r_ % 2), (gy - r_) * .857)
+        k_ = (r_ % 7) * 6 + c_ % 6
+        closer = dist < best
+        second = np.where(closer, best, np.minimum(second, dist))
+        idx = np.where(closer, k_, idx)
+        best = np.minimum(best, dist)
+joint = second - best < .05
+pink = np.isin(idx, [0, 1, 6, 7, 21, 22, 27, 28, 33, 34]) * 1.0
+tone = np.random.default_rng(4).uniform(.9, 1.03, 42)[idx] + .025 * fine
+rgb = np.stack([tone * (.78 + .02 * pink), tone * (.72 - .07 * pink), tone * (.66 - .07 * pink)], 2)
+rgb[joint] = (.5, .46, .42)
+Image.fromarray((np.clip(rgb, 0, 1) * 255).astype("uint8")).save(TEX / "paving_hex.png", optimize=True)
 save("bark", 0.7 + 0.14 * grain + 0.05 * fine, grain * 0.5, 1.5)
 # Земля и трава: почти белая текстура, цвет даёт карта цвета Terrain3D. Альфа: высота для смешивания.
 blades = noise(20, 120, 0.4)
@@ -75,7 +92,7 @@ SOLID = {
     "plaster_green": ("plaster", 3, "#b4c8a0", .95, 0), "plaster_pink": ("plaster", 3, "#e0b6a2", .95, 0),
     "brick_red": ("brick", 1, "#a4573f", .95, 0), "brick_white": ("brick", 1, "#dcd8cc", .95, 0),
     "plinth_grey": ("concrete", 2, "#8f8c86", .95, 0), "concrete": ("concrete", 2, "#b8b5ad", .95, 0),
-    "slate": ("slate", 1.2, "#a9aba8", .95, 0), "slate_plain": ("concrete", 2, "#a3a5a2", .95, 0),
+    "slate": ("slate", 1.2, "#b9b5ab", .95, 0), "slate_plain": ("concrete", 2, "#a3a5a2", .95, 0),
     "roof_metal_red": ("ribs", 1, "#8e3b31", .5, .2), "roof_metal_green": ("ribs", 1, "#3e6249", .5, .2),
     "roof_metal_brown": ("ribs", 1, "#5f4234", .5, .2), "roof_bitumen": ("concrete", 3, "#4c4b4a", 1, 0),
     "wood_dark": ("wood", 1, "#6a4a33", .85, 0), "wood_light": ("wood", 1, "#b08c60", .85, 0),
@@ -87,7 +104,12 @@ SOLID = {
     "metal_dark": ("plain", 2, "#3a3c3e", .5, .4), "metal_blue": ("plain", 2, "#3c6a94", .5, .2),
     "metal_green": ("plain", 2, "#3d6a4c", .5, .2), "metal_brown": ("plain", 2, "#6a4636", .5, .2),
     "glass": ("plain", 2, "#2c3b46", .08, .3), "tile_entrance": ("tiles", 1.2, "#a5644c", .7, 0),
-    "asphalt": ("asphalt", 2, "#6f6e6d", .95, 0), "paving": ("tiles", 2, "#a9a49a", .95, 0),
+    "asphalt": ("asphalt", 2, "#85827c", .95, 0), "curtain": ("plain", 2, "#aab4b8", .6, 0), "paving": ("paving_hex", 2, "#c9bfb5", .95, 0),
+    "school_beige": ("plaster", 3, "#bda992", .95, 0), "school_plinth": ("plaster", 3, "#86372b", .95, 0),
+    "school_maroon": ("plaster", 3, "#713527", .95, 0), "school_slate": ("slate", 1.2, "#aaa499", .95, 0),
+    "school_roof_hall": ("slate", 1.2, "#85503f", .95, 0), "brick_yellow": ("brick", 1, "#c69a4c", .95, 0),
+    "brick_cream": ("brick", 1, "#cfc1a3", .95, 0),
+    "flag_blue": ("plain", 2, "#2c62b5", .8, 0), "flag_yellow": ("plain", 2, "#f0c52e", .8, 0),
     "gravel": ("asphalt", 1.5, "#9b9180", 1, 0), "bark": ("bark", 1, "#6e5b49", 1, 0),
 }
 CUTOUT = ["leaves_apricot", "leaves_walnut", "leaves_acacia", "leaves_poplar", "leaves_cherry", "leaves_spruce",
@@ -117,4 +139,7 @@ for name in CUTOUT:
     if name not in ("chainlink",):
         body += ["backlight_enabled = true", "backlight = Color(0.25, 0.28, 0.12, 1)"]
     material(name, name, 2 if name == "chainlink" else 1, body)
-material("mosaic_antique", "mosaic_antique", 1, ["roughness = 0.9"])
+material("facade_school", "facade_school", 1, ["roughness = 0.95"])
+material("leaves_spruce_blue", "leaves_spruce", 1, [
+    "transparency = 2", "alpha_scissor_threshold = 0.4", "cull_mode = 2", "albedo_color = Color(1, 1.12, 1.4, 1)",
+    "roughness = 0.95", "metallic_specular = 0.1"])

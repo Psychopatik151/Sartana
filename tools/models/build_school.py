@@ -9,6 +9,7 @@
 мировая точка (407, 278), поэтому узел в сцене ставится без поворота.
 """
 import math
+import random
 from pathlib import Path
 
 import bpy
@@ -22,25 +23,30 @@ UP = V((0, 1, 0))
 # (цвет, металличность, шероховатость) - только для предпросмотра
 MATS = {
     "brick_white": ((.74, .72, .67), 0, .9), "plaster_white": ((.85, .84, .80), 0, .9),
-    "plaster_cream": ((.80, .70, .50), 0, .9), "plinth_grey": ((.33, .33, .33), 0, .9),
+    "school_beige": ((.48, .38, .29), 0, .9), "school_plinth": ((.23, .03, .02), 0, .9),
+    "school_maroon": ((.15, .03, .02), 0, .9), "facade_school": ((.5, .4, .3), 0, .9),
+    "school_slate": ((.45, .42, .38), 0, .9), "school_roof_hall": ((.16, .05, .04), 0, .9),
+    "brick_yellow": ((.6, .4, .15), 0, .9), "curtain": ((.5, .55, .57), 0, .6), "flag_blue": ((.0, .1, .5), 0, .8), "flag_yellow": ((.9, .6, .0), 0, .8),
     "concrete": ((.52, .51, .49), 0, .9), "roof_bitumen": ((.09, .09, .10), 0, .95),
     "paint_white": ((.9, .9, .9), 0, .5), "paint_blue": ((.05, .18, .48), 0, .5),
     "metal_grey": ((.5, .52, .54), .6, .5), "metal_dark": ((.08, .08, .09), .5, .6),
     "glass": ((.03, .05, .07), .3, .1), "tile_entrance": ((.45, .28, .2), 0, .6),
-    "wood_dark": ((.16, .07, .03), 0, .6), "mosaic_antique": ((.62, .38, .15), 0, .8),
+    "wood_dark": ((.16, .07, .03), 0, .6),
 }
 NAMES = list(MATS)
 
 # Уровни
-DEEP, GRADE, PLINTH = -2.5, 0.0, 0.9          # низ фундамента, земля, пол 1-го этажа
-ST, ROOF, TOP = 3.3, 10.85, 11.5              # этаж, кровля и верх парапета корпусов
-HROOF, HTOP = 13.0, 13.6                      # спортзал
+DEEP, GRADE, PLINTH, FLOOR = -2.5, 0.0, .75, 1.5  # низ фундамента, земля, верх цоколя, пол 1-го этажа
+ST, ROOF, TOP = 3.3, 11.3, 11.9               # этаж, низ стен спортзала, верх стен корпусов
+HTOP = 14.1                                   # карниз спортзала, конёк выше на 3,4 м
 # Объёмы: x0, x1, z0, z1
 W = (-30.70, 29.98, 11.09, 22.83)
 E = (-30.66, 30.04, -22.83, -11.72)
 C = (-24.62, 24.65, -11.72, 11.09)
 N = (-33.65, -24.62, -6.95, 6.65)
 S = (24.65, 33.65, -6.95, 6.65)
+
+HALL = (-11.2, 11.2, -11.72, 11.09)
 
 verts, faces, uvs, mats = [], [], [], []
 
@@ -131,7 +137,7 @@ class Wall:
         for u, n in ((u0, self.r), (u1, -self.r)):
             face([P(u, v0, -depth), P(u, v1, -depth), P(u, v1), P(u, v0)], "plaster_white", n)
             if out:                                        # откос выступающего цоколя
-                face([P(u, v0), P(u, PLINTH), P(u, PLINTH, out), P(u, v0, out)], "plinth_grey", n)
+                face([P(u, v0), P(u, PLINTH), P(u, PLINTH, out), P(u, v0, out)], "school_plinth", n)
         face([P(u0, v1, -depth), P(u1, v1, -depth), P(u1, v1), P(u0, v1)], "plaster_white", -UP)
         face([P(u0, v0, -depth), P(u1, v0, -depth), P(u1, v0, out), P(u0, v0, out)], bottom, UP)
 
@@ -175,13 +181,6 @@ class Wall:
         self.leaf(u0, c - .01, v0, t, -depth, 1)
         self.leaf(c + .01, u1, v0, t, -depth, -1)
 
-    def mural(self, u0, u1, v0, flip=False):
-        """Панно 2:1 на тонкой плите с рамкой; UV 0..1."""
-        v1 = v0 + (u1 - u0) / 2
-        self.bar(u0 - .1, u1 + .1, v0 - .1, v1 + .1, 0, .04, "plaster_white")
-        q = [(0, 0), (1, 0), (1, 1), (0, 1)]
-        self.rect(u0, u1, v0, v1, .046, "mosaic_antique", [(1 - a, b) for a, b in q] if flip else q)
-
     def pipe(self, u, y1, y0=.25, off=.13, r=.055):
         """Водосточная труба с воронкой и отводом."""
         ring = [(math.cos(a) * r, math.sin(a) * r) for a in (i * math.tau / 6 for i in range(7))]
@@ -213,25 +212,17 @@ def text(s, size, wall, u, v, w, mat, extrude=0.0):
 
 def storeys(us, width, floors=(0, 1, 2), height=1.95):
     """Проёмы классов: центры us на этажах floors."""
-    return [(u - width / 2, u + width / 2, PLINTH + f * ST + .85, PLINTH + f * ST + .85 + height, "win")
+    return [(u - width / 2, u + width / 2, FLOOR + f * ST + .85, FLOOR + f * ST + .85 + height, "win")
             for f in floors for u in us]
 
 
-def build_wall(a, b, holes, top, mat="brick_white", ends=(.05, .05)):
+def build_wall(a, b, holes, top, mat="school_beige", ends=(.05, .05)):
     w = Wall(a, b)
-    wins = [h for h in holes if h[4] == "win"]
-
-    def paint(u, v):     # межоконные пояса под окнами - штукатурка
-        if mat == "brick_white" and v < PLINTH + 3 * ST - .4:
-            for h in wins:
-                if h[0] < u < h[1]:
-                    return "plaster_cream"
-        return mat
-    w.grid(PLINTH, top, holes, paint)
-    w.grid(DEEP, PLINTH, holes, "plinth_grey", .05, ends)
+    w.grid(PLINTH, top, holes, mat)
+    w.grid(DEEP, PLINTH, holes, "school_plinth", .05, ends)
     u = [-ends[0], *(x for h in sorted(holes) if h[2] < PLINTH for x in h[:2]), w.len + ends[1]]
     for p, q in zip(u[::2], u[1::2]):
-        face([w.p(p, PLINTH), w.p(q, PLINTH), w.p(q, PLINTH, .05), w.p(p, PLINTH, .05)], "plinth_grey", UP)
+        face([w.p(p, PLINTH), w.p(q, PLINTH), w.p(q, PLINTH, .05), w.p(p, PLINTH, .05)], "school_plinth", UP)
     for h in holes:
         if h[4] == "win":
             w.window(h, 3 if h[1] - h[0] > 1.7 else 2)
@@ -242,83 +233,113 @@ def build_wall(a, b, holes, top, mat="brick_white", ends=(.05, .05)):
     return w
 
 
-def parapet(a, b, roof, top, ea=0.0, eb=0.0):
-    """Внутренняя грань парапета и металлический отлив; ea/eb - удлинение концов."""
-    w, t = Wall(a, b), .32
-    face([w.p(-min(ea, 0), roof, -t), w.p(w.len + min(eb, 0), roof, -t), w.p(w.len + min(eb, 0), top, -t),
-          w.p(-min(ea, 0), top, -t)], "brick_white", -w.n)
-    w.bar(-ea, w.len + eb, top, top + .05, -t - .04, .06, "metal_grey")
-    face([w.p(-ea, top, -t - .04), w.p(w.len + eb, top, -t - .04), w.p(w.len + eb, top + .05, -t - .04),
-          w.p(-ea, top + .05, -t - .04)], "metal_grey", -w.n)
-    for e, u, n in ((ea, 0, -w.r), (eb, w.len, w.r)):      # торец у стены спортзала
-        if e == 0:
-            face([w.p(u, roof, -t), w.p(u, roof), w.p(u, top), w.p(u, top, -t)], "brick_white", n)
+random.seed(8)
+
+
+def grille(w, h, step=.3):
+    """Оконная решётка первого этажа."""
+    u0, u1, v0, v1 = h[:4]
+    n = max(2, round((u1 - u0) / step))
+    for i in range(n + 1):
+        u = u0 + (u1 - u0) * i / n
+        w.bar(u - .01, u + .01, v0, v1, .02, .04, "metal_dark", "lr")
+    for q in (.04, .35, .65, .96):
+        v = v0 + (v1 - v0) * q
+        w.bar(u0, u1, v - .01, v + .01, .02, .045, "metal_dark", "bt")
+
+
+def slopes(x0, x1, z0, z1, y, rise, mat, along="x", over=.25, ends=True):
+    """Пологая двускатная кровля, конёк вдоль оси along."""
+    if along == "x":
+        m = (z0 + z1) / 2
+        k = rise / (m - z0) * over
+        for a, b, n in ((z1 + over, m, (0, 1, .1)), (z0 - over, m, (0, 1, -.1))):
+            q = [(x0, y - k, a), (x1, y - k, a), (x1, y + rise, b), (x0, y + rise, b)]
+            ln = math.hypot(m - z0, rise)
+            face(q, mat, n, [(x0, 0), (x1, 0), (x1, ln), (x0, ln)])
+        tri = [(x, [(x, y, z0), (x, y, z1), (x, y + rise, m)], (sx, 0, 0)) for x, sx in ((x0, -1), (x1, 1))]
+    else:
+        m = (x0 + x1) / 2
+        k = rise / (m - x0) * over
+        for a, b, n in ((x1 + over, m, (.1, 1, 0)), (x0 - over, m, (-.1, 1, 0))):
+            q = [(a, y - k, z0), (a, y - k, z1), (b, y + rise, z1), (b, y + rise, z0)]
+            ln = math.hypot(m - x0, rise)
+            face(q, mat, n, [(z0, 0), (z1, 0), (z1, ln), (z0, ln)])
+        tri = [(z, [(x0, y, z), (x1, y, z), (m, y + rise, z)], (0, 0, sz)) for z, sz in ((z0, -1), (z1, 1))]
+    if ends:
+        for _, q, n in tri:
+            face(q, "school_beige", n)
 
 
 def building():
-    # --- Западный корпус, главный фасад: 21 ось, вход в трёх средних
-    L = W[1] - W[0]
-    bay = L / 21
-    ax = [bay * (i + .5) for i in range(21)]
-    mid = ax[10]
-    side = [ax[i] for i in range(21) if i not in (9, 10, 11)]
-    ground = [u for i, u in enumerate(ax) if not 7 <= i <= 13]
-    holes = storeys(ground, 2.1, (0,)) + storeys(side[2:-2], 2.1, (1, 2))
-    holes += [(ax[i] - 1.05, ax[i] + 1.05, 5.5, 10.1, "tall") for i in (9, 10, 11)]
-    main = (mid - 3.1, mid + 3.1, PLINTH, PLINTH + 2.9, "main")
+    # --- Западный корпус, главный фасад по фото: симметричные ленточные окна, узор, вход-портал
+    mid = (W[1] - W[0]) / 2
+    wide = ((.6, 5.5), (6.2, 11.3), (12.8, 17.8), (24.5, 29.6))
+    small = ((18.5, 20.4), (21.6, 23.5))
+    holes = []
+    for f in range(3):
+        v0 = FLOOR + f * ST + .85
+        for a, b in wide + small:
+            if f == 0 and a < 1:
+                continue                                   # здесь портал входа
+            holes += [(mid + a, mid + b, v0, v0 + 1.85, "win"), (mid - b, mid - a, v0, v0 + 1.85, "win")]
+    hw, hp, deep = 5.2, 4.25, 6.5                          # портал: полуширина, высота, глубина
+    main = (mid - hw, mid + hw, DEEP, hp, "main")
     w = Wall((W[0], W[3]), (W[1], W[3]))
-    lo, hi = ax[9] - bay / 2, ax[11] + bay / 2
-    f = build_wall((W[0], W[3]), (W[1], W[3]), holes + [main], TOP)
-    # входная группа
-    w.reveal(main, .35, 0, "tile_entrance")
-    u0, u1, v0, v1 = main[:4]
-    w.sash(u0, mid - 1.05, v0, v1, 2, (.25, .74), .35)
-    w.sash(mid + 1.05, u1, v0, v1, 2, (.25, .74), .35)
-    w.sash(mid - 1.05, mid + 1.05, v0 + 2.15, v1, 2, (), .35)
-    w.leaf(mid - 1.05, mid - .01, v0, v0 + 2.15, -.35, 1)
-    w.leaf(mid + .01, mid + 1.05, v0, v0 + 2.15, -.35, -1)
-    for u in (lo, hi):                                     # пилястры входной группы
-        w.bar(u - .2, u + .2, PLINTH, TOP, 0, .12, "plaster_white", "lrb")
-    # панно: два больших на глухих торцевых осях, два у входа
-    w.mural(.35, 2 * bay - .35, 6.2)
-    w.mural(L - 2 * bay + .35, L - .35, 6.2, True)
-    w.mural(ax[7] - 1.2, ax[8] + 1.2, 1.45, True)
-    w.mural(ax[12] - 1.2, ax[13] + 1.2, 1.45)
-    # адресная табличка на простенке справа от входа
-    u = mid + 3.62
-    w.bar(u - .44, u + .44, 2.5, 2.86, 0, .03, "paint_blue")
-    text("вул. Генерала", .105, w, u, 2.715, .034, "paint_white")
-    text("Куркчі, 37", .13, w, u, 2.55, .034, "paint_white")
-    for u in (2 * bay, ax[6] + bay / 2, ax[14] - bay / 2, L - 2 * bay):
-        w.pipe(u, TOP - .9)
-
-    # --- крыльцо, козырёк, вывеска (координаты x здания)
+    w.grid(PLINTH, TOP, holes + [main], "facade_school")
+    w.grid(DEEP, PLINTH, [main], "school_plinth", .05, (.05, .05))
+    for a, b in ((-.05, mid - hw), (mid + hw, w.len + .05)):
+        face([w.p(a, PLINTH), w.p(b, PLINTH), w.p(b, PLINTH, .05), w.p(a, PLINTH, .05)], "school_plinth", UP)
+    for h in holes:
+        n = h[1] - h[0]
+        k = 8 if n > 3 else 3
+        w.window(h, k, ())
+        for i in range(k):                                 # светлые шторы за частью стёкол
+            if random.random() < (.55 if n > 3 else .3):
+                q = [h[0] + n * j / k for j in (i, i + 1)]
+                w.rect(*q, h[2] + (0 if random.random() < .7 else .6), h[3], -.165, "curtain")
+        if h[2] < 4:
+            grille(w, h)
+    # портал: стены, потолок, ступени во всю ширину, стеклянные двери в глубине
     cx, z = W[0] + mid, W[3]
-    hw, zp = 4.2, z + 3.0
-    box(cx - hw, cx + hw, DEEP, PLINTH, z, zp, "concrete", "yz", "tile_entrance")
-    for i in range(-2, 6):                                 # две нижние ступени скрыты в земле
-        z1 = zp + .32 * (6 - i)
-        box(cx - hw, cx + hw, -1.0 if i == -2 else (i - 1) * .15, i * .15, zp, z1, "concrete", "yz")
-    zc = z + 3.5
-    box(cx - 4.6, cx + 4.6, 4.0, 4.3, z, zc, "plaster_white", "z", "roof_bitumen")
-    box(cx - 4.66, cx + 4.66, 4.3, 4.36, zc - .3, zc + .06, "metal_grey")
-    for s in (-1, 1):
-        x = cx + s * 4.5
-        box(min(x, x + s * .16), max(x, x + s * .16), 4.3, 4.36, z, zc - .3, "metal_grey", "zZ")
-    for dx in (-3.9, -1.75, 1.75, 3.9):
-        box(cx + dx - .17, cx + dx + .17, PLINTH, 4.0, zp - .5, zp - .16, "plaster_white", "yY")
-        box(cx + dx - .21, cx + dx + .21, PLINTH, PLINTH + .25, zp - .54, zp - .12, "plinth_grey", "y")
-    for s in (-1, 1):                                      # перила площадки
-        x = cx + s * 4.1
-        for y in (1.35, 1.85):
-            box(x - .025, x + .025, y - .025, y + .025, z, zp - .5, "metal_dark", "z")
-        for k in range(1, 4):
-            box(x - .02, x + .02, PLINTH, 1.825, z + k * .62 - .02, z + k * .62 + .02, "metal_dark", "yY")
-    text("Школа №8", 1.15, w, mid, 4.62, 3.38, "paint_blue", .05)
-    for y in (4.72, 5.3):                                  # рама за буквами
-        box(cx - 3.3, cx + 3.3, y - .02, y + .02, z + 3.27, z + 3.31, "metal_dark")
-    for k in range(-2, 3):
-        box(cx + k * 1.6 - .02, cx + k * 1.6 + .02, 4.3, 5.35, z + 3.23, z + 3.27, "metal_dark", "y")
+    zb = z - deep
+    for x, n in ((cx - hw, 1), (cx + hw, -1)):
+        face([(x, DEEP, zb), (x, DEEP, z + .05), (x, hp, z + .05), (x, hp, zb)], "school_maroon", (n, 0, 0))
+    face([(cx - hw, hp, zb), (cx + hw, hp, zb), (cx + hw, hp, z), (cx - hw, hp, z)], "plaster_white", -UP)
+    for i in range(-2, 10):                                # две нижние ступени скрыты в земле
+        top = i * .15 + .15
+        z1 = z - .25 - .32 * i
+        z0 = z1 - .32 if i < 9 else zb
+        face([(cx - hw, top, z0), (cx + hw, top, z0), (cx + hw, top, z1), (cx - hw, top, z1)], "concrete", UP)
+        face([(cx - hw, top - .15, z1), (cx + hw, top - .15, z1), (cx + hw, top, z1), (cx - hw, top, z1)], "concrete", (0, 0, 1))
+    box(cx - .22, cx + .22, DEEP, hp, z - .42, z + .02, "school_maroon", "yY")
+    box(cx - .16, cx + .16, hp - .3, hp, zb, z - .42, "school_maroon", "zZY")
+    back_wall = Wall((cx - hw, zb), (cx + hw, zb))
+    for s in (0, 1):
+        a = .15 + s * 5.05
+        b = a + 4.95
+        back_wall.sash(a, b, FLOOR + 2.15, hp - .1, 6, (), .0)
+        back_wall.sash(a, a + 1.55, FLOOR, FLOOR + 2.15, 2, (.3,), .0)
+        back_wall.sash(b - 1.55, b, FLOOR, FLOOR + 2.15, 2, (.3,), .0)
+        m = (a + b) / 2
+        for q0, q1 in ((m - .92, m - .01), (m + .01, m + .92)):
+            back_wall.sash(q0, q1, FLOOR, FLOOR + 2.15, 1, (.42,), .0, .1)
+    back_wall.rect(0, .15, FLOOR, hp, 0, "school_maroon")
+    back_wall.rect(2 * hw - .25, 2 * hw, FLOOR, hp, 0, "school_maroon")
+    back_wall.rect(5.1, 5.2, FLOOR, hp, .0, "school_maroon")
+    back_wall.rect(0, 2 * hw, hp - .1, hp, .0, "school_maroon")
+    # тёмная памятная доска без изображения, адрес и вывеска (место вывески условное)
+    w.bar(mid + 5.45, mid + 5.95, 2.1, 3.35, 0, .05, "metal_dark")
+    w.bar(mid - 5.95, mid - 5.3, 2.5, 2.95, 0, .03, "paint_blue")
+    text("Школа №8", .13, w, mid - 5.625, 2.76, .034, "paint_white")
+    text("вул. Генерала", .07, w, mid - 5.625, 2.65, .034, "paint_white")
+    text("Куркчі, 37", .07, w, mid - 5.625, 2.55, .034, "paint_white")
+    # флаг у средней колонны
+    box(cx - .015, cx + .015, 3.5, 3.53, z, z + 1.1, "metal_grey")
+    for y, m in ((3.13, "flag_blue"), (2.8, "flag_yellow")):
+        box(cx - .008, cx + .008, y, y + .33, z + .45, z + 1.08, m)
+    for s in (-1, 1):                                      # прожекторы
+        w.bar(mid + s * 8.9 - .2, mid + s * 8.9 + .2, 8.15, 8.45, .1, .35, "metal_dark")
 
     # --- остальные фасады
     d = W[3] - W[2]
@@ -339,36 +360,38 @@ def building():
     build_wall((E[0], E[2]), (E[0], E[3]), storeys(e3, 2.1), TOP)
     build_wall((C[1], E[3]), (E[1], E[3]), storeys([2.5], 2.1), TOP, ends=(-.05, .05))
     build_wall((E[0], E[3]), (C[0], E[3]), storeys([2.9], 2.1), TOP, ends=(.05, -.05))
-    # центральный объём: первый этаж и высокие окна спортзала на втором
+    # центральный объём и поднятый над ним спортзал с окнами под фронтоном
     for x, zz in ((C[1], (W[2], S[3])), (C[1], (S[2], E[3])), (C[0], (E[3], N[2])), (C[0], (N[3], W[2]))):
         m = abs(zz[1] - zz[0]) / 2
-        build_wall((x, zz[0]), (x, zz[1]), storeys([m], 2.1, (0,)) + [(m - 1.3, m + 1.3, 5.3, 10.4, "tall")],
-                   HTOP, ends=(-.05, -.05))
-    # верх спортзала над кровлями с ленточными окнами
-    for a, b in (((C[0], C[3]), (C[1], C[3])), ((C[1], C[2]), (C[0], C[2]))):
+        build_wall((x, zz[0]), (x, zz[1]), storeys([m], 2.1), TOP, ends=(-.05, -.05))
+    hall = [(HALL[1] - HALL[0]) / 2 + (i - 3.5) * 2.55 for i in range(8)]
+    for a, b in (((HALL[0], HALL[3]), (HALL[1], HALL[3])), ((HALL[1], HALL[2]), (HALL[0], HALL[2]))):
         up = Wall(a, b)
-        st = up.len / 12
-        hs = [(st * (i + .5) - 1.5, st * (i + .5) + 1.5, 11.7, 12.8) for i in range(12)]
-        up.grid(ROOF, HTOP, hs, "brick_white")
-        for h in hs:
-            up.window(h, 3, ())
-    for a, b in (((C[1], S[3]), (C[1], S[2])), ((C[0], N[2]), (C[0], N[3]))):
-        Wall(a, b).grid(ROOF, HTOP, [], "brick_white")
+        hs = [(u - (.95 if 0 < i < 7 else .7), u + (.95 if 0 < i < 7 else .7), TOP + .75, TOP + (1.95 if 0 < i < 7 else 1.5))
+              for i, u in enumerate(hall)]
+        up.grid(ROOF, HTOP, hs, "school_beige")
+        for q in hs:
+            up.reveal(q, .17)
+            up.rect(*q, -.17, "glass")
+            for c in (q[0] + .04, (q[0] + q[1]) / 2, q[1] - .04):
+                up.bar(c - .04, c + .04, q[2], q[3], -.17, -.11, "wood_dark")
+    for a, b in (((HALL[1], HALL[3]), (HALL[1], HALL[2])), ((HALL[0], HALL[2]), (HALL[0], HALL[3]))):
+        Wall(a, b).grid(ROOF, HTOP, [], "school_beige")
     # лестничные объёмы: дверь, окна на промежуточных площадках, классы по бокам
     for x0, x1, out in ((S[0], S[1], 1), (N[1], N[0], -1)):
         z0, z1 = S[2], S[3]
         d = z1 - z0
         m = d / 2
         hs = [(m - .8, m + .8, .15, 2.85, "door")] + storeys([2.2, d - 2.2], 2.1)
-        hs += [(m - 1.3, m + 1.3, y, y + 2.3, "win") for y in (3.9, 7.2)]
+        hs += [(m - 1.3, m + 1.3, y, y + 2.3, "win") for y in (4.5, 7.8)]
         if out > 0:
-            build_wall((x1, z1), (x1, z0), hs, TOP, "plaster_white")
-            build_wall((x0, z1), (x1, z1), storeys([(x1 - x0) / 2], 2.1), TOP, "plaster_white", (-.05, .05))
-            build_wall((x1, z0), (x0, z0), storeys([(x1 - x0) / 2], 2.1), TOP, "plaster_white", (.05, -.05))
+            build_wall((x1, z1), (x1, z0), hs, TOP, "school_beige")
+            build_wall((x0, z1), (x1, z1), storeys([(x1 - x0) / 2], 2.1), TOP, "school_beige", (-.05, .05))
+            build_wall((x1, z0), (x0, z0), storeys([(x1 - x0) / 2], 2.1), TOP, "school_beige", (.05, -.05))
         else:
-            build_wall((x1, z0), (x1, z1), hs, TOP, "plaster_white")
-            build_wall((x1, z1), (x0, z1), storeys([(x0 - x1) / 2], 2.1), TOP, "plaster_white", (.05, -.05))
-            build_wall((x0, z0), (x1, z0), storeys([(x0 - x1) / 2], 2.1), TOP, "plaster_white", (-.05, .05))
+            build_wall((x1, z0), (x1, z1), hs, TOP, "school_beige")
+            build_wall((x1, z1), (x0, z1), storeys([(x0 - x1) / 2], 2.1), TOP, "school_beige", (.05, -.05))
+            build_wall((x0, z0), (x1, z0), storeys([(x0 - x1) / 2], 2.1), TOP, "school_beige", (-.05, .05))
         zm = (z0 + z1) / 2                                 # козырёк и приступок
         a, b = sorted((x1, x1 + out * 1.5))
         box(a, b, 3.2, 3.36, zm - 1.3, zm + 1.3, "concrete", "x" if out > 0 else "X")
@@ -378,39 +401,21 @@ def building():
         box(x - 1.3, x + 1.3, 3.2, 3.36, E[2] - 1.3, E[2], "concrete", "Z")
         box(x - 1.2, x + 1.2, -1, .15, E[2] - 1.3, E[2], "concrete", "yZ")
 
-    # --- кровли и парапеты
-    for (x0, x1, z0, z1), y in ((W, ROOF), (E, ROOF), (N, ROOF), (S, ROOF), (C, HROOF)):
-        face([(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], "roof_bitumen", UP)
-    g, o = -.36, .06                                       # укорочение и вынос отлива
-    for x0, x1, z0, z1, y, t in ((*C, HROOF, HTOP),):
-        parapet((x0, z1), (x1, z1), y, t, o, o)
-        parapet((x1, z0), (x0, z0), y, t, o, o)
-        parapet((x1, z1), (x1, z0), y, t, g, g)
-        parapet((x0, z0), (x0, z1), y, t, g, g)
-    parapet((W[0], W[3]), (W[1], W[3]), ROOF, TOP, o, o)
-    parapet((W[1], W[3]), (W[1], W[2]), ROOF, TOP, g, g)
-    parapet((W[0], W[2]), (W[0], W[3]), ROOF, TOP, g, g)
-    parapet((W[1], W[2]), (C[1], W[2]), ROOF, TOP, o, 0)
-    parapet((C[0], W[2]), (W[0], W[2]), ROOF, TOP, 0, o)
-    parapet((E[1], E[2]), (E[0], E[2]), ROOF, TOP, o, o)
-    parapet((E[1], E[3]), (E[1], E[2]), ROOF, TOP, g, g)
-    parapet((E[0], E[2]), (E[0], E[3]), ROOF, TOP, g, g)
-    parapet((C[1], E[3]), (E[1], E[3]), ROOF, TOP, 0, o)
-    parapet((E[0], E[3]), (C[0], E[3]), ROOF, TOP, o, 0)
-    parapet((S[0], S[3]), (S[1], S[3]), ROOF, TOP, 0, o)
-    parapet((S[1], S[2]), (S[0], S[2]), ROOF, TOP, o, 0)
-    parapet((S[1], S[3]), (S[1], S[2]), ROOF, TOP, g, g)
-    parapet((N[0], N[3]), (N[1], N[3]), ROOF, TOP, o, 0)
-    parapet((N[1], N[2]), (N[0], N[2]), ROOF, TOP, 0, o)
-    parapet((N[0], N[2]), (N[0], N[3]), ROOF, TOP, g, g)
-    # вентшахты и выход на кровлю
-    for x, zz, y in ((-22, 15, ROOF), (-9, 15, ROOF), (11, 15, ROOF), (23, 15, ROOF), (-20, -17, ROOF),
-                     (0, -17, ROOF), (18, -17, ROOF), (-14, 3, HROOF), (14, 3, HROOF)):
-        box(x - .7, x + .7, y, y + 1.5, zz - .35, zz + .35, "brick_white", "yY")
-        box(x - .85, x + .85, y + 1.5, y + 1.6, zz - .5, zz + .5, "concrete")
-    box(27.2, 30.2, ROOF, ROOF + 2.2, -2, 1, "plaster_white", "y", "roof_bitumen")
-    hatch = Wall((27.2, 1), (30.2, 1))
-    hatch.bar(1, 2, ROOF + .1, ROOF + 1.95, 0, .04, "metal_grey")
+    # --- кровли из шифера, металлический отлив, трубы
+    slopes(*W, TOP, .9, "school_slate")
+    slopes(*E, TOP, .9, "school_slate")
+    slopes(*N, TOP, .5, "school_slate", "z", 0)
+    slopes(*S, TOP, .5, "school_slate", "z", 0)
+    slopes(C[0], HALL[0], C[2], C[3], TOP, .9, "school_slate")
+    slopes(HALL[1], C[1], C[2], C[3], TOP, .9, "school_slate")
+    slopes(*HALL, HTOP, 3.4, "school_roof_hall", "z", .5)
+    for x0, x1, zz, s_ in ((W[0], W[1], W[3], 1), (E[0], E[1], E[2], -1)):
+        za, zc = sorted((zz - s_ * .1, zz + s_ * .27))
+        box(x0 - .1, x1 + .1, TOP - .16, TOP + .03, za, zc, "metal_grey")
+    for x, zz, y in ((-25, 14, TOP), (-11.5, 20, TOP), (11.5, 20, TOP), (25.5, 14, TOP), (-20, -17, TOP),
+                     (0, -17, TOP), (18, -17, TOP), (-18, 0, TOP), (18, 0, TOP)):
+        box(x - .8, x + .8, y - .2, y + 1.5, zz - .4, zz + .4, "brick_yellow" if abs(x) > 20 else "concrete", "yY")
+        box(x - 1, x + 1, y + 1.5, y + 1.62, zz - .6, zz + .6, "concrete")
 
     # --- пожарная лестница на южном торце восточного корпуса
     u = (e3[1] + e3[2]) / 2
@@ -420,7 +425,7 @@ def building():
               ws.p(u + s - .025, TOP + 1, .17)], "metal_dark", -ws.n)
         for y in (2.9, 6.2, 9.5):
             ws.bar(u + s - .02, u + s + .02, y - .02, y + .02, 0, .17, "metal_dark")
-    for i in range(29):
+    for i in range(30):
         y = 2.8 + i * .32
         ws.bar(u - .275, u + .275, y - .012, y + .012, .18, .21, "metal_dark", "bt")
     return cx
@@ -428,6 +433,13 @@ def building():
 
 def make_mesh():
     me = bpy.data.meshes.new("school")
+    # фасад с узором: одна картинка на всю стену (facade_school.png)
+    i = 0
+    for f, m in zip(faces, mats):
+        if NAMES[m] == "facade_school":
+            for k in range(len(f)):
+                uvs[i + k] = ((uvs[i + k][0] - W[0]) / (W[1] - W[0]), uvs[i + k][1] / TOP)
+        i += len(f)
     me.from_pydata(verts, [], faces)
     for n in NAMES:
         m = bpy.data.materials.new(n)
@@ -461,19 +473,17 @@ def cbox(name, x0, x1, y0, y1, z0, z1, inset=(0, 0, 0, 0)):
 
 
 def colliders(cx):
-    for n, v, t in (("wall_w", W, TOP), ("wall_e", E, TOP), ("wall_n", N, TOP), ("wall_s", S, TOP), ("hall", C, HTOP)):
+    for n, v, t in (("wall_e", E, TOP), ("wall_n", N, TOP), ("wall_s", S, TOP), ("middle", C, TOP), ("hall", HALL, HTOP)):
         cbox(n, v[0], v[1], DEEP, t, v[2], v[3])
-    z = W[3]
-    zp, run = z + 3.0, 1.92
-    cbox("porch", cx - 4.2, cx + 4.2, DEEP, PLINTH, z, zp)
-    # пандус по кромкам ступеней, продолжен на 0,45 м ниже земли
-    k = run / PLINTH
-    cbox("steps", cx - 4.2, cx + 4.2, -.45, PLINTH, zp - .2, zp + .32 + run * 1.5 - .32, (0, 0, 0, 1.35 * k))
-    cbox("canopy", cx - 4.6, cx + 4.6, 4.0, 4.33, z, z + 3.5)
-    for i, dx in enumerate((-3.9, -1.75, 1.75, 3.9)):
-        cbox(f"pillar{i}", cx + dx - .17, cx + dx + .17, PLINTH, 4.0, zp - .5, zp - .16)
-    for i, s in enumerate((-1, 1)):
-        cbox(f"rail{i}", cx + s * 4.1 - .04, cx + s * 4.1 + .04, PLINTH, 1.9, z, zp - .5)
+    z, hw = W[3], 5.2
+    cbox("wall_w_left", W[0], cx - hw, DEEP, TOP, W[2], z)
+    cbox("wall_w_right", cx + hw, W[1], DEEP, TOP, W[2], z)
+    cbox("wall_w_top", cx - hw, cx + hw, 4.25, TOP, W[2], z)
+    cbox("wall_w_back", cx - hw, cx + hw, DEEP, 4.25, W[2], z - 6.5)
+    cbox("column", cx - .22, cx + .22, DEEP, 4.25, z - .42, z + .02)
+    cbox("landing", cx - hw, cx + hw, DEEP, FLOOR, z - 6.5, z - 3.1)
+    run = .32 / .15                                        # пандус по кромкам ступеней
+    cbox("steps", cx - hw, cx + hw, -.3, FLOOR, z - 3.3, z - .25 + .32 + .3 * run, (0, 0, 0, 1.8 * run))
     zm = (S[2] + S[3]) / 2
     cbox("step_s", S[1], S[1] + 1.9, -1, .15, zm - 1.6, zm + 1.6, (0, .5, .5, .5))
     cbox("step_n", N[0] - 1.9, N[0], -1, .15, zm - 1.6, zm + 1.6, (.5, 0, .5, .5))

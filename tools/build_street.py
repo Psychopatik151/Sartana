@@ -29,7 +29,15 @@ VEC = json.load(open("tools/street_vectors.json", encoding="utf-8"))
 BUILD = json.load(open("tools/models/street_buildings.json", encoding="utf-8"))["near"]
 MANIFEST = {m["id"]: m for m in json.load(open("tools/models/houses_manifest.json", encoding="utf-8"))}
 SCHOOL_ID, SCHOOL_AT = "w449497050", (407.0, 278.0)
-GATE_PATH = LineString([(350.5, 296.3), (361, 293), (380.9, 286.3)])  # от дороги к крыльцу школы
+FRONT, ALONG = (385.4, 285.0), (.3163, .9487)  # середина фасада школы и направление вдоль него, на юг
+
+
+def yard(u, d):
+    """Точка школьного двора: u метров вдоль фасада к югу от входа, d метров от фасада к улице."""
+    return FRONT[0] + ALONG[0] * u - ALONG[1] * d, FRONT[1] + ALONG[1] * u + ALONG[0] * d
+
+
+GATE_PATH = LineString([yard(0, 37.2), yard(0, 18)])  # от дороги через калитку
 rnd = random.Random(8)
 
 
@@ -98,20 +106,22 @@ inside = zone.buffer(35)
 asphalt = unary_union([l.buffer(w, cap_style="flat", join_style="round") for _, l, w in roads]
                       + [Point(l.coords[i]).buffer(w) for _, l, w in roads for i in (0, -1)]
                       + [l.buffer(0.9) for l in foot]).intersection(inside).difference(houses.buffer(0.3))
-steps = Polygon([(375.5, 274.5), (379.0, 292.6), (386, 295), (389, 283)])
-paving = unary_union([GATE_PATH.buffer(1.8, cap_style="flat"),
-                      LineString([(376.6, 273.5), (383.6, 295.0)]).buffer(3.2, cap_style="flat"),
-                      LineString([(362.6, 261.9), next(b["door"] for b in BUILD if b.get("kind") == "museum")]).buffer(1.1)])
+steps = Polygon([yard(-6, 0), yard(6, 0), yard(6, 2), yard(-6, 2)])
+asphalt = asphalt.union(Polygon([yard(-31, 0), yard(-31, 2), yard(31, 2), yard(31, 0)])).difference(houses.buffer(.02))  # отмостка
+forecourt = Polygon([yard(-17.5, 2), yard(-17.5, 30), yard(18, 30), yard(18, 2)]).intersection(school_yard.buffer(-.2))
+forecourt = forecourt.union(Polygon([yard(-6, 0), yard(-6, 3), yard(6, 3), yard(6, 0)]))
+asphalt = asphalt.difference(forecourt)
+paving = unary_union([GATE_PATH.buffer(3.4, cap_style="flat"), forecourt])
 museum = next(b for b in BUILD if b.get("kind") == "museum")
 near_foot = foot and min(foot, key=lambda l: l.distance(Point(museum["door"])))
 paving = paving.union(LineString([museum["door"], near_foot.interpolate(near_foot.project(Point(museum["door"])))]).buffer(1.0))
-paving = paving.difference(unary_union([asphalt, houses.buffer(0.05)]))
+paving = paving.difference(unary_union([asphalt, houses.buffer(0.02)]))
 shop = next(b for b in BUILD if b.get("kind") == "shop")
 shop_to = main_line.interpolate(main_line.project(Point(shop["door"])))
 apron = LineString([shop["door"], shop_to]).buffer(5, cap_style="flat")
 gravel = unary_union([l.buffer(1.75) for l in service] + [apron]).intersection(inside)
 gravel = gravel.difference(unary_union([asphalt, paving, houses.buffer(0.2)]))
-hard = unary_union([asphalt, paving, gravel, court])
+hard = unary_union([asphalt, paving, gravel])
 
 # ---------- высоты ----------
 full = np.fromfile("raw_data/height.r16", "<u2").reshape(4096, 4096) / 65535 * 200 - 50
@@ -205,7 +215,7 @@ def strip(line, a, b_, width):
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 counts = [drape("road_asphalt-col", asphalt, "asphalt"), drape("path_paving-col", paving, "paving"),
-          drape("drive_gravel-col", gravel, "gravel", cell=3), drape("court-col", court, "asphalt", cell=4)]
+          drape("drive_gravel-col", gravel, "gravel", cell=3)]
 cross_at = main_line.project(Point(348, 297))
 crossings = [cross_at, main_line.project(Point(329, 238)) + 4]
 paint = []
@@ -233,8 +243,8 @@ def put(model, x, z, yaw=0.0, y=None, scale=1.0, group="Предметы"):
     items.append([group, model, round(x, 3), round(height(x, z) if y is None else y, 3), round(z, 3), round(yaw, 4), round(scale, 3)])
 
 
-def many(model, x, z, yaw=0.0, sx=1.0, s=1.0, y=None):
-    pieces.setdefault(model, []).append([round(v, 3) for v in (x, height(x, z) if y is None else y, z, yaw, sx * s, s)])
+def many(model, x, z, yaw=0.0, sx=1.0, s=1.0, y=None, rise=0.0):
+    pieces.setdefault(model, []).append([round(v, 3) for v in (x, height(x, z) if y is None else y, z, yaw, sx * s, s, rise)])
 
 
 def at_line(line, s):
@@ -264,8 +274,9 @@ def fence(line, model, tall=1.9):
         step = length / n
         for i in range(n):
             ax, az = x1 + dx * step * i, z1 + dz * step * i
-            lo = min(height(ax, az), height(ax + dx * step, az + dz * step))
-            many("props/" + model, ax, az, yaw_of(dx, dz), step / 2, y=lo)
+            a, b_ = height(ax, az), height(ax + dx * step, az + dz * step)
+            # секция скошена по уклону (rise), поэтому соседние стыкуются без ступенек
+            many("props/" + model, ax, az, yaw_of(dx, dz), step / 2, y=a, rise=(b_ - a) / 2)
         for i in range(0, n, 4):  # коллизия кусками до 8 м, чтобы шла по склону
             m = min(4, n - i) * step
             cx, cz = x1 + dx * (step * i + m / 2), z1 + dz * (step * i + m / 2)
@@ -286,9 +297,10 @@ def frontage(line, side, offset):
     path = path.simplify(.3)
     if side < 0:
         path = path.reverse()  # улица всегда по левую руку модели (+Z)
-    others = [l.buffer(w + 3.2) for _, l, w in roads if l.intersection(path.buffer(1)).length < 20]
+    # у перекрёстка забор кончается ровно на линии забора соседней улицы
+    others = [l.buffer(8.6 if "Куркчі" in (n or "") else 7.6, join_style="mitre") for n, l, w in roads if l.intersection(path.buffer(1)).length < 20]
     free = path.intersection(region).difference(unary_union(
-        others + [f.buffer(1.7) for f in foot] + [g.buffer(3) for g in service]
+        others + [f.buffer(2.28) for f in foot] + [g.buffer(3) for g in service]
         + [school_yard.buffer(1), houses.buffer(.35), publics, apron] + [g.buffer(1.5) for g in fence_lines]))
     homes = []
     for b in BUILD:
@@ -330,8 +342,9 @@ def frontage(line, side, offset):
             x2, z2, _, _ = at_line(path, t + 4.5)
             n = math.dist((x, z), (x2, z2))
             dx, dz = (x2 - x) / n, (z2 - z) / n
-            put(f"props/gate_{color}", x, z, yaw_of(dx, dz), group="Заборы")
-            put(f"props/wicket_{color}", x + dx * 3.5, z + dz * 3.5, yaw_of(dx, dz), group="Заборы")
+            level = height(x + dx * 2.2, z + dz * 2.2)
+            put(f"props/gate_{color}", x, z, yaw_of(dx, dz), y=level, group="Заборы")
+            put(f"props/wicket_{color}", x + dx * 3.5, z + dz * 3.5, yaw_of(dx, dz), y=level, group="Заборы")
             hole = LineString([(x, z), (x + dx * 4.5, z + dz * 4.5)])
             gates.append(hole)
             runs = [q for g in runs for q in segments(g.difference(hole.buffer(.03)))]
@@ -361,15 +374,25 @@ for name, l, w in roads:
         frontage(l, -1, 7.6)
 
 # школьная ограда
-entrances = unary_union([GATE_PATH.buffer(2.6), *[g.buffer(2.4) for g in service],
+fence_at = min(np.arange(15, 35, .05), key=lambda d_: school_yard.exterior.distance(Point(yard(0, d_))))
+gate_hole = LineString([yard(-7.9, fence_at), yard(1.5, fence_at)])
+entrances = unary_union([gate_hole.buffer(1.2, cap_style="flat"), *[g.buffer(2.4) for g in service],
                          LineString([museum["door"], near_foot.interpolate(near_foot.project(Point(museum["door"])))]).buffer(1.6)])
 ring = school_yard.exterior
 if not ring.is_ccw:
     ring = ring.reverse()
 for g in segments(LineString(ring.coords).difference(unary_union([entrances, houses.buffer(.4), asphalt.buffer(.3)]))):
     if g.length > 1:
-        fence(g, "fence_school", 1.3)
+        fence(g, "fence_school", 1.9)
         fence_lines.append(g)
+        for k in range(int(g.length // 8) + 1):  # кирпичные столбы
+            x, z, dx, dz = at_line(g, min(k * 8, g.length))
+            put("props/pillar_school", x, z, yaw_of(dx, dz), group="Школьная ограда")
+turn = yaw_of(*ALONG)
+for u, model, angle in ((-7.55, "pillar_school", 0), (-7.2, "gate_school", 0), (-4.2, "gate_school", 0), (-1.1, "post_school", 0),
+                        (-1.0, "wicket_school", 1.25), (1.2, "pillar_school", 0)):  # калитка открыта внутрь
+    put("props/" + model, *yard(u, fence_at), turn + angle, group="Школьная ограда")
+gates.append(gate_hole)
 
 # столбы, провода, фонари
 blocked = unary_union([asphalt.buffer(.5), gravel, paving, houses.buffer(1)] + [g.buffer(.6) for g in gates])
@@ -439,18 +462,20 @@ for name, model, near in (("Жовтнева", "zhovtneva", (326, 229)), ("Па�
     sx, sz = x - dz * 5.4, z + dx * 5.4
     put(f"props/street_sign_{model}", sx, sz, facing(-dx, -dz))
     put("props/street_sign", sx + dx * .1 - dz * 1.2, sz + dz * .1 + dx * 1.2, facing(dz, -dx))
-ux, uz = .316, .949  # вдоль фасада школы, с севера на юг
-for k in (-1, 1):
-    for m in (9, 17, 25):
-        put("vegetation/tree_spruce", 381 + ux * k * m - 7.5, 285.6 + uz * k * m + 2.5, rnd.uniform(0, 6), scale=rnd.uniform(.8, 1.05), group="Деревья")
-    for m in (0.35, 0.62, 0.85):
-        p, q = GATE_PATH.interpolate(m, True), GATE_PATH.interpolate(m + .02, True)
-        n = math.dist((p.x, p.y), (q.x, q.y))
-        gx, gz = (q.x - p.x) / n, (q.y - p.y) / n
-        if m < .8:
-            put("vegetation/flowers_bed", p.x - gz * k * 2.5, p.y + gx * k * 2.5, yaw_of(gx, gz), group="Клумбы")
-    put("props/bench", 374.2 + ux * k * 8.5, 287.8 + uz * k * 8.5, facing(uz, -ux))
-    put("props/trash_bin", 374.2 + ux * k * 10.3, 287.8 + uz * k * 10.3)
+inward, outward = facing(ALONG[1], -ALONG[0]), facing(-ALONG[1], ALONG[0])
+for u, d in ((-25.5, 4.5), (-30, 5.5), (27, 5)):
+    put("vegetation/tree_spruce_blue", *yard(u, d), rnd.uniform(0, 6), scale=rnd.uniform(.75, .95), group="Деревья")
+for u, d in ((-12.5, 16.5), (20.5, 15.5)):
+    put("props/gazebo", *yard(u, d), outward + math.pi, group="Школьный двор")
+for k in range(14):  # живая изгородь за оградой
+    put("vegetation/bush_a", *yard(3.2 + k * 1.45, fence_at - 1.3), rnd.uniform(0, 6), scale=rnd.uniform(.75, 1), group="Кусты")
+for k in range(16):  # заросшая клумба справа от входа
+    put("vegetation/" + rnd.choice(["bush_a", "bush_a", "bush_lilac"]), *yard(rnd.uniform(20, 30), rnd.uniform(4, 11)),
+        rnd.uniform(0, 6), scale=rnd.uniform(.6, 1), group="Кусты")
+for k in range(5):
+    put("vegetation/flowers_bed", *yard(18.6, 4 + k * 2.1), yaw_of(ALONG[1], -ALONG[0]), group="Кусты")
+for u in (-6.3, 6.3):
+    put("props/trash_bin", *yard(u, 2.6), inward)
 box_ = track.minimum_rotated_rectangle
 c = list(box_.exterior.coords)
 e = max(((math.dist(c[i], c[i + 1]), c[i], c[i + 1]) for i in range(2)))
@@ -472,14 +497,119 @@ west = main_line.offset_curve(7.9)
 pipe = west.intersection(region).difference(unary_union(
     [l.buffer(w + 4) for n, l, w in roads if "Куркчі" not in (n or "")] + [publics, apron, gravel.buffer(1)]
     + [Point(x, z).buffer(1) for x, z, *_ in poles] + [Point(x, z).buffer(4) for x, z in stops]))
+
+
+def fillet(points, r=.14, n=4):
+    """Скругляет углы ломаной, получаются колена трубы."""
+    out = [points[0]]
+    for p, q, t in zip(points, points[1:], points[2:]):
+        p, q, t = (np.array(v, float) for v in (p, q, t))
+        a, c = p - q, t - q
+        la, lc = np.linalg.norm(a), np.linalg.norm(c)
+        if la < 1e-6 or lc < 1e-6 or np.dot(a, c) / la / lc < -.9995:
+            out.append(tuple(q))
+            continue
+        k = min(r, la * .45, lc * .45)
+        s0, s1 = q + a / la * k, q + c / lc * k
+        out += [tuple((1 - w) ** 2 * s0 + 2 * w * (1 - w) * q + w * w * s1) for w in np.linspace(0, 1, n + 1)]
+    return out + [points[-1]]
+
+
+def tube(verts, faces, points, r, n=8):
+    """Цельная труба по точкам: кольца лежат в плоскости стыка и не расходятся."""
+    pts = [np.array(p, float) for p in points]
+    pts = [p for i, p in enumerate(pts) if not i or np.linalg.norm(p - pts[i - 1]) > 1e-4]
+    dirs = [(b - a) / np.linalg.norm(b - a) for a, b in zip(pts, pts[1:])]
+    side = np.cross(dirs[0], (0, 1, 0) if abs(dirs[0][1]) < .9 else (1, 0, 0))
+    first = len(verts)
+    for i, p in enumerate(pts):
+        d0, d1 = dirs[max(i - 1, 0)], dirs[min(i, len(dirs) - 1)]
+        t = (d0 + d1) / np.linalg.norm(d0 + d1)
+        side = side - t * np.dot(side, t)
+        side /= np.linalg.norm(side)
+        up = np.cross(side, t)
+        for k in range(n):
+            w = k * math.tau / n
+            verts.append(tuple(p + (side * math.cos(w) + up * math.sin(w)) * r))
+    for i in range(len(pts) - 1):
+        for k in range(n):
+            a, b_ = first + i * n + k, first + i * n + (k + 1) % n
+            faces.append([a, a + n, b_ + n, b_])
+    faces.append([first + k for k in range(n)])
+    faces.append([first + (len(pts) - 1) * n + k for k in reversed(range(n))])
+
+
+pipe_v, pipe_f = [], []
+over_gate, low = 4.1, 2.35
 for g in segments(pipe):
-    for k in range(int(g.length // 4)):
-        (x, z, _, _), (x2, z2, _, _) = at_line(g, k * 4), at_line(g, k * 4 + 4)
-        many("props/gas_pipe", x, z, yaw_of(x2 - x, z2 - z))
+    if g.length < 14:
+        continue
+    g = g.simplify(.15)
+    spans = []  # над воротами труба поднимается П-образно
+    for q in gates:
+        c = q.centroid
+        if g.distance(c) < 2:
+            m = g.project(c)
+            spans.append([m - 2.9, m + 2.9])
+    spans.sort()
+    merged = []
+    for a, b_ in spans:
+        if merged and a - merged[-1][1] < 3:
+            merged[-1][1] = b_
+        else:
+            merged.append([a, b_])
+    merged = [[max(a, .8), min(b_, g.length - .8)] for a, b_ in merged if b_ > 2 and a < g.length - 2]
+    samples = np.arange(0, g.length + 1, 1.0)
+    levels = gaussian_filter(np.array([height(*g.interpolate(v).coords[0]) for v in samples]), 6, mode="nearest")
+    level = lambda v: float(np.interp(v, samples, levels))
+    bends = [g.project(Point(c)) for c in g.coords[1:-1]]
+    stations = [0.0]  # опоры: концы, колена и промежутки не длиннее 4 м
+    for a, b_ in zip([0.0, *[v for m in merged for v in m]], [*[v for m in merged for v in m], g.length]):
+        n = max(1, math.ceil((b_ - a) / 4))
+        stations += [a + (b_ - a) * k / n for k in range(1, n + 1)]
+    path = []
+    def at(v, h):
+        q = g.interpolate(v)
+        return q.x, level(v) + h, q.y
+    path.append(at(0, -.6))
+    for v in sorted({*stations, *bends}):
+        for m in merged:
+            if abs(v - m[0]) < 1e-6:
+                path += [at(v, low), at(v, over_gate)]
+                break
+            if abs(v - m[1]) < 1e-6:
+                path += [at(v, over_gate), at(v, low)]
+                break
+        else:
+            path.append(at(v, over_gate if any(a < v < b_ for a, b_ in merged) else low))
+    path.append(at(g.length, -.6))
+    tube(pipe_v, pipe_f, fillet(path), .045)
+    for v in stations:
+        if 0 < v < g.length and not any(a < v < b_ for a, b_ in merged):
+            x, y, z = at(v, low)
+            tube(pipe_v, pipe_f, [(x, height(x, z) - .8, z), (x, y - .03, z)], .03, 6)
+            walls.append([round(q, 3) for q in (x, y - 1.1, z, 0, .08, 2.6)])
+finish("gas_pipe", pipe_v, pipe_f, [(v[0], v[1]) for v in pipe_v], "paint_yellow")
+
+# проверка: заборы не должны пересекать друг друга, ворота и дома
+solid_lines = fence_lines + side_fences + gates
+for i, a in enumerate(solid_lines):
+    for b_ in solid_lines[i + 1:]:
+        if a.crosses(b_) and min(Point(q).distance(b_) for q in (a.coords[0], a.coords[-1])) > .15 and min(
+                Point(q).distance(a) for q in (b_.coords[0], b_.coords[-1])) > .15:
+            print("пересечение заборов", [round(v) for v in a.intersection(b_).centroid.coords[0]])
+    if a.intersection(houses).length > .1:
+        print("забор в доме", [round(v) for v in a.centroid.coords[0]])
 
 # ---------- деревья и трава ----------
+# Где зелено, а где сухо: спутник Sentinel-2, июль-август 2021, пиксель 10 м, угол растра x=60, z=-100
+tone = np.asarray(Image.open("tools/street_tone.png").convert("RGB"), "float32")
+pad = np.clip((tone[..., 0] - tone[..., 1] + 14) / 30, 0, 1)
+pad = np.pad(np.asarray(Image.fromarray(pad).resize((840, 800), Image.BICUBIC)), ((0, 200), (0, 200)), "edge")
+pad = pad[Z0 + 100:Z0 + 100 + H, X0 - 60:X0 - 60 + W]
 doors = unary_union([Point(b["door"]).buffer(3) for b in BUILD if "door" in b])
-busy = unary_union([hard.buffer(1.3), houses.buffer(2.6), doors, steps.buffer(4), track.buffer(1), pitch]
+busy = unary_union([hard.buffer(1.3), houses.buffer(2.6), doors, steps.buffer(4), track.buffer(1), pitch, court, forecourt.buffer(1),
+                    Polygon([yard(-40, 0), yard(-40, 9), yard(32, 12), yard(32, 0)])]
                    + [g.buffer(1.2) for g in fence_lines + side_fences] + [g.buffer(3.5) for g in gates]
                    + [Point(p[0], p[1]).buffer(2.5) for p in poles + lamps] + [Point(x, z).buffer(4.5) for x, z in stops])
 taken = [(i[2], i[4]) for i in items if "tree" in i[1]]
@@ -495,10 +625,12 @@ def plant(model, x, z, gap, scale):
 
 d = 4.0
 while d < main_line.length - 100:  # ряд деревьев на обочине
-    for side, off in ((-1, 6.3), (1, 6.9)):
+    for side, off in ((-1, 5.1), (1, 6.9)):
         x, z, dx, dz = at_line(main_line, d + rnd.uniform(-2, 2))
-        plant(rnd.choices(["tree_acacia", "tree_walnut", "tree_apricot", "tree_cherry"], [4, 2, 5, 3])[0],
-              x + side * dz * off, z - side * dx * off, 7, rnd.uniform(.75, 1.05))
+        if side > 0 and -32 < (x - FRONT[0]) * ALONG[0] + (z - FRONT[1]) * ALONG[1] < 36:
+            continue  # на фото перед школой открытая трава
+        plant(rnd.choices(["tree_acacia", "tree_walnut", "tree_apricot", "tree_cherry"], [4, 2, 5, 3] if side > 0 else [0, 0, 2, 5])[0],
+              x + side * dz * off, z - side * dx * off, 7, rnd.uniform(.75, 1.05) if side > 0 else rnd.uniform(.6, .8))
     d += 10
 p = school_yard.buffer(-4).exterior
 for k in range(0, int(p.length), 8):  # тополя по краю школьного двора
@@ -527,14 +659,15 @@ while n < 330:
         many("vegetation/" + rnd.choices(["tree_apricot", "tree_walnut", "tree_acacia", "tree_cherry", "tree_poplar"], [5, 3, 4, 4, 1])[0],
              x, z, rnd.uniform(0, 6.28), s=s)
         n += 1
-grass_zone = zone.difference(unary_union([hard.buffer(.15), houses.buffer(.3), steps.buffer(.4), track, pitch]))
+grass_zone = zone.difference(unary_union([hard.buffer(.15), houses.buffer(.3), steps.buffer(.4), track, pitch,
+                                            *[Point(b["door"]).buffer(2.4) for b in BUILD if "door" in b]]))
 verge = grass_zone.intersection(street.buffer(17).union(school_yard))
 ax, az, bx, bz = verge.bounds
 pts = np.random.default_rng(8).uniform((ax, az), (bx, bz), (70000, 2))
 patch = gaussian_filter(np.random.default_rng(9).standard_normal((H, W)), 4)
 patch /= patch.std()
 for x, z in pts[contains_xy(verge, pts[:, 0], pts[:, 1])]:
-    if patch[int(z - Z0), int(x - X0)] > -0.5:
+    if patch[int(z - Z0), int(x - X0)] > pad[int(z - Z0), int(x - X0)] * 1.6 - .9:
         many("vegetation/grass_clump", x, z, rnd.uniform(0, 6.28), s=rnd.uniform(.5, 1.1))
 for g in fence_lines:
     for k in np.arange(0, g.length, 1.1):
@@ -563,10 +696,14 @@ def over(img, m, rgb, amount=1.0):
 
 old = np.asarray(Image.open("raw_data/color.png").convert("RGB"), "float32")
 old = old[Z0 + 2048:Z0 + 2048 + H, X0 + 2048:X0 + 2048 + W]
-green, dry = np.array((104, 122, 62), "float32"), np.array((158, 148, 96), "float32")
-mix = np.clip(.45 + .22 * dapple(7, 1) + .12 * dapple(1.2, 2), 0, 1)
+green, dry = np.array((96, 112, 58), "float32"), np.array((168, 145, 104), "float32")
+mix = np.clip(.15 + .6 * pad[..., None] + .16 * dapple(5, 1) + .1 * dapple(1.2, 2), 0, 1)
 color = green + (dry - green) * mix
 color = over(color, mask(houses, 4, 2.2), (142, 128, 100), .75)
+color = over(color, mask(street.buffer(16).difference(hard_roads), 4), (164, 138, 98), .55)  # сухая трава у дороги, как на фото
+dark_yard = Polygon([(462, 207), (484, 292), (545, 275), (533, 200)])  # тёмный двор за школой
+color = over(color, mask(dark_yard, 4), (116, 104, 94), .8)
+color = over(color, mask(school_yard.difference(Polygon(track).buffer(6)).intersection(box(300, 200, 470, 335)), 4), (174, 158, 134), .6)
 for b in BUILD:
     if "door" in b and b["kind"] == "dwelling" and gates:
         g = min(gates, key=lambda q: q.distance(Point(b["door"])))
@@ -578,14 +715,15 @@ for b in BUILD:
 color = over(color, mask(hard_roads, 4, 1.1), (150, 140, 118), .8)
 color = over(color, mask(track, 4), (152, 112, 84))
 color = over(color, mask(track, 4, -5), (112, 126, 66))
-color = over(color, mask(pitch, 4), (150, 138, 104))
+color = over(color, mask(pitch, 4), (72, 124, 62))  # зелёное поле видно со спутника
+color = over(color, mask(court, 4), (176, 156, 126))
 color = over(color, mask(gravel, 4), (146, 136, 118))
-color = over(color, mask(paving, 4), (150, 145, 136))
-color = over(color, mask(asphalt.union(court), 4), (100, 99, 98))
+color = over(color, mask(paving, 4), (160, 142, 126))
+color = over(color, mask(asphalt, 4), (122, 118, 112))
 color *= 1 + .05 * dapple(1, 3)
 color = np.clip(old + (color - old) * weight[..., None], 0, 255).astype("uint8")
 
-lowered = ground - .1 * (mask(hard, grow=.35) > .5)  # земля чуть ниже покрытий, чтобы не проступала
+lowered = ground - .1 * (mask(hard) > .5)  # земля чуть ниже покрытий, чтобы не проступала
 out = Path("raw_data/street")
 out.mkdir(parents=True, exist_ok=True)
 lowered.astype("<f4").tofile(out / "height.f32")

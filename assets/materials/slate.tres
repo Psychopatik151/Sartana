@@ -5,7 +5,7 @@
 
 [resource]
 albedo_texture = ExtResource("1")
-albedo_color = Color(0.663, 0.671, 0.659, 1)
+albedo_color = Color(0.725, 0.710, 0.671, 1)
 roughness = 0.95
 metallic = 0
 normal_enabled = true

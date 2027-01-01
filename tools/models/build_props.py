@@ -344,17 +344,101 @@ def fence_brick(b):
         b.solid(x - .19, x + .19, -.5, 2.1, -.19, .19)
 
 
+def curl(b, x, y, s, k=1.0):
+    """Кованый завиток: полоса по спирали; s задаёт сторону."""
+    pts = [(x + s * k * (.1 + .1 * math.cos(t) * (1 - t / 7)), y + k * .12 * math.sin(t) * (1 - t / 7)) for t in (i * .75 for i in range(8))]
+    for z, flip in ((.006, 1), (-.006, -1)):
+        if flip > 0:
+            limb(b, pts, .014, z, "metal_dark")
+        else:
+            with b.at(0, 0, 0, ry=180):
+                limb(b, [(-q, r) for q, r in pts], .014, .006, "metal_dark")
+
+
+def forged(b, x0, x1, y0, y1, brace=0):
+    """Кованая секция школьной ограды по фото: рама, прутья, завитки, раскос у ворот."""
+    for x in (x0, x1 - .05):
+        b.box(x, x + .05, y0, y1, -.025, .025, "metal_dark")
+    for y in (y0, y1 - .05):
+        b.box(x0 + .05, x1 - .05, y, y + .05, -.025, .025, "metal_dark", skip="xX")
+    n = max(2, round((x1 - x0) / .16))
+    for i in range(1, n):
+        x = x0 + (x1 - x0) * i / n
+        b.box(x - .008, x + .008, y0 + .05, y1 - .05, -.008, .008, "metal_dark", skip="yY")
+    m, h = (x0 + x1) / 2, y1 - y0
+    for q in ((m - (x1 - x0) / 4, m + (x1 - x0) / 4) if x1 - x0 > 1.4 else (m,)):
+        for s in (-1, 1):
+            curl(b, q, y0 + h * .68, s, 1.1)
+            curl(b, q, y0 + h * .42, s, 1.3)
+            curl(b, q, y0 + .17, s, .8)
+    if brace:
+        d, up = math.hypot(x1 - x0, h), (1 if brace > 0 else -1)
+        with b.at(x0 if up > 0 else x1, y0, 0, rz=math.degrees(math.atan2(h, (x1 - x0) * up))):
+            b.box(0, d, -.018, .018, -.015, .015, "metal_dark")
+
+
 @item("props", "fence_school")
 def fence_school(b):
-    b.box(0, 2, -1, .3, -.12, .12, "concrete", skip="y")
-    for x in (0, 2):
-        b.box(x - .03, x + .03, .3, 1.3, -.03, .03, "paint_green", skip="y")
-    for y in (.42, 1.12):
-        b.box(.03, 1.97, y, y + .04, -.02, .02, "paint_green", skip="xX")
-    for i in range(1, 16):
-        x = i * .125
-        b.box(x - .008, x + .008, .36, 1.26, -.008, .008, "paint_green")
-    b.solid(0, 2, -.5, 1.3, -.12, .12)
+    b.box(0, 2, -1, .3, -.13, .13, "brick_white", skip="y")
+    b.box(-.05, .05, .3, 1.95, -.05, .05, "metal_dark", skip="y")
+    forged(b, .07, 1.93, .38, 1.8)
+    b.solid(0, 2, -.5, 1.9, -.13, .13)
+
+
+@item("props", "pillar_school")
+def pillar_school(b):
+    b.box(-.26, .26, -1, 1.95, -.26, .26, "brick_white", skip="y")
+    for i, (r, y) in enumerate(((.33, 1.95), (.27, 2.05), (.18, 2.15))):
+        b.box(-r, r, y, y + .1, -r, r, "brick_white")
+    b.solid(-.26, .26, -.5, 2.2, -.26, .26)
+
+
+@item("props", "gate_school")
+def gate_school(b):
+    """Створка школьных ворот, 3 м."""
+    forged(b, .03, 1.5, .1, 1.95, -1)
+    forged(b, 1.5, 2.97, .1, 1.95, 1)
+    b.solid(0, 3, -.5, 1.95, -.05, .05)
+
+
+@item("props", "wicket_school")
+def wicket_school(b):
+    forged(b, .03, 1.0, .1, 1.95, -1)
+    forged(b, 1.0, 1.95, .1, 1.95)
+    b.solid(0, 1.95, -.5, 1.95, -.05, .05)
+
+
+@item("props", "post_school")
+def post_school(b):
+    b.tube([(0, -1, 0), (0, 2.1, 0)], .09, "metal_dark", 10)
+    b.tube([(0, 2.1, 0), (0, 2.2, 0)], [.12, .04], "metal_dark", 10, cap=True)
+    b.solid(-.09, .09, -.5, 2.1, -.09, .09)
+
+
+@item("props", "gazebo")
+def gazebo(b):
+    """Восьмигранная беседка школьного двора, вход с +Z."""
+    r, n = 2.1, 8
+    P = [(r * math.cos((i + .5) * math.tau / n), r * math.sin((i + .5) * math.tau / n)) for i in range(n)]
+    for i, (x, z) in enumerate(P):
+        b.box(x - .04, x + .04, -.6, 2.4, z - .04, z + .04, "metal_dark", skip="yY")
+        b.solid(x - .05, x + .05, -.5, 2.4, z - .05, z + .05)
+        x2, z2 = P[(i + 1) % n]
+        R = 1.24
+        q = [(x * R, 2.25, z * R), (x2 * R, 2.25, z2 * R), (0, 3.2, 0)]
+        uv = [(0, 0), (1.95, 0), (.98, 2.7)]
+        b.face(q[::-1], uv[::-1], "slate_plain")
+        b.face(q, uv, "slate_plain")
+        if i == 1:
+            continue                                       # вход
+        d = math.dist((x, z), (x2, z2))
+        with b.at(x, 0, z, ry=math.degrees(math.atan2(-(z2 - z), x2 - x))):
+            for y in (.18, .95):
+                b.box(0, d, y, y + .05, -.02, .02, "paint_green")
+            for k in range(1, 9):
+                b.box(d * k / 9 - .01, d * k / 9 + .01, .2, .95, -.01, .01, "paint_green", skip="yY")
+            b.box(.05, d - .05, .42, .47, -.42, -.06, "wood_green")
+            b.solid(0, d, -.3, 1.0, -.05, .05)
 
 
 # ---------------------------------------------------------------- ворота и калитки
@@ -627,17 +711,6 @@ def well(b):
     b.solid(-.65, .65, .9, 2.5, -.1, .1)
 
 
-@item("props", "gas_pipe")
-def gas_pipe(b):
-    M = "paint_yellow"
-    b.tube([(0, 2.2, 0), (4, 2.2, 0)], .045, M, 10, cap=True)
-    b.tube([(2, -1, 0), (2, 2.12, 0)], .035, M, 8)
-    b.box(1.93, 2.07, 2.12, 2.155, -.06, .06, M)
-    b.tube([(2, 2.12, .052), (2, 2.22, .052), (2, 2.256, .02), (2, 2.256, -.02), (2, 2.22, -.052), (2, 2.12, -.052)], .006, "metal_dark", 4)
-    b.solid(1.96, 2.04, -.5, 2.15, -.04, .04)
-    b.solid(0, 4, 2.155, 2.245, -.045, .045)
-
-
 @item("props", "football_goal")
 def football_goal(b):
     for s in (-1, 1):
@@ -784,9 +857,10 @@ def tree_poplar(b):
     b.solid(-.24, .24, -.5, 2.6, -.24, .24)
 
 
-@item("vegetation", "tree_spruce")
-def tree_spruce(b):
+@item("vegetation", "tree_spruce", "tree_spruce_blue")
+def tree_spruce(b, name):
     """Ель у школы, 9 м: ярусы лап «домиком»."""
+    leaf = "leaves_spruce_blue" if name.endswith("blue") else "leaves_spruce"
     rng = random.Random(26)
     h = 9.0
     b.tube([(0, -1, 0), (0, 0, 0), (0, .3, 0), (0, h * .97, 0)], [.2, .19, .15, .015], "bark", 7)
@@ -813,10 +887,10 @@ def tree_spruce(b):
                     ns = [(out * .8 + V((0, .75, 0)) + side * s * .25 * m) for m in (0, 0, 1, 1)]
                     if (ps[1] - ps[0]).cross(ps[2] - ps[0]).y < 0:
                         ps, uv, ns = ps[::-1], uv[::-1], ns[::-1]
-                    b.face(ps, uv, "leaves_spruce", ns)
+                    b.face(ps, uv, leaf, ns)
     for k in range(3):
         a = k * math.pi / 3
-        b.card((0, h - .35, 0), (math.cos(a), 0, math.sin(a)), (0, 1, 0), .5, .9, "leaves_spruce", (0, h - 2, 0))
+        b.card((0, h - .35, 0), (math.cos(a), 0, math.sin(a)), (0, 1, 0), .5, .9, leaf, (0, h - 2, 0))
     b.solid(-.16, .16, -.5, 2.2, -.16, .16)
 
 

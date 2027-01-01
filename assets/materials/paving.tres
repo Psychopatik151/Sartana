@@ -1,14 +1,11 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/textures/tiles.png" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/tiles_n.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/paving_hex.png" id="1"]
 
 [resource]
 albedo_texture = ExtResource("1")
-albedo_color = Color(0.663, 0.643, 0.604, 1)
+albedo_color = Color(0.788, 0.749, 0.710, 1)
 roughness = 0.95
 metallic = 0
-normal_enabled = true
-normal_texture = ExtResource("2")
 uv1_scale = Vector3(0.5, 0.5, 0.5)
 texture_filter = 5
