@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 from scipy.io import wavfile
-from scipy.ndimage import uniform_filter
+from scipy.ndimage import label, maximum, maximum_filter1d, uniform_filter, uniform_filter1d
 from scipy.signal import butter, istft, sosfiltfilt, stft
 
 SR = 44100
@@ -103,8 +103,19 @@ def denoise(x, strength=1.6):
     _, _, z = stft(x, SR, nperseg=1024)
     power = uniform_filter(abs(z) ** 2, (3, 5))
     floor = np.percentile(power, 30, axis=1, keepdims=True) * strength
-    gain = uniform_filter(np.clip(1 - floor / (power + 1e-15), 0.03, 1), (3, 3))
+    # Слабые одиночные пятна не связаны с голосом и журчат, их убираем целиком
+    spots, count = label(power > floor)
+    strong = np.append(False, maximum(power / (floor + 1e-15), spots, range(1, count + 1)) > 5)
+    gain = uniform_filter(np.where(strong[spots], np.clip(1 - floor / (power + 1e-15), 0.03, 1), 0.03), (3, 3))
     return istft(z * gain, SR, nperseg=1024)[1][:len(x)]
+
+
+def even(x, seconds=0.5):
+    """Сглаживает порывы и редкие щелчки, чтобы в петле не было узнаваемых мест."""
+    x = x / np.sqrt(uniform_filter1d(x ** 2, int(seconds * SR), mode="wrap")) ** 0.8
+    peak = maximum_filter1d(abs(x), SR // 50, mode="wrap")
+    peak = uniform_filter1d(np.maximum(peak / (2.2 * np.median(peak)), 1), SR // 50, mode="wrap")
+    return x / peak / x.std()
 
 
 def texture(parts, seconds, grain, density=2):
@@ -208,26 +219,27 @@ steps("gravel", "401346", 60, length=.34)
 steps("grass", "395564", 150, length=.34)
 
 # Фон
-reeds, gusts = band(clip("411846", .3, 9.9), 180), band(clip("323629"), 180)
-reeds, gusts = reeds / reeds.std(), gusts / gusts.std()
+reeds, gusts = even(band(clip("411846", .3, 9.9), 180)), even(band(clip("323629"), 180))
 save("ambience/wind_leaves", level(texture([reeds, reeds, gusts], 40, 4), -23), ["411846", "323629"], True)
-hum = band(clip("194515", 9, 17), 60, 900)
-save("ambience/village_hum", level(texture([hum], 30, 3.5), -23), ["194515"], True)
-save("ambience/crickets", level(loop(band(clip("395222"), 3300), 1.0), -25), ["395222"], True)
+hum = even(band(clip("194515", 9, 17), 60, 900))
+save("ambience/village_hum", level(even(texture([hum], 30, 3.5)), -23), ["194515"], True)
+save("ambience/crickets", level(loop(even(band(clip("395222"), 3300)), 1.0), -25), ["395222"], True)
 
-# Отдельные голоса, игра сама расставляет их вокруг игрока
+# Отдельные голоса, игра сама расставляет их вокруг игрока. Громкость такая, чтобы пики не искажались
 for name, number, start, end, low, high, rms in [
-    ("sparrows_1", "194515", .1, 3.9, 2300, None, -20), ("sparrows_2", "194515", 3.6, 8.4, 2300, None, -20),
-    ("sparrows_3", "194515", 9.5, 13.2, 2500, None, -22),
-    ("dove", "342254", .1, 3.55, 380, 2200, -20), ("martins", "66018", .1, 4.9, 2300, None, -20),
-    ("songbird_1", "122764", .2, 6.0, 2300, None, -21), ("songbird_2", "122764", 9, 15.5, 2300, None, -21),
-    ("skylark_1", "204522", .8, 11.5, 2000, None, -20), ("skylark_2", "204522", 11.8, 22.8, 2000, None, -20),
-    ("rooster_1", "392636", .75, 2.85, 450, None, -18), ("rooster_2", "391313", 0.0, 2.3, 400, None, -18),
-    ("dog", "433697", .15, 2.8, 200, None, -18), ("hen", "120583", 0.0, 1.38, 250, None, -18),
+    ("sparrows_1", "194515", .1, 3.9, 2300, None, -24), ("sparrows_2", "194515", 3.6, 8.4, 2300, None, -24),
+    ("sparrows_3", "194515", 9.5, 13.2, 2500, None, -24),
+    ("dove", "342254", .1, 3.55, 380, 2200, -20), ("martins", "66018", .1, 4.9, 2300, None, -25),
+    ("songbird_1", "122764", .2, 6.0, 2300, None, -27), ("songbird_2", "122764", 9, 15.5, 2300, None, -27),
+    ("skylark_1", "204522", .8, 11.5, 2000, None, -22), ("skylark_2", "204522", 11.8, 22.8, 2000, None, -22),
+    ("rooster_1", "392636", .75, 2.85, 450, None, -20), ("rooster_2", "391313", 0.0, 2.3, 400, None, -20),
+    ("dog", "433697", .15, 2.8, 200, None, -23), ("hen", "120583", 0.0, 1.38, 250, None, -22),
 ]:
     voice = denoise(band(clip(number, start, end), low, high))
-    voice = fade(voice, .12 if end - start > 3 else .02, .4)
-    save(f"voices/{name}", level(voice, rms), [number], True)
+    voice = fade(voice, .25 if end - start > 3 else .02, min((end - start) / 8, 1.2))
+    voice *= 10 ** (rms / 20) / voice.std()
+    assert abs(voice).max() < 0.97, name
+    save(f"voices/{name}", voice, [number], True)
 
 with open(OUT / "audio_sources.csv", "w", newline="", encoding="utf-8") as out:
     table = csv.writer(out, lineterminator="\n")

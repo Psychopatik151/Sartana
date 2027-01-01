@@ -11,20 +11,21 @@ const MAP_SIZE := 4096.0
 const FOLDER := "res://assets/audio/voices/%s.ogg"
 ## Голос: где слышен (посёлок, поле, деревья), пауза в секундах, расстояние и высота в метрах, громкость.
 const VOICES := [
-	{files = ["sparrows_1", "sparrows_2", "sparrows_3"], zones = [1.0, 0.1, 0.3], pause = [3.0, 11.0], range = [8.0, 30.0], height = 4.0, volume = 0.7},
-	{files = ["songbird_1", "songbird_2"], zones = [0.5, 0.2, 1.0], pause = [14.0, 35.0], range = [15.0, 45.0], height = 7.0, volume = 0.6},
-	{files = ["dove"], zones = [1.0, 0.0, 0.7], pause = [16.0, 45.0], range = [20.0, 50.0], height = 8.0, volume = 0.8},
-	{files = ["martins"], zones = [0.8, 0.2, 0.0], pause = [18.0, 50.0], range = [10.0, 30.0], height = 12.0, volume = 0.6},
-	{files = ["skylark_1", "skylark_2"], zones = [0.0, 1.0, 0.1], pause = [6.0, 18.0], range = [20.0, 50.0], height = 30.0, volume = 0.9},
-	{files = ["rooster_1", "rooster_2"], zones = [1.0, 0.0, 0.0], pause = [40.0, 110.0], range = [50.0, 110.0], height = 1.0, volume = 1.2},
-	{files = ["dog"], zones = [1.0, 0.05, 0.0], pause = [25.0, 80.0], range = [50.0, 120.0], height = 1.0, volume = 1.2},
-	{files = ["hen"], zones = [1.0, 0.0, 0.0], pause = [30.0, 80.0], range = [25.0, 50.0], height = 0.5, volume = 0.7},
+	{files = ["sparrows_1", "sparrows_2", "sparrows_3"], zones = [1.0, 0.1, 0.3], pause = [6.0, 18.0], range = [12.0, 30.0], height = 4.0, volume = 0.75},
+	{files = ["songbird_1", "songbird_2"], zones = [0.5, 0.2, 1.0], pause = [14.0, 35.0], range = [15.0, 40.0], height = 7.0, volume = 1.05},
+	{files = ["dove"], zones = [1.0, 0.0, 0.7], pause = [16.0, 45.0], range = [20.0, 50.0], height = 8.0, volume = 1.4},
+	{files = ["martins"], zones = [0.8, 0.2, 0.0], pause = [18.0, 50.0], range = [12.0, 30.0], height = 12.0, volume = 0.95},
+	{files = ["skylark_1", "skylark_2"], zones = [0.0, 1.0, 0.1], pause = [13.0, 30.0], range = [20.0, 50.0], height = 30.0, volume = 1.3},
+	{files = ["rooster_1", "rooster_2"], zones = [1.0, 0.0, 0.0], pause = [60.0, 160.0], range = [50.0, 90.0], height = 1.0, volume = 1.9},
+	{files = ["dog"], zones = [1.0, 0.05, 0.0], pause = [40.0, 120.0], range = [50.0, 90.0], height = 1.0, volume = 2.8},
+	{files = ["hen"], zones = [1.0, 0.0, 0.0], pause = [45.0, 120.0], range = [25.0, 50.0], height = 0.5, volume = 1.3},
 ]
 
 var _zones: Image
 var _noise := FastNoiseLite.new()
 var _time := randf() * 1000.0
 var _timers: Array[float] = []
+var _ground := 0.0  # высота земли под игроком
 
 
 func _ready() -> void:
@@ -45,14 +46,13 @@ func _process(delta: float) -> void:
 		return
 	var ear := camera.global_position
 	var zone := _zone(ear)
-	var altitude := 0.0
-	if terrain:
-		var ground := terrain.data.get_height(ear)
-		altitude = 0.0 if is_nan(ground) else maxf(ear.y - ground, 0.0)
-	var near_ground := clampf(1.0 - (altitude - 15.0) / 100.0, 0.0, 1.0)
+	var ground := terrain.data.get_height(ear) if terrain else NAN
+	if not is_nan(ground):
+		_ground = ground  # за краем карты высоты нет, остаётся последняя
+	var near_ground := clampf(1.0 - (ear.y - _ground - 15.0) / 100.0, 0.0, 1.0)
 	_time += delta
-	var gust := 0.55 + 0.45 * _noise.get_noise_1d(_time * 4.0)
-	var open := lerpf(1.0, 0.6, zone.x)
+	var gust := 0.55 + 0.45 * _noise.get_noise_1d(_time * 2.0)
+	var open := lerpf(1.0, 0.6, clampf(zone.x - zone.z, 0.0, 1.0))  # деревья шумят и внутри посёлка
 	_ease($Wind, wind_volume * gust * lerpf(1.3, open, near_ground), delta)
 	_ease($Hum, village_volume * zone.x * lerpf(0.3, 1.0, near_ground) * 0.5, delta)
 	_ease($Crickets, birds_volume * lerpf(0.9, 0.15, zone.x) * near_ground * 0.5, delta)
@@ -71,7 +71,7 @@ func _ease(player: AudioStreamPlayer, volume: float, delta: float) -> void:
 	player.volume_linear = lerpf(player.volume_linear, volume, 1.0 - exp(-1.5 * delta))
 
 
-## Доли посёлка, поля и деревьев вокруг точки.
+## Доли посёлка, поля и деревьев вокруг точки. Парк внутри посёлка относится и к посёлку, и к деревьям.
 func _zone(at: Vector3) -> Vector3:
 	var size := _zones.get_width()
 	var place := (Vector2(at.x, at.z) / MAP_SIZE + Vector2(0.5, 0.5)) * size
@@ -83,12 +83,13 @@ func _call_out(voice: Dictionary, ear: Vector3) -> void:
 	var player := AudioStreamPlayer3D.new()
 	player.stream = load(FOLDER % voice.files.pick_random())
 	player.bus = &"Фон"
-	player.unit_size = 12.0
-	player.max_distance = 200.0
+	player.unit_size = 25.0
+	player.attenuation_filter_db = -10.0  # издали глуше, но птиц ещё слышно
+	player.max_distance = 400.0
 	player.volume_linear = voice.volume * birds_volume * randf_range(0.7, 1.0)
 	player.pitch_scale = randf_range(0.95, 1.05)
 	add_child(player)
 	var side := Vector2.from_angle(randf() * TAU) * randf_range(voice.range[0], voice.range[1])
-	player.global_position = ear + Vector3(side.x, voice.height, side.y)
+	player.global_position = Vector3(ear.x + side.x, _ground + voice.height, ear.z + side.y)
 	player.finished.connect(player.queue_free)
 	player.play()
