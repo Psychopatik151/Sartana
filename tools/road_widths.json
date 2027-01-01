@@ -1,0 +1,7 @@
+{
+"комментарий": "Ширина в метрах для всего посёлка. После правки пересоберите дороги, команды в README.md.",
+"road": {"tertiary": 9.0, "unclassified": 8.0, "residential": 7.5, "service": 4.5, "track": 4.0},
+"sidewalk": {"tertiary": 2.6, "residential": 2.2, "footway": 2.6},
+"verge": 0.9,
+"corner": 4.0
+}

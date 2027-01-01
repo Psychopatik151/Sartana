@@ -17,6 +17,7 @@ R16 = 'raw_data/height_street.r16'
 SCHOOL = 'w449497050'
 PUBLIC = {'w775752694', 'w775752655', 'w335597550', 'w335598119'}
 MUSEUM = 'w956564021'
+KINDER = 'w335597551'
 FAR_ORIGIN = (350.0, 250.0)
 PAL = dict(plaster_white='d9d6cc', plaster_cream='d8c9a3', plaster_yellow='d3b268', plaster_blue='9fb6c4',
     plaster_green='a9bd9b', plaster_pink='d3a899', brick_red='93503d', brick_white='c4beb0', plinth_grey='85827c',
@@ -520,7 +521,7 @@ def outbuilding(s, m, c):
         e.box(m, 'metal_dark', u - .1, u + .1, .1, .15, 1.0, 1.12, 'k'); e.box(m, 'concrete', u - w - .1, u + w + .1, 0, .9, -.6, .03, 'kb'); dp = e.P(u, 1.5, 0)
     else:
         es = [x for x in s.es if x.L > 1.5]; e = max(es, key=lambda x: (2 if s.free(x, x.L * .2, x.L * .8, 1.6) else 0) + min(x.L, 7) * .12 + (x.n[0] * s.dir[0] + x.n[1] * s.dir[1]) * .3 + r.random())
-        u = min(max(e.L * r.choice([.25, .5, .7]), .75), e.L - .75); e.busy.append((u - .75, u + .75)); door(m, e, u, .85, f, 1.9, wall, dc, r.choice(['wood_dark', 'paint_white', 'wood_light']))
+        u = min(max(e.L * r.choice([.25, .5, .7]), .75), e.L - .75); e.busy.append((u - .75, u + .75)); door(m, e, u, .85, f, 2.0, wall, dc, r.choice(['wood_dark', 'paint_white', 'wood_light']))
         e.box(m, 'concrete', u - .55, u + .55, .05, .55, -1, .1, 'kb'); dp = e.P(u, 1.2, 0)
     n = 4 if kit else 1 if r.random() < .55 and a > 9 else 0; st = dict(fr=r.choice(['paint_white', 'wood_blue', 'wood_light']), kind='2' if kit else '1', sill='concrete')
     for e in sorted(s.es, key=lambda x: -len(x.busy) * 100 - x.L):
@@ -556,6 +557,56 @@ def museum(s, m, c):
     body_col(c, s.Q, top); return e.P(u, 3.4, 0)
 
 
+def flat_roof(m, Q, wall, h, top):
+    """Плоская кровля на высоте h за парапетом высотой до top."""
+    I = offset(Q, -.3); k = len(I); O = offset(Q, .05)
+    for j in range(k):   # парапет изнутри и его крышка
+        a, b = j, (j + 1) % k; g = E(I[b], I[a]); g.quad(m, wall, 0, g.L, h, top)
+        m.face('metal_grey', [(*O[a], top + .03), (*O[b], top + .03), (*I[b], top + .03), (*I[a], top + .03)], [O[a], O[b], I[b], I[a]])
+        g = E(O[a], O[b]); g.quad(m, 'metal_grey', 0, g.L, top - .05, top + .03); g = E(I[b], I[a]); g.quad(m, 'metal_grey', 0, g.L, top - .001, top + .03)
+        m.face('metal_grey', [(*O[b], top - .05), (*O[a], top - .05), (*Q[a], top - .05), (*Q[b], top - .05)], [O[b], O[a], Q[a], Q[b]])
+    m.face('roof_bitumen', [(*p, h) for p in I], I)
+
+
+def kindergarten(s, m, c):
+    """Детский сад №166: контур и 2 этажа из OSM, фасад УСЛОВНЫЙ (типовой советский проект, фото нет).
+    Главный вход в западном дворике между крыльями, напротив подъезда от улицы Шевченко."""
+    f, h1, par = .6, 3.3, .5; h = f + 2 * h1 + .1; top = h + par; wall = 'brick_white'; w, hh, sl = 2.0, 1.75, .8; lite = dict(kind='lite', n=3)
+    west = [g for g in s.es if g.n[0] * s.dir[0] + g.n[1] * s.dir[1] > .7]
+    e = min(west, key=lambda g: math.dist(g.P(g.L / 2, 0, 0)[:2], (0, 0))); u = e.L / 2; sb = 2.9; sh = f + 3.42
+    # главный вход: двустворчатая дверь, крыльцо, козырёк на столбах, вывеска
+    door(m, e, u, 1.8, f, 2.1, wall, 'paint_white', transom=.5, double=True, glazed=True); steps(m, c, e, u, 4.6, f, 2.2); e.busy.append((u - 1.8, u + 1.8))
+    for q in (-1.4, 1.4): window(m, e, u + q, .7, f + sl, 1.8, wall, dict(kind='1'))
+    canopy(m, e, u - 2.5, u + 2.5, f + 2.98, 2.3, .08, 'metal_grey', .16, 'paint_white')
+    for q in (-2.15, 2.15): post(m, c, e, u + q, 2.0, f - .02, f + 2.76, 'paint_white', .16)
+    e.box(m, 'metal_blue', u - sb, u + sb, 0, .06, sh - .3, sh + .3, 'k'); text(m, e, u, sh, .07, 'Дитячий садок №166', .4)
+    # входы групп: внутренние стены крыльев и торцы главного корпуса
+    for g in s.es:
+        inner = abs(g.P(0, 0, 0)[0]) < 9 and abs(g.n[0]) > .7
+        if not inner and not (abs(g.n[0]) > .7 and abs(g.P(0, 0, 0)[0]) > 25): continue
+        v = g.L / 2; door(m, g, v, 1.1, f, 2.05, wall, 'metal_brown' if inner else 'metal_grey', transom=.45); steps(m, c, g, v, 2.0, f, 1.3)
+        canopy(m, g, v - .95, v + .95, f + 2.85, 1.3, .06, 'metal_grey', .1, 'concrete'); g.busy.append((v - 1.1, v + 1.1))
+    for k, g in enumerate(s.es):
+        n = max(1, round((g.L - .9) / 2.95)); cs = [.45 + (g.L - .9) * (i + .5) / n for i in range(n)]
+        for i, x in enumerate(cs):
+            door_ = any(a < x + 1 and b > x - 1 for a, b in g.busy)
+            if not door_: window(m, g, x, w, f + sl, hh, wall, lite)
+            window(m, g, x, w, f + h1 + sl, hh, wall, lite)
+            # цветные вставки в простенке между этажами, не над входами
+            if g not in west and i % 2 or door_: continue
+            g.box(m, ('plaster_yellow', 'plaster_blue', 'plaster_green')[(i + k) % 3], x - w / 2, x + w / 2, 0, .03, f + sl + hh + .16, f + h1 + sl - .16, 'k')
+        q = s.es[(k + 1) % len(s.es)]; out = g.t[0] * q.t[1] - g.t[1] * q.t[0] > 0   # пояс заходит за внешний угол
+        g.box(m, 'concrete', 0, g.L + .05 * out, 0, .05, h - .12, h + .05, 'kl' if out else 'klr')
+    g = next(g for g in s.es if g.L > 9 and g.n[0] > .7 and g.P(0, 0, 0)[0] > 25); x = .34   # пожарная лестница на торце
+    for a in (x - .3, x + .26): g.box(m, 'metal_dark', a, a + .04, .2, .24, 2.6, top + .9, ''); [g.box(m, 'metal_dark', a, a + .04, 0, .2, y, y + .04, 'k') for y in (2.9, 5.2, top - .3)]
+    for i in range(int((top - 2.4) / .32)): g.box(m, 'metal_dark', x - .26, x + .26, .21, .23, 2.75 + .32 * i, 2.77 + .32 * i, 'lr')
+    plinth(m, s.Q, f); walls(m, s.es, wall, f, top=top); flat_roof(m, s.Q, wall, h, top)
+    for r in max_rects(s.Q):   # вентшахты
+        lx = r[2] - r[0] > r[3] - r[1]
+        for q in (.15, .85): x, y = (r[0] + (r[2] - r[0]) * (q if lx else .5), r[1] + (r[3] - r[1]) * (.6 if lx else q)); chimney(m, x, y, h, h + 1.1, 'brick_red', .7)
+    body_col(c, s.Q, top); return e.P(u, 4.2, 0)
+
+
 def public(s, m, c):
     """Одноэтажные общественные/хозяйственные корпуса с плоской кровлей и парапетом."""
     i = s.b['id']; wall, H, gap, n = {'w775752694': ('brick_white', 3.7, 3.9, 3), 'w775752655': ('plaster_cream', 3.3, 3.0, 2),
@@ -574,13 +625,7 @@ def public(s, m, c):
     for g in s.es:
         for u in spread(g, .9, gap, 1.9): window(m, g, u, 1.9 if n == 3 else 1.6, f + .95, 1.6, wall, dict(kind='lite', n=n))
         g.box(m, 'concrete', 0, g.L, 0, .05, f + H - .1, f + H + .05, 'klr')
-    plinth(m, s.Q, f); walls(m, s.es, wall, f, top=top); I = offset(s.Q, -.3); k = len(I); h = f + H; O = offset(s.Q, .05)
-    for j in range(k):   # парапет изнутри и его крышка
-        a, b = j, (j + 1) % k; g = E(I[b], I[a]); g.quad(m, wall, 0, g.L, h, top)
-        m.face('metal_grey', [(*O[a], top + .03), (*O[b], top + .03), (*I[b], top + .03), (*I[a], top + .03)], [O[a], O[b], I[b], I[a]])
-        g = E(O[a], O[b]); g.quad(m, 'metal_grey', 0, g.L, top - .05, top + .03); g = E(I[b], I[a]); g.quad(m, 'metal_grey', 0, g.L, top - .001, top + .03)
-        m.face('metal_grey', [(*O[b], top - .05), (*O[a], top - .05), (*s.Q[a], top - .05), (*s.Q[b], top - .05)], [O[b], O[a], s.Q[a], s.Q[b]])
-    m.face('roof_bitumen', [(*p, h) for p in I], I); r = max_rects(s.Q)[0]
+    plinth(m, s.Q, f); walls(m, s.es, wall, f, top=top); h = f + H; flat_roof(m, s.Q, wall, h, top); r = max_rects(s.Q)[0]
     for q in (.2, .5, .8):   # вентшахты
         x, y = r[0] + (r[2] - r[0]) * q, r[1] + (r[3] - r[1]) * .6; chimney(m, x, y, h, h + .9, 'brick_white' if wall != 'brick_white' else 'brick_red', .7)
     body_col(c, s.Q, top); return dp
@@ -647,6 +692,7 @@ def main():
         if b['id'] == SCHOOL: continue
         s, m, c = Site(b, allb), M(), M(); i = b['id']; n = fname(i)
         if i == MUSEUM: dp, kind = museum(s, m, c), 'museum'
+        elif i == KINDER: dp, kind = kindergarten(s, m, c), 'kindergarten'
         elif i in PUBLIC: dp, kind = public(s, m, c), 'shop' if i == 'w775752694' else 'public'
         elif is_dwelling(b): dp, kind = dwelling(s, m, c), 'dwelling'
         else: dp, kind = outbuilding(s, m, c)

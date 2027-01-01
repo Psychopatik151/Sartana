@@ -1,5 +1,5 @@
 extends SceneTree
-## Собирает world/street_kurkchi.tscn по tools/street_layout.json и правит рельеф под улицей.
+## Собирает world/street_kurkchi.tscn по tools/street_layout.json.
 ## Запуск из корня проекта после tools/build_street.py и импорта моделей:
 ##     godot --script res://tools/build_street.gd
 ## Без --headless: в этом режиме Godot не хранит положения копий MultiMesh.
@@ -8,46 +8,14 @@ extends SceneTree
 const LAYOUT := "res://tools/street_layout.json"
 const SCENE := "res://world/street_kurkchi.tscn"
 const MULTI := "res://world/street/"
-const REGION := 512
 const CELL := 48.0  # ячейка MultiMesh в метрах, чтобы не рисовать всё сразу
 const SIGHT := {"grass_clump": 55.0, "weeds_tall": 80.0}
 
 
 func _initialize() -> void:
 	var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LAYOUT))
-	if FileAccess.file_exists("res://raw_data/street/height.f32"):
-		_apply_terrain(layout.rect)
 	_build_scene(layout)
 	quit()
-
-
-func _apply_terrain(rect: Array) -> void:
-	var heights := FileAccess.get_file_as_bytes("res://raw_data/street/height.f32").to_float32_array()
-	var colors := FileAccess.get_file_as_bytes("res://raw_data/street/color.rgb")
-	var area := Rect2i(rect[0], rect[1], rect[2], rect[3])
-	for rx in range(floori(area.position.x / float(REGION)), ceili(area.end.x / float(REGION))):
-		for rz in range(floori(area.position.y / float(REGION)), ceili(area.end.y / float(REGION))):
-			var path := "res://world/terrain/terrain3d%s%s.res" % [_part(rx), _part(rz)]
-			var region: Terrain3DRegion = load(path)
-			var height_map: Image = region.height_map
-			var color_map: Image = region.color_map
-			color_map.clear_mipmaps()
-			var part := area.intersection(Rect2i(rx * REGION, rz * REGION, REGION, REGION))
-			for z in range(part.position.y, part.end.y):
-				for x in range(part.position.x, part.end.x):
-					var i := (z - area.position.y) * area.size.x + x - area.position.x
-					var pixel := Vector2i(x - rx * REGION, z - rz * REGION)
-					height_map.set_pixelv(pixel, Color(heights[i], 0, 0))
-					color_map.set_pixelv(pixel, Color8(colors[i * 3], colors[i * 3 + 1], colors[i * 3 + 2], 128))
-			color_map.generate_mipmaps()
-			region.height_map = height_map
-			region.color_map = color_map
-			region.calc_height_range()
-			print(path, " ", error_string(ResourceSaver.save(region, path, ResourceSaver.FLAG_COMPRESS)))
-
-
-func _part(i: int) -> String:
-	return "-%02d" % -i if i < 0 else "_%02d" % i
 
 
 func _build_scene(layout: Dictionary) -> void:
