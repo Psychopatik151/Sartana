@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://world/npc_kurkchi.tscn" id="8_npc"]
 [ext_resource type="PackedScene" path="res://world/tractor_yard.tscn" id="9_yard"]
 [ext_resource type="PackedScene" path="res://world/school_playground.tscn" id="8_playground"]
+[ext_resource type="PackedScene" path="res://world/school_road.tscn" id="10_road"]
 [ext_resource type="PackedScene" path="res://world/football_pitch.tscn" id="10_pitch"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
@@ -59,6 +60,8 @@ assets = ExtResource("3_assets")
 [node name="StreetKurkchi" parent="." instance=ExtResource("4_street")]
 
 [node name="SchoolPlayground" parent="." instance=ExtResource("8_playground")]
+
+[node name="SchoolRoad" parent="." instance=ExtResource("10_road")]
 
 [node name="FootballPitch" parent="." instance=ExtResource("10_pitch")]
 
