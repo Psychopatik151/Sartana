@@ -2,9 +2,11 @@ class_name DayCycle
 extends Node
 ## Смена дня и ночи: двигает солнце, ночью вместо него светит луна, меняет небо, туман и рассеянный свет.
 ## Светит всегда один источник, поэтому ночь не дороже дня. Время видно в hour, например 21.5 это 21:30.
+## Это единственные часы игры. Найти их из любого места: get_tree().get_first_node_in_group(&"day_cycle").
 
 @export var day_minutes := 24.0  # сколько настоящих минут длятся игровые сутки, 0 останавливает время
 @export_range(0.0, 24.0) var hour := 16.0  # с этого часа начинается игра
+@export_enum("Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье") var first_weekday := 4  # с этого дня недели начинается игра
 @export var sun: DirectionalLight3D
 @export var world: WorldEnvironment
 @export_group("Ночь")
@@ -12,6 +14,7 @@ extends Node
 @export var moon_angles := Vector2(-42.0, 150.0)  # наклон и поворот лунного света, градусы
 @export var night_ambient := 0.55  # рассеянный свет, больше число, светлее ночь
 
+const WEEKDAYS: Array[String] = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"]
 const SUN_TILT := 22.0  # склонение солнца в конце июля, градусы
 const LATITUDE := 47.17
 const NOON := 13.0  # летнее время
@@ -32,12 +35,18 @@ const NIGHT_HORIZON := Color(0.06, 0.085, 0.15)
 const NIGHT_GROUND := Color(0.03, 0.035, 0.05)
 const NIGHT_LIGHT := Color(0.3, 0.4, 0.62)
 
+var days := 0  # сколько полуночей прошло с начала игры
+
 var _sky_left := 0.0
 
 @onready var _environment: Environment = world.environment
 @onready var _sky: ProceduralSkyMaterial = world.environment.sky.sky_material
 @onready var _shadow_distance := sun.directional_shadow_max_distance
 @onready var _day_ambient := _environment.ambient_light_energy
+
+
+func _enter_tree() -> void:
+	add_to_group(&"day_cycle")
 
 
 func _ready() -> void:
@@ -48,7 +57,10 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if day_minutes <= 0.0:
 		return
-	hour = fposmod(hour + delta * 24.0 / (day_minutes * 60.0), 24.0)
+	hour += delta * 24.0 / (day_minutes * 60.0)
+	while hour >= 24.0:
+		hour -= 24.0
+		days += 1
 	_update_light()
 	_sky_left -= delta
 	if _sky_left <= 0.0:
@@ -59,6 +71,20 @@ func _process(delta: float) -> void:
 ## Часы для экрана, например 07:05.
 func clock() -> String:
 	return "%02d:%02d" % [int(hour), int(fposmod(hour, 1.0) * 60.0)]
+
+
+## День недели: 0 понедельник, 6 воскресенье.
+func weekday() -> int:
+	return posmod(first_weekday + days, 7)
+
+
+func weekday_name() -> String:
+	return WEEKDAYS[weekday()]
+
+
+## Сколько игровых минут прошло с полуночи первого дня. По разнице двух значений видно, как давно что-то было.
+func total_minutes() -> float:
+	return (days * 24.0 + hour) * 60.0
 
 
 ## Идёт ли сейчас время от часа from до часа to. Промежуток может переходить через полночь.
