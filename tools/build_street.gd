@@ -105,6 +105,7 @@ func _add_multimesh(street: Node, parent: Node, model: String, rows: Array) -> v
 		for i in list.size():
 			var row: Array = list[i]
 			var basis := Basis(Vector3.UP, row[3]) * Basis.from_scale(Vector3(row[4], row[5], row[5]))
+			basis.x.y += row[6]  # скос по уклону
 			multi.set_instance_transform(i, Transform3D(basis, Vector3(row[0], row[1], row[2]) - middle) * mesh_node.transform)
 		var path := MULTI + "%s_%d_%d.res" % [title, key.x, key.y]
 		ResourceSaver.save(multi, path, ResourceSaver.FLAG_COMPRESS)

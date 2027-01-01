@@ -20,7 +20,7 @@ MUSEUM = 'w956564021'
 FAR_ORIGIN = (350.0, 250.0)
 PAL = dict(plaster_white='d9d6cc', plaster_cream='d8c9a3', plaster_yellow='d3b268', plaster_blue='9fb6c4',
     plaster_green='a9bd9b', plaster_pink='d3a899', brick_red='93503d', brick_white='c4beb0', plinth_grey='85827c',
-    concrete='9b9890', slate='8b8c88', roof_metal_red='84392f', roof_metal_green='3f5f4a', roof_metal_brown='5b4034',
+    concrete='9b9890', brick_cream='cfc1a3', slate='8b8c88', roof_metal_red='84392f', roof_metal_green='3f5f4a', roof_metal_brown='5b4034',
     roof_bitumen='47464a', wood_dark='56402f', wood_light='a5835a', wood_green='4f7357', wood_blue='4c7796',
     paint_white='ecebe6', paint_blue='3f74a3', paint_green='48785a', metal_grey='8d9194', metal_dark='3a3d40',
     metal_blue='35597f', metal_green='39604a', metal_brown='5b4234', glass='26323a')
@@ -406,7 +406,9 @@ def spread(e, margin, gap, w):
 
 WALLS = [('brick_white', 20), ('brick_red', 18), ('plaster_white', 20), ('plaster_cream', 15), ('plaster_yellow', 9),
          ('plaster_blue', 8), ('plaster_green', 6), ('plaster_pink', 5)]
-ROOFS = [('slate', 62), ('roof_metal_red', 13), ('roof_metal_brown', 13), ('roof_metal_green', 12)]
+ROOFS = [('slate', 82), ('roof_metal_red', 5), ('roof_metal_brown', 8), ('roof_metal_green', 5)]
+# Цвет крыши по спутнику Sentinel-2, июль-август 2021; видны только крупные яркие крыши
+ROOF_SAT = dict.fromkeys(('w775763378', 'w775763344', 'w775763238', 'w775749263', 'w775744211', 'w775749257'), 'roof_metal_red')
 def pick(r, t): return r.choices([x[0] for x in t], [x[1] for x in t])[0]
 
 
@@ -417,6 +419,7 @@ def look(s):
     for _ in range(12):
         w, r = pick(s.rnd, WALLS), pick(s.rnd, ROOFS)
         if not any((w, r) == u[2] or (w == u[2][0] and math.hypot(u[0] - b['x'], u[1] - b['z']) < 25) for u in used if math.hypot(u[0] - b['x'], u[1] - b['z']) < 40): break
+    r = ROOF_SAT.get(b['id'], r)
     used.append((b['x'], b['z'], (w, r))); return w, r
 
 
@@ -530,8 +533,8 @@ def outbuilding(s, m, c):
 
 
 def museum(s, m, c):
-    """Условный облик музея: 2 этажа, сдержанный общественный фасад."""
-    f, h1 = .6, 3.4; top = f + 2 * h1 + .1; wall = 'plaster_cream'; tr = 'plaster_white'; e = s.street; u = e.L / 2; st = dict(kind='2', sill='metal_grey')
+    """Музей: 2 этажа, светлый кирпич, шиферная вальма и белые окна по фото; вход и вывеска условные."""
+    f, h1 = .6, 3.4; top = f + 2 * h1 + .1; wall = 'brick_cream'; tr = 'brick_cream'; e = s.street; u = e.L / 2; st = dict(kind='2', sill='metal_grey')
     dw = 1.7; door(m, e, u, dw, f, 2.15, wall, 'wood_dark', transom=.45, double=True); steps(m, c, e, u, 3.6, f, 1.9)
     canopy(m, e, u - 1.9, u + 1.9, f + 2.95, 1.9, .15, 'roof_metal_brown', .2, 'paint_white')
     for q in (-1.6, 1.6): post(m, c, e, u + q, 1.65, f - .02, f + 2.63, 'paint_white', .22)
@@ -549,7 +552,7 @@ def museum(s, m, c):
     for i, g in enumerate(s.es):
         q = s.es[i - 1]
         if q.t[0] * g.t[1] - q.t[1] * g.t[0] > 0: g.box(m, tr, 0, .45, 0, .1, f, top, 'klt'); q.box(m, tr, q.L - .45, q.L + .1, 0, .1, f, top, 'kt')
-    roof = Roof(s.Q, .5, .4, top, 'hip', .18); plinth(m, s.Q, f); walls(m, s.es, wall, f, roof); roof.build(m, 'roof_metal_brown', 'paint_white', 'paint_white')
+    roof = Roof(s.Q, .5, .4, top, 'hip', .18); plinth(m, s.Q, f); walls(m, s.es, wall, f, roof); roof.build(m, 'slate', 'paint_white', 'paint_white')
     body_col(c, s.Q, top); return e.P(u, 3.4, 0)
 
 

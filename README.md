@@ -62,19 +62,22 @@
 ## Улица у школы: что настоящее, а что условное
 
 - По данным OpenStreetMap: дороги, контуры и места зданий, школьный двор, остановки, три этажа школы.
-- Условно, без проверки по фото: фасады, цвета, крыши, заборы, деревья, столбы, место музея, вывеска «Продукти».
+- По фотографиям школы 2010 и 2021 годов: фасад с рисунком, вход, ограда с кирпичными столбами, ворота, плитка, беседки, клумбы, голубые ели, здание слева от ворот.
+- По снимкам Sentinel-2 за июль и август 2021 года: общий тон земли и травы, самые крупные красные крыши. Точность снимка 10 м, мелких деталей на нём не видно.
+- Условно, без проверки по фото: боковые и задняя стороны школы, фасады остальных домов, заборы, деревья, столбы, газовая труба, место музея и его вывеска, вывеска «Продукти».
 
 Дома и предметы можно двигать прямо в `world/street_kurkchi.tscn`. Команды ниже пересоздают эту сцену, и ручные правки в ней пропадут.
 
 ```
 pip install numpy pillow scipy shapely bpy
 python tools/models/make_materials.py
+python tools/models/make_facade.py           # рисунок на фасаде школы
 python tools/build_street.py                 # нужны raw_data/height.r16 и raw_data/color.png
 python tools/models/build_houses.py tools/models/street_buildings.json
 python tools/models/build_school.py
 python tools/models/build_props.py
 godot --headless --import
-godot --script res://tools/build_street.gd
+godot --script res://tools/build_street.gd     # без --headless, иначе заборы и деревья будут пустыми
 ```
 
 ## Въездной знак
