@@ -6,3 +6,5 @@
 *.dll binary
 *.so binary
 libterrain.macos.* binary
+*.glb binary
+*.png binary
