@@ -1,5 +1,5 @@
 extends SceneTree
-## Собирает world/stadium.tscn: разбитый асфальт беговой дорожки у школы №8 и рваные сетки на её больших воротах.
+## Собирает world/stadium.tscn: старый асфальт с бордюром на беговой дорожке у школы №8 и рваные сетки на её больших воротах.
 ## Запуск из корня проекта после tools/models/make_track_textures.py, tools/models/build_football_pitch.py и импорта:
 ##     godot --script res://tools/build_stadium.gd
 ## Без --headless: в этом режиме Godot не хранит положения копий MultiMesh.
@@ -14,6 +14,13 @@ const STEP := 0.4
 const LIFT := 0.06  # асфальт над землёй
 const PIT := 0.015  # дно ямы над землёй
 const CELL := 38.0  # ячейка MultiMesh в метрах
+## Низкий старый бордюр по обоим краям дорожки.
+const VECTORS := "res://tools/street_vectors.json"
+const WIDTH := 5.0  # ширина дорожки, как в make_track_textures.py
+const STONE := 0.95
+const KERB := Vector2(0.12, 0.11)  # толщина и высота над землёй
+const KERB_LOW := 0.065  # вровень с асфальтом там, где на дорожку выходит щебень
+const CROSSING := Vector2(447.2, 327.4)
 const NETS := ["net_torn_a", "net_torn_b"]
 
 var _heights: Image
@@ -35,6 +42,11 @@ func _initialize() -> void:
 	var shape := CollisionShape3D.new()
 	shape.shape = _save(track.mesh.create_trimesh_shape(), "track_shape")
 	_add(body, shape, "Форма")
+	var kerb := MeshInstance3D.new()
+	kerb.mesh = _save(_kerb(), "kerb")
+	kerb.visibility_range_end = 120.0
+	kerb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_add(_root, kerb, "Бордюр")
 	_scatter()
 
 	var street: Node3D = (load("res://world/street_kurkchi.tscn") as PackedScene).instantiate()
@@ -75,7 +87,68 @@ func _track() -> ArrayMesh:
 	return tool.commit()
 
 
-## Трава в трещинах и по краям, у ям обломки асфальта.
+func _kerb() -> ArrayMesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var outer := PackedVector2Array()
+	for area: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(VECTORS)).areas:
+		if area["class"] == "track":
+			for p: Array in area.points:
+				if outer.is_empty() or outer[-1].distance_to(Vector2(p[0], p[1])) > 0.05:
+					outer.append(Vector2(p[0], p[1]))
+	if outer[0].distance_to(outer[-1]) < 0.05:
+		outer.remove_at(outer.size() - 1)
+	var inner: PackedVector2Array = Geometry2D.offset_polygon(outer, -WIDTH, Geometry2D.JOIN_ROUND)[0]
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_smooth_group(-1)
+	tool.set_material(load("res://assets/materials/kerb_grey.tres"))
+	for shape: PackedVector2Array in [outer, inner]:
+		# камни идут по кривой подряд, а не заново на каждом отрезке
+		var line := Curve2D.new()
+		line.bake_interval = 0.2
+		for p in shape:
+			line.add_point(p)
+		line.add_point(shape[0])
+		var length := line.get_baked_length()
+		var count := roundi(length / STONE)
+		for i in count:
+			var a := line.sample_baked(length * i / count)
+			var b := line.sample_baked(length * (i + 1) / count)
+			var ahead := (b - a).normalized()
+			var h := KERB.y + rng.randf_range(-0.014, 0.006)
+			if ((a + b) / 2.0).distance_to(CROSSING) < 3.2:
+				h = KERB_LOW
+			_stone(tool, a + ahead * 0.008, b - ahead * 0.008, h, rng.randf_range(0.0, 4.0))
+	tool.generate_normals()
+	return tool.commit()
+
+
+func _stone(tool: SurfaceTool, a: Vector2, b: Vector2, h: float, v: float) -> void:
+	var out := (b - a).normalized().orthogonal() * KERB.x / 2.0
+	var rings: Array = []
+	for p: Vector2 in [a, b]:
+		var y := _height(p)
+		rings.append([[-1.0, -0.15], [-0.85, h], [0.85, h], [1.0, -0.15]].map(
+				func(q: Array) -> Vector3: return Vector3(p.x + out.x * q[0], y + q[1], p.y + out.y * q[0])))
+	var w := [0.0, 0.26, 0.37, 0.63]
+	var n := a.distance_to(b)
+	var middle: Vector3 = (rings[0][0] + rings[1][3]) / 2.0
+	for k in 3:
+		_face(tool, [rings[0][k], rings[0][k + 1], rings[1][k + 1], rings[1][k]], [Vector2(v, w[k]), Vector2(v, w[k + 1]), Vector2(v + n, w[k + 1]), Vector2(v + n, w[k])], middle)
+	for ring: Array in rings:
+		_face(tool, ring, [Vector2(v, 0), Vector2(v, 0.26), Vector2(v + 0.1, 0.26), Vector2(v + 0.1, 0)], middle)
+
+
+## Четырёхугольник лицом наружу от middle.
+func _face(tool: SurfaceTool, at: Array, uv: Array, middle: Vector3) -> void:
+	var out: Vector3 = (at[0] + at[1] + at[2] + at[3]) / 4.0 - middle
+	for k: int in [0, 1, 2, 0, 2, 3] if (at[1] - at[0]).cross(at[2] - at[0]).dot(out) < 0.0 else [0, 2, 1, 0, 3, 2]:
+		tool.set_uv(uv[k])
+		tool.add_vertex(at[k])
+
+
+## Немного травы в трещинах и по краям, у выбоин обломки асфальта.
 func _scatter() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 12
@@ -88,11 +161,11 @@ func _scatter() -> void:
 			continue
 		var lush := _at(p).a
 		if n % 2 == 0:
-			var want := lush * lush * (0.5 if near.x < 0.5 else 0.12)
+			var want := lush * lush * (0.3 if near.x < 0.5 else 0.05)
 			if near.y < -0.1 and rng.randf() < want:
 				var s := rng.randf_range(0.25, 0.6)
 				_put(grass, p, 0.03, Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.7, 1.1), s)))
-		elif rng.randf() < (0.35 if absf(near.y) < 0.25 else 0.1 if near.x < 0.12 else 0.012):
+		elif rng.randf() < (0.35 if absf(near.y) < 0.25 else 0.02 if near.x < 0.12 else 0.002):
 			var s := rng.randf_range(0.018, 0.05)
 			var turn := Basis.from_euler(Vector3(rng.randf_range(-0.4, 0.4), rng.randf() * TAU, rng.randf_range(-0.4, 0.4)))
 			_put(crumbs, p, 0.02 if near.y > 0.0 or near.x < 0.0 else LIFT, turn.scaled(Vector3(s * 1.3, s * 0.6, s)))

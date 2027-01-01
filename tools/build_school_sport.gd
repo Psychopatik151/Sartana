@@ -26,8 +26,9 @@ const STONE := 0.95
 const KERB := Vector2(0.14, 0.15)  # толщина и высота над землёй
 ## Кусты за лавками у площадки: узлы лавок в world/school_playground.tscn, высота куста в метрах.
 const BENCHES := ["Скамейка3", "Скамейка4", "Скамейка5"]
-const BUSH_HEIGHT := 0.95
-const BUSH_BACK := 1.45  # от середины лавки до середины кустов
+const BUSH_HEIGHT := 1.2
+const BUSH_BACK := 1.5  # от середины лавки до первого ряда кустов
+const BUSH_STEP := 0.55
 
 const BARS := Vector2(419.5, 341.5)
 ## Снаряд: имя, модель, X и Z от середины, поворот в градусах, радиус вытоптанного пятна.
@@ -42,9 +43,12 @@ const ITEMS := [
 	["ТурничнаяЛесенка", "monkey_bars_long", -8.6, -1.6, 90, 2.9],
 ]
 
-## Волейбольная сетка: середина и поворот по линии на снимке.
-const NET := Vector2(397.6, 329.6)
-const NET_YAW := -0.561
+## Волейбольная сетка стоит поперёк ближнего забора (он идёт с севера на юг), сама площадка вдоль него.
+const NET := Vector2(398.07, 331.0)
+const NET_YAW := 0.3205
+## Шлак под ней: середина от сетки и полуоси, с севера до бордюра у школы.
+const SLAG := Vector2(0.0, 0.1)
+const SLAG_HALF := Vector2(5.9, 9.7)
 
 var _heights: Image
 
@@ -75,14 +79,18 @@ func _initialize() -> void:
 		_put(root, bars, item[0], item[1], Vector2(item[2], item[3]), deg_to_rad(item[4]))
 
 	var net := _site(root, "Волейбол", NET, NET_YAW)
-	var worn: Array = [Vector3(-2.6, 1.9, 2.4), Vector3(0.2, 2.1, 2.5), Vector3(2.8, 1.9, 2.4), Vector3(-2.2, -0.9, 1.6), Vector3(0.5, -0.9, 1.7), Vector3(2.7, -0.9, 1.5)]
-	_mesh(root, net, _dirt(net.transform, Rect2(-7, -3.5, 14, 9), worn), "dirt_net", "Земля")
+	var slag := _mesh(root, net, _slag(net.transform), "slag", "Шлак")
+	var base := StaticBody3D.new()
+	_add(root, slag, base, "Опора")
+	var ground := CollisionShape3D.new()
+	ground.shape = _save(slag.mesh.create_trimesh_shape(), "slag_shape")
+	_add(root, base, ground, "Форма")
 	_put(root, net, "Сетка", "volleyball_net", Vector2.ZERO, 0.0)
 
 	var scene := PackedScene.new()
 	scene.pack(root)
 	print(SCENE, " ", error_string(ResourceSaver.save(scene, SCENE)))
-	_mow(court.transform)
+	_mow([[court.transform, COURT_HALF + Vector2.ONE * 0.15], [net.transform.translated_local(Vector3(SLAG.x, 0, SLAG.y)), SLAG_HALF - Vector2.ONE * 0.5]])
 	root.free()
 	quit()
 
@@ -237,26 +245,31 @@ func _face(tool: SurfaceTool, at: Array, uv: Array) -> void:
 		tool.add_vertex(at[k])
 
 
-## Живая изгородь за каждой лавкой, со стороны забора. Место лавок берётся из их сцены.
+## Сплошная живая изгородь в два ряда за лавками, со стороны забора. Место лавок берётся из их сцены.
 func _bushes(root: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4
 	var seats: Node = (load("res://world/school_playground.tscn") as PackedScene).instantiate()
 	var mesh: Mesh = load("res://world/street/mesh_bush_a.res")
 	var middle := Vector3(COURT.x, _height(COURT.x, COURT.y), COURT.y)
-	var list: Array[Transform3D] = []
+	var line := Curve2D.new()
+	var south := Vector2(sin(YAW), cos(YAW))
 	for title: String in BENCHES:
 		var seat: Node3D = seats.get_node("Скамейки/" + title)
-		var at := Vector2(seat.position.x, seat.position.z)
 		var ahead := Vector2(seat.basis.x.x, seat.basis.x.z).normalized()
-		var back := ahead.orthogonal()
-		if back.dot(at - COURT) < 0.0:
-			back = -back
-		for k in 9:
-			var p := at + ahead * ((k - 4) * 0.8 + rng.randf_range(-0.12, 0.12)) + back * (BUSH_BACK + rng.randf_range(-0.08, 0.2))
+		ahead *= signf(ahead.dot(south))
+		for end: float in [-3.3, 3.3]:
+			line.add_point(Vector2(seat.position.x, seat.position.z) + ahead * end - Vector2(south.y, -south.x) * BUSH_BACK)
+	var list: Array[Transform3D] = []
+	for row in 2:
+		var at := row * BUSH_STEP * 0.5
+		while at < line.get_baked_length():
+			var p := line.sample_baked(at) - Vector2(south.y, -south.x) * (row * 0.6 + rng.randf_range(-0.07, 0.07))
 			# верхняя четверть модели это редкие листья, глазом куст ниже
-			var s := BUSH_HEIGHT / (mesh.get_aabb().end.y * 0.75) * rng.randf_range(0.88, 1.1)
-			list.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s), Vector3(p.x, _height(p.x, p.y) - 0.02, p.y) - middle))
+			var s := BUSH_HEIGHT / (mesh.get_aabb().end.y * 0.75) * rng.randf_range(0.92, 1.08)
+			list.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s * 0.85, s, s * 0.85)), Vector3(p.x, _height(p.x, p.y) - 0.04, p.y) - middle))
+			at += BUSH_STEP
+	print("кусты ", list.size(), ", треугольников ", list.size() * mesh.get_faces().size() / 3)
 	seats.free()
 	var multi := MultiMesh.new()
 	multi.transform_format = MultiMesh.TRANSFORM_3D
@@ -268,6 +281,29 @@ func _bushes(root: Node) -> void:
 	node.multimesh = _save(multi, "bushes")
 	node.position = middle
 	_add(root, root, node, "КустыЗаЛавками")
+
+
+## Шлак: чуть приподнятая насыпь, неровный край обрезает материал по прозрачности вершин.
+func _slag(place: Transform3D) -> Mesh:
+	var noise := FastNoiseLite.new()
+	noise.seed = 21
+	noise.frequency = 0.25
+	var tool := _tool("gravel_slag")
+	var deep := func(p: Vector2) -> float:  # метры от края внутрь
+		var d := SLAG_HALF - (p - SLAG).abs()
+		var round := (Vector2(1.2, 1.2) - d).max(Vector2.ZERO).length()
+		return minf(1.2 - round, minf(d.x, d.y)) + noise.get_noise_2dv(p) * 0.5
+	var n := Vector2i(((SLAG_HALF + Vector2.ONE) * 2.0 / STEP).ceil())
+	for i in n.x:
+		for j in n.y:
+			var c := SLAG - SLAG_HALF - Vector2.ONE + Vector2(i, j) * STEP
+			var points := [c, c + Vector2(STEP, 0), c + Vector2(STEP, STEP), c + Vector2(0, STEP)]
+			var depth := points.map(deep)
+			if depth.max() < -0.1:
+				continue
+			_quad(tool, place, points, depth.map(func(d: float) -> float: return lerpf(0.012, 0.1, smoothstep(0.0, 1.0, d))),
+					depth.map(func(d: float) -> float: return clampf(0.3 + d * 0.9, 0.0, 1.0)))
+	return _done(tool)
 
 
 ## Вытоптанная земля вокруг spots (X, Z, радиус): края тают через прозрачность вершин.
@@ -316,10 +352,9 @@ func _done(tool: SurfaceTool) -> Mesh:
 	return tool.commit()
 
 
-## Убирает кустики уличной травы с асфальта. Повторный запуск ничего не меняет.
-func _mow(place: Transform3D) -> void:
+## Убирает кустики уличной травы с асфальта и шлака. Повторный запуск ничего не меняет.
+func _mow(places: Array) -> void:
 	var scene: Node = (load(GRASS) as PackedScene).instantiate()
-	var back := place.affine_inverse()
 	for node: MultiMeshInstance3D in scene.find_children("*", "MultiMeshInstance3D", true, false):
 		var multi := node.multimesh
 		if not multi.resource_path.ends_with(".res") or not ("grass" in node.name or "weeds" in node.name):
@@ -332,8 +367,11 @@ func _mow(place: Transform3D) -> void:
 		var keep: Array[Transform3D] = []
 		for i in multi.instance_count:
 			var t := multi.get_instance_transform(i)
-			var p := back * (at * t).origin
-			if absf(p.x) > COURT_HALF.x + 0.15 or absf(p.z) > COURT_HALF.y + 0.15:
+			var clear := true
+			for place: Array in places:
+				var p := (place[0] as Transform3D).affine_inverse() * (at * t).origin
+				clear = clear and (absf(p.x) > place[1].x or absf(p.z) > place[1].y)
+			if clear:
 				keep.append(t)
 		if keep.size() == multi.instance_count:
 			continue
