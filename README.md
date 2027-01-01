@@ -26,6 +26,8 @@
 
 Слева вверху видны координаты X и Z. Север это минус Z.
 
+Внешность героя: `scenes/hero.tscn`, модель и текстуры в `assets/models/hero`. Как изменить причёску, одежду или цвета, описано в [tools/models/hero/README.md](tools/models/hero/README.md).
+
 ## Что где лежит
 
 | Папка | Содержимое |
@@ -33,8 +35,7 @@
 | `world/main.tscn` | главная сцена |
 | `world/terrain/` | рельеф, 64 куска по 512 × 512 м |
 | `world/street_kurkchi.tscn` | улица у школы: дома, заборы, деревья, столбы |
-| `scenes/player.tscn` | персонаж: управление, камера, анимации |
-| `scenes/hero.tscn` | внешность героя, модель лежит в `assets/models/hero` |
+| `scenes/player.tscn` | персонаж |
 | `assets/models/` | модели `.glb` |
 | `assets/materials/` | общие материалы, цвет можно менять в редакторе |
 | `scripts/` | скрипты игры |
