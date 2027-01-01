@@ -14,7 +14,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/props/wicket_school.glb" id="12_hjmqh"]
 [ext_resource type="PackedScene" path="res://assets/models/props/pole_concrete.glb" id="13_ey2ya"]
 [ext_resource type="PackedScene" path="res://assets/models/props/pole_lamp.glb" id="14_11snt"]
-[ext_resource type="PackedScene" path="res://assets/models/props/bus_stop.glb" id="15_f31c2"]
+[ext_resource type="PackedScene" path="res://world/bus_stop.tscn" id="15_f31c2"]
 [ext_resource type="PackedScene" path="res://assets/models/props/sign_crossing.glb" id="16_ep6cn"]
 [ext_resource type="PackedScene" path="res://assets/models/props/sign_children.glb" id="17_1l4mh"]
 [ext_resource type="PackedScene" path="res://assets/models/props/street_sign_zhovtneva.glb" id="18_ljv11"]
@@ -191,8 +191,6 @@
 [ext_resource type="MultiMesh" path="res://world/street/fence_picket_green_10_8.res" id="191_iyitn"]
 [ext_resource type="MultiMesh" path="res://world/street/fence_picket_green_9_8.res" id="192_45mci"]
 [ext_resource type="MultiMesh" path="res://world/street/fence_picket_green_7_4.res" id="193_njrdq"]
-[ext_resource type="MultiMesh" path="res://world/street/fence_school_10_6.res" id="194_edkyy"]
-[ext_resource type="MultiMesh" path="res://world/street/fence_school_11_6.res" id="195_c66rx"]
 [ext_resource type="MultiMesh" path="res://world/street/fence_school_11_7.res" id="196_0icb2"]
 [ext_resource type="MultiMesh" path="res://world/street/fence_school_10_7.res" id="197_4dl0w"]
 [ext_resource type="MultiMesh" path="res://world/street/fence_school_9_7.res" id="198_hrfai"]
@@ -1362,36 +1360,6 @@ size = Vector3(8, 2.2, 0.16)
 [sub_resource type="BoxShape3D" id="BoxShape3D_6jyfc"]
 size = Vector3(2, 2.2, 0.16)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_ldv6s"]
-size = Vector3(7.926, 2.5, 0.16)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_f7rnj"]
-size = Vector3(5.945, 2.5, 0.16)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_ajf3e"]
-size = Vector3(7.945, 2.5, 0.16)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_uyaas"]
-size = Vector3(7.945, 2.5, 0.16)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_l7357"]
-size = Vector3(7.945, 2.5, 0.16)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_oqayh"]
-size = Vector3(7.945, 2.5, 0.16)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_6u7ds"]
-size = Vector3(7.945, 2.5, 0.16)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_75fls"]
-size = Vector3(7.945, 2.5, 0.16)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_va0pq"]
-size = Vector3(7.945, 2.5, 0.16)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_5meh2"]
-size = Vector3(5.958, 2.5, 0.16)
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_86ufm"]
 size = Vector3(7.993, 2.5, 0.16)
 
@@ -2023,36 +1991,6 @@ transform = Transform3D(0.9907255, 0, 0.13587837, 0, 1, 0, -0.13587837, 0, 0.990
 transform = Transform3D(0.9907255, 0, 0.13587837, 0, 1, 0, -0.13587837, 0, 0.9907255, 349.569, 16.141, 104.047)
 
 [node name="Школьная ограда" type="Node3D" parent="." unique_id=583906967]
-
-[node name="pillar_school" parent="Школьная ограда" unique_id=1350071238 instance=ExtResource("9_3c5x6")]
-transform = Transform3D(0.9668767, 0, 0.25524396, 0, 1, 0, -0.25524396, 0, 0.9668767, 507.118, 14.117, 299.33)
-
-[node name="pillar_school2" parent="Школьная ограда" unique_id=1989529204 instance=ExtResource("9_3c5x6")]
-transform = Transform3D(0.9668767, 0, 0.25524396, 0, 1, 0, -0.25524396, 0, 0.9668767, 514.853, 14.376, 297.288)
-
-[node name="pillar_school3" parent="Школьная ограда" unique_id=1560595724 instance=ExtResource("9_3c5x6")]
-transform = Transform3D(0.2419706, 0, -0.97028357, 0, 1, 0, 0.97028357, 0, 0.2419706, 521.045, 14.414, 297.855)
-
-[node name="pillar_school4" parent="Школьная ограда" unique_id=1606706125 instance=ExtResource("9_3c5x6")]
-transform = Transform3D(0.2419706, 0, -0.97028357, 0, 1, 0, 0.97028357, 0, 0.2419706, 522.981, 14.473, 305.618)
-
-[node name="pillar_school5" parent="Школьная ограда" unique_id=184697416 instance=ExtResource("9_3c5x6")]
-transform = Transform3D(0.2419706, 0, -0.97028357, 0, 1, 0, 0.97028357, 0, 0.2419706, 524.917, 14.483, 313.38)
-
-[node name="pillar_school6" parent="Школьная ограда" unique_id=887039158 instance=ExtResource("9_3c5x6")]
-transform = Transform3D(0.2419706, 0, -0.97028357, 0, 1, 0, 0.97028357, 0, 0.2419706, 526.853, 14.455, 321.142)
-
-[node name="pillar_school7" parent="Школьная ограда" unique_id=1723649388 instance=ExtResource("9_3c5x6")]
-transform = Transform3D(0.2419706, 0, -0.97028357, 0, 1, 0, 0.97028357, 0, 0.2419706, 528.789, 14.397, 328.904)
-
-[node name="pillar_school8" parent="Школьная ограда" unique_id=1747304913 instance=ExtResource("9_3c5x6")]
-transform = Transform3D(0.2419706, 0, -0.97028357, 0, 1, 0, 0.97028357, 0, 0.2419706, 530.725, 14.316, 336.666)
-
-[node name="pillar_school9" parent="Школьная ограда" unique_id=627776993 instance=ExtResource("9_3c5x6")]
-transform = Transform3D(0.2419706, 0, -0.97028357, 0, 1, 0, 0.97028357, 0, 0.2419706, 532.661, 14.217, 344.429)
-
-[node name="pillar_school10" parent="Школьная ограда" unique_id=794185374 instance=ExtResource("9_3c5x6")]
-transform = Transform3D(0.2419706, 0, -0.97028357, 0, 1, 0, 0.97028357, 0, 0.2419706, 534.597, 14.104, 352.191)
 
 [node name="pillar_school11" parent="Школьная ограда" unique_id=315624290 instance=ExtResource("9_3c5x6")]
 transform = Transform3D(-0.97811574, 0, -0.20806156, 0, 1, 0, 0.20806156, 0, -0.97811574, 530.971, 14.058, 356.479)
@@ -3809,16 +3747,8 @@ multimesh = ExtResource("192_45mci")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 360, 14.41, 216)
 multimesh = ExtResource("193_njrdq")
 
-[node name="fence_school_10_6" type="MultiMeshInstance3D" parent="Повторы" unique_id=1070119887]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 504, 14.117, 312)
-multimesh = ExtResource("194_edkyy")
-
-[node name="fence_school_11_6" type="MultiMeshInstance3D" parent="Повторы" unique_id=1742750508]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 552, 14.417, 312)
-multimesh = ExtResource("195_c66rx")
-
 [node name="fence_school_11_7" type="MultiMeshInstance3D" parent="Повторы" unique_id=1564998342]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 552, 14.321, 360)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 552, 14.053, 360)
 multimesh = ExtResource("196_0icb2")
 
 [node name="fence_school_10_7" type="MultiMeshInstance3D" parent="Повторы" unique_id=617197836]
@@ -6756,46 +6686,6 @@ shape = SubResource("BoxShape3D_r0qrp")
 [node name="Забор251" type="CollisionShape3D" parent="СтеныЗаборов" unique_id=1365850642]
 transform = Transform3D(-0.085100636, 0, 0.99637234, 0, 1, 0, -0.99637234, 0, -0.085100636, 327.038, 17.152, 80.344)
 shape = SubResource("BoxShape3D_6jyfc")
-
-[node name="Забор252" type="CollisionShape3D" parent="СтеныЗаборов" unique_id=251695299]
-transform = Transform3D(0.9669022, 0, 0.25514725, 0, 1, 0, -0.25514725, 0, 0.9669022, 510.95, 14.827, 298.319)
-shape = SubResource("BoxShape3D_ldv6s")
-
-[node name="Забор253" type="CollisionShape3D" parent="СтеныЗаборов" unique_id=614149345]
-transform = Transform3D(0.9669022, 0, 0.25514725, 0, 1, 0, -0.25514725, 0, 0.9669022, 517.656, 15.037, 296.549)
-shape = SubResource("BoxShape3D_f7rnj")
-
-[node name="Забор254" type="CollisionShape3D" parent="СтеныЗаборов" unique_id=768915120]
-transform = Transform3D(0.24235876, 0, -0.9701867, 0, 1, 0, 0.9701867, 0, 0.24235876, 521.491, 15.082, 299.644)
-shape = SubResource("BoxShape3D_ajf3e")
-
-[node name="Забор255" type="CollisionShape3D" parent="СтеныЗаборов" unique_id=265197233]
-transform = Transform3D(0.24235876, 0, -0.9701867, 0, 1, 0, 0.9701867, 0, 0.24235876, 523.414, 15.129, 307.353)
-shape = SubResource("BoxShape3D_uyaas")
-
-[node name="Забор256" type="CollisionShape3D" parent="СтеныЗаборов" unique_id=750774533]
-transform = Transform3D(0.24235876, 0, -0.9701867, 0, 1, 0, 0.9701867, 0, 0.24235876, 525.336, 15.129, 315.061)
-shape = SubResource("BoxShape3D_l7357")
-
-[node name="Забор257" type="CollisionShape3D" parent="СтеныЗаборов" unique_id=1780195349]
-transform = Transform3D(0.24235876, 0, -0.9701867, 0, 1, 0, 0.9701867, 0, 0.24235876, 527.259, 15.095, 322.769)
-shape = SubResource("BoxShape3D_oqayh")
-
-[node name="Забор258" type="CollisionShape3D" parent="СтеныЗаборов" unique_id=2043408978]
-transform = Transform3D(0.24235876, 0, -0.9701867, 0, 1, 0, 0.9701867, 0, 0.24235876, 529.182, 15.033, 330.478)
-shape = SubResource("BoxShape3D_6u7ds")
-
-[node name="Забор259" type="CollisionShape3D" parent="СтеныЗаборов" unique_id=1148202151]
-transform = Transform3D(0.24235876, 0, -0.9701867, 0, 1, 0, 0.9701867, 0, 0.24235876, 531.104, 14.948, 338.186)
-shape = SubResource("BoxShape3D_75fls")
-
-[node name="Забор260" type="CollisionShape3D" parent="СтеныЗаборов" unique_id=557511955]
-transform = Transform3D(0.24235876, 0, -0.9701867, 0, 1, 0, 0.9701867, 0, 0.24235876, 533.027, 14.846, 345.895)
-shape = SubResource("BoxShape3D_va0pq")
-
-[node name="Забор261" type="CollisionShape3D" parent="СтеныЗаборов" unique_id=1963840644]
-transform = Transform3D(0.24235876, 0, -0.9701867, 0, 1, 0, 0.9701867, 0, 0.24235876, 534.709, 14.748, 352.639)
-shape = SubResource("BoxShape3D_5meh2")
 
 [node name="Забор262" type="CollisionShape3D" parent="СтеныЗаборов" unique_id=1875872428]
 transform = Transform3D(-0.97811574, 0, -0.20806156, 0, 1, 0, 0.20806156, 0, -0.97811574, 531.521, 14.708, 356.362)

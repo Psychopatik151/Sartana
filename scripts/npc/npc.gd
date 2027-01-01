@@ -140,7 +140,7 @@ func setup() -> void:
 
 ## Чем дальше камера, тем меньше работы. Невидимые стоят.
 func set_tier(distance: float) -> void:
-	var value := 0 if distance < 60.0 else (1 if distance < 150.0 else 2)
+	var value := 2 if school_away else 0 if distance < 60.0 else (1 if distance < 150.0 else 2)
 	var shadows := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if distance < 45.0 \
 			else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if (_meshes[0] as GeometryInstance3D).cast_shadow != shadows:
@@ -170,6 +170,7 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if school_away or not school_exit.is_empty(): return
 	_timer -= delta
 	match state:
 		State.WALK:
@@ -383,7 +384,7 @@ func _on_route(offset: float, side: float) -> Vector2:
 # --- разговор ---
 
 func can_talk() -> bool:
-	return dialogue != null and tier == 0 and state <= State.BUSY
+	return school_exit.is_empty() and not school_away and dialogue != null and tier == 0 and state <= State.BUSY
 
 
 ## Останавливается и поворачивается к игроку. Разговор ведёт NpcCrowd.
@@ -610,3 +611,60 @@ func _play(clip: StringName, blend := 0.35) -> void:
 
 func _clip_length(clip: StringName) -> float:
 	return _animation.get_animation(clip).length if _animation.has_animation(clip) else 1.0
+
+# Уход из школьного двора. Движение по пути обновляется и вдали от камеры.
+var school_away := false
+var school_exit := PackedVector2Array()
+var _day_place: Transform3D
+var _day_layer := 1
+
+func school_schedule(open: bool, leaving: bool, delta: float) -> void:
+	if school_away:
+		if open and not leaving:
+			school_away = false
+			global_transform = _day_place
+			_facing = rotation.y
+			_ground = global_position.y
+			collision_layer = _day_layer
+			_resume()
+			reset_physics_interpolation()
+			set_tier(0.0)
+		return
+	if school_exit.is_empty():
+		if not leaving and open: return
+		if state >= State.FALL and open: return
+		_day_place = global_transform
+		_day_layer = collision_layer if collision_layer else 1
+		hush()
+		_partner = null
+		state = State.WALK
+		_play(walk_clip)
+		var p := global_position
+		var lane_offset := (get_index() % 3 - 1) * 0.35
+		if p.x > 425.0:
+			if p.z > 270:
+				school_exit.append_array(PackedVector2Array([Vector2(449,307),Vector2(441,271),Vector2(429,234)]))
+			school_exit.append_array(PackedVector2Array([Vector2(427,224),Vector2(424,216),Vector2(422,208)]))
+		elif p.z < 255:
+			school_exit.append_array(PackedVector2Array([Vector2(401,240),Vector2(422,234),Vector2(427,225),Vector2(424,216),Vector2(422,208)]))
+		elif route:
+			school_exit.append(Vector2(356,273))
+		else:
+			school_exit.append_array(PackedVector2Array([Vector2(368,292.4),Vector2(365.75,292.4),Vector2(363.77,292.22),Vector2(361,293.14),Vector2(355,273)]))
+		for k in school_exit.size():
+			school_exit[k] += Vector2(lane_offset,lane_offset)
+	if open:
+		var at := Vector2(global_position.x,global_position.z)
+		var to := school_exit[0] - at
+		_pace = maxf(speed,1.35)
+		_turn(to,delta)
+		_move_to(at.move_toward(school_exit[0],_pace * delta),delta)
+		_animate_walk()
+		if to.length() < 0.12: school_exit.remove_at(0)
+	if not open or school_exit.is_empty():
+		school_exit.clear()
+		school_away = true
+		collision_layer = 0
+		set_tier(1000.0)
+		hide()
+
