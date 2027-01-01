@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/lawn.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/ground_albedo_height.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/ground_normal_roughness.png" id="3"]
+
+[resource]
+render_priority = -1
+shader = ExtResource("1")
+shader_parameter/ground = ExtResource("2")
+shader_parameter/ground_normal = ExtResource("3")
+shader_parameter/fresh_tint = Color(0.33, 0.41, 0.17, 1)
+shader_parameter/dry_tint = Color(0.47, 0.45, 0.25, 1)
+shader_parameter/cover = 0.85
