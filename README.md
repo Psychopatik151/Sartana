@@ -47,6 +47,7 @@
 | `world/school_playground.tscn` | турники, детская площадка и скамейки у школы |
 | `world/school_road.tscn` | дороги у школы №8: асфальт с бордюром за школой, асфальтовая дорожка с бордюром вдоль стен, щебень с травой по бокам и дорожки из плитки у музея. Собирает `tools/build_gravel_road.gd`, размеры асфальта и бордюра в начале `tools/school_asphalt.gd`, сколько травы, задаёт `grass` в `assets/materials/gravel_grass.tres` |
 | `world/school_green.tscn` | деревья, кусты и трава за школой и деревья у скамеек возле беговой дорожки. Дерево или куст можно двигать в редакторе, пересобрать всё: `godot --script res://tools/build_school_green.gd` |
+| `world/stadium_strip.tscn` | выломанная дыра в южной ограде стадиона (X 465, Z 370) и деревья с травой между оградой и тротуаром. Дерево или куст можно двигать в редакторе, пересобрать всё: `godot --script res://tools/build_stadium_strip.gd` |
 | `world/school_gate.tscn` | ворота на щебёночной дороге у школы, с 6:00 до 21:00 открыты. Пересобрать: `godot --headless --script res://tools/build_school_gate.gd` |
 | `world/school_toilet.tscn` | старый туалет на замке за школой, за ним бетонный блок и рюкзаки. Школьники стоят в `world/npc_kurkchi.tscn`, деревья в `world/school_green.tscn` |
 | `world/football_pitch.tscn` | футбольная площадка с искусственным газоном у беговой дорожки, асфальт с бордюром вокруг неё, два дерева и трава рядом |
