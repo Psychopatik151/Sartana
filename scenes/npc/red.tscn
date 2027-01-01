@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/npc/red.glb" id="2"]
+[ext_resource type="Script" path="res://scripts/npc/npc_dialogue.gd" id="dialogue"]
+
+[sub_resource type="CapsuleShape3D" id="capsule"]
+radius = 0.28
+height = 1.08
+
+[sub_resource type="Resource" id="dialogue"]
+script = ExtResource("dialogue")
+title = "Соня"
+text = "Привет! Смотри, какое у меня платье!
+Оно кружится!
+Меня бабушка научила: «{Калімера!|Доброе утро!}»
+А ещё «{Омурфу!|Красиво!}» Это про меня.
+Пока-пока!"
+
+[node name="Red" instance=ExtResource("1")]
+height = 1.14
+dialogue = SubResource("dialogue")
+walk_stride = 1.41
+head_scale = 1.20
+hit_speed = inf
+
+[node name="CollisionShape3D" parent="." index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.54, 0)
+shape = SubResource("capsule")
+
+[node name="Model" parent="Visual" index="0" instance=ExtResource("2")]

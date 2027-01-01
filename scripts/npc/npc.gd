@@ -3,9 +3,11 @@ extends AnimatableBody3D
 ## Прохожий: ходит по своему пути, останавливается и чем-то занят, обходит людей, отскакивает от машин.
 ## Если машина всё же сбила, падает, лежит и встаёт. Лицо смотрит по +Z. Всеми управляет NpcCrowd.
 
-enum State { WALK, BUSY, DODGE, FALL, LIE, RISE }
+enum State { WALK, BUSY, DODGE, CHAT, FALL, LIE, RISE }
 
 @export var height := 1.7  # рост без головного убора, м
+@export var head_scale := 1.0  # у детей голова крупнее относительно тела
+@export var dialogue: NpcDialogue  # что говорит игроку
 @export_group("Путь")
 @export var route: Path3D  # без пути сидит или стоит на месте
 @export var start := 0.0  # где на пути начинает, доля длины 0..1
@@ -41,6 +43,8 @@ const LOOK_AHEAD := 3.0
 const SLOW_STEP := 0.15  # как часто вдали двигается скелет, с
 const DODGE_SPEED := 3.2
 const DODGE_TIME := 1.3  # за столько секунд до наезда отскакивает
+const CHAT_LEAVE := 4.0  # м, дальше разговор обрывается
+const BUBBLE_GAP := 0.22  # м от макушки до реплики
 const PATIENCE := 6.0  # сколько ждёт, если дорогу загородили
 
 var crowd: NpcCrowd
@@ -64,6 +68,9 @@ var _clip := &""
 var _lag := 0.0
 var _partner: Npc
 var _talked := false
+var _bubble: Label3D
+var _home := Vector2.ZERO  # место и поворот того, кто стоит без пути
+var _home_facing := 0.0
 var _points := PackedFloat32Array()
 var _next_point := 0
 var _ray := PhysicsRayQueryParameters3D.new()
@@ -84,16 +91,22 @@ func _ready() -> void:
 		_carried_rest = carried.transform
 	_ground = global_position.y
 	_head = NpcHead.new()
-	(_model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D).add_child(_head)
+	var skeleton: Skeleton3D = _model.find_children("*", "Skeleton3D", true, false)[0]
+	skeleton.add_child(_head)
+	skeleton.set_bone_pose_scale(skeleton.find_bone("DEF-head"), Vector3.ONE * head_scale)
 	_animation.root_node = _animation.get_path_to(_model)
 	if not _animation.has_animation_library(&"") and ResourceLoader.exists(LIBRARY):
 		_animation.add_animation_library(&"", load(LIBRARY))
 	_ray.collision_mask = 1
+	set_process(false)  # до setup не знает ни пути, ни соседей
+	set_physics_process(false)
 
 
 ## Вызывает NpcCrowd, когда пути стоят на своих местах.
 func setup() -> void:
 	_ray.exclude = crowd.bodies
+	set_process(tier < 2)
+	set_physics_process(tier < 2)
 	if route:
 		_length = route.curve.get_baked_length()
 		for i in route.curve.point_count:
@@ -111,6 +124,11 @@ func setup() -> void:
 		_facing = atan2(ahead.x, ahead.y)
 		_play(walk_clip)
 	else:
+		if not seated:
+			_probe(true)
+			global_position.y = _ground
+		_home = Vector2(global_position.x, global_position.z)
+		_home_facing = _facing
 		_start_busy()
 	rotation = Vector3(0.0, _facing, 0.0)
 	_animation.advance(randf() * 2.0)
@@ -157,6 +175,8 @@ func _physics_process(delta: float) -> void:
 			_busy(delta)
 		State.DODGE:
 			_dodge(delta)
+		State.CHAT:
+			_chat(delta)
 		State.FALL:
 			_fall(delta)
 		State.LIE:
@@ -249,6 +269,8 @@ func _busy(delta: float) -> void:
 		elif not seated:
 			var to := _partner.global_position - global_position
 			_turn(Vector2(to.x, to.z), delta)
+	elif not route and not seated and _go_home(delta):
+		return
 	if _timer > 0.0:
 		return
 	if _partner and not seated:
@@ -259,6 +281,30 @@ func _busy(delta: float) -> void:
 		_play(walk_clip)
 	else:
 		_start_busy()
+
+
+## Кто стоит без пути, после разговора отворачивается обратно, а если отскочил от машины, возвращается.
+func _go_home(delta: float) -> bool:
+	var at := Vector2(global_position.x, global_position.z)
+	var to := _home - at
+	if to.length() < 0.1:
+		_turn(Vector2(sin(_home_facing), cos(_home_facing)), delta)
+		if _clip == walk_clip:
+			_start_busy()
+		return false
+	if _clip != walk_clip and _timer > 0.0:
+		return false
+	for i in crowd.obstacles.size():
+		if crowd.owners[i] != self and crowd.obstacles[i].distance_to(at + to.limit_length(0.6)) < PERSONAL * 0.8:
+			_start_busy()
+			return false
+	if _clip != walk_clip:
+		_play(walk_clip)
+	_pace = move_toward(_pace, speed, 3.0 * delta)
+	_turn(to, delta)
+	_move_to(at + to.limit_length(_pace * delta), delta)
+	_animate_walk()
+	return true
 
 
 ## Боковое смещение, при котором впереди никого нет. INF, если не обойти.
@@ -331,6 +377,74 @@ func _on_route(offset: float, side: float) -> Vector2:
 	return Vector2(p.x, p.z)
 
 
+# --- разговор ---
+
+func can_talk() -> bool:
+	return dialogue != null and tier == 0 and state <= State.BUSY
+
+
+## Останавливается и поворачивается к игроку. Разговор ведёт NpcCrowd.
+func start_chat() -> void:
+	hush()
+	if _partner:
+		_partner._partner = null
+		_partner = null
+	state = State.CHAT
+	_pace = 0.0
+	_play(_chat_clip())
+
+
+func end_chat() -> void:
+	if state == State.CHAT:
+		_resume()
+
+
+func _chat(delta: float) -> void:
+	if not seated and crowd.player_head != Vector3.INF:
+		var to := crowd.player_head - global_position
+		_turn(Vector2(to.x, to.z), delta)
+
+
+func _chat_clip() -> StringName:
+	return &"Sit_Talk" if seated else (&"Stand" if carried else talk_clip)
+
+
+## Свободен ли для болтовни с соседом. Игрок важнее.
+func can_chatter() -> bool:
+	var away := 0.0 if route or seated else _home.distance_to(Vector2(global_position.x, global_position.z))
+	return tier == 0 and state == State.BUSY and away < 0.15  # отскочивший от машины сначала вернётся
+
+
+## Говорит соседу, реплика видна над головой.
+func chatter(line: String, listener: Npc) -> void:
+	_partner = listener
+	listener._partner = self
+	_timer = 20.0
+	listener._timer = 20.0
+	if _clip != _chat_clip():
+		_play(_chat_clip())
+	listener._play(&"Sit" if listener.seated else &"Stand")
+	if not _bubble:
+		_bubble = Label3D.new()
+		_bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_bubble.font_size = 64
+		_bubble.outline_size = 18
+		_bubble.pixel_size = 0.0019
+		_bubble.width = 900.0
+		_bubble.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_bubble.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		_bubble.position.y = height + BUBBLE_GAP
+		add_child(_bubble)
+	var parts := NpcDialogue.phrase(line)
+	_bubble.text = parts[0] if parts[1].is_empty() else "%s\n(%s)" % [parts[0], parts[1]]
+	_bubble.show()
+
+
+func hush() -> void:
+	if _bubble:
+		_bubble.hide()
+
+
 # --- машины ---
 
 func _watch_cars() -> void:
@@ -365,6 +479,7 @@ func _start_dodge(miss: Vector2, ahead: Vector2, clear: float) -> void:
 		if not _is_open(away, need):
 			return
 	_partner = null
+	hush()
 	state = State.DODGE
 	_goal = Vector2(global_position.x, global_position.z) + away * need
 	_timer = 1.2
@@ -389,6 +504,7 @@ func _dodge(delta: float) -> void:
 func _knock_down(motion: Vector2) -> void:
 	collision_layer = 0  # машина не врезается в человека, как в столб
 	_partner = null
+	hush()
 	_head.target = Vector3.INF
 	state = State.FALL
 	_slide = motion.limit_length(9.0) * 0.55

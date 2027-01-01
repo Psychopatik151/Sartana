@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/npc/burgundy.glb" id="2"]
+[ext_resource type="Script" path="res://scripts/npc/npc_dialogue.gd" id="dialogue"]
+
+[sub_resource type="Resource" id="dialogue"]
+script = ExtResource("dialogue")
+title = "Тётя Лена"
+text = "Добрый день!
+Я за детьми смотрю. На минуту отвернёшься, а они уже на горке вверх ногами.
+{Туком ту курциц-м.|Моя девочка.} Вон она, в красном.
+{На мі камс!|Не делай этого!} Это я не тебе, это им.
+{Туком ту підьиц-м.|Мой мальчик.} Бирюзовая рубашка, видишь?
+Площадку недавно поставили, дети отсюда не вылезают.
+{Кало на ешсь!|Всего тебе хорошего!}"
+
+[node name="Burgundy" instance=ExtResource("1")]
+height = 1.66
+dialogue = SubResource("dialogue")
+walk_stride = 1.41
+
+[node name="Model" parent="Visual" index="0" instance=ExtResource("2")]

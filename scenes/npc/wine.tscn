@@ -2,8 +2,19 @@
 
 [ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/npc/wine.glb" id="2"]
+[ext_resource type="Script" path="res://scripts/npc/npc_dialogue.gd" id="dialogue"]
+
+[sub_resource type="Resource" id="dialogue"]
+script = ExtResource("dialogue")
+title = "Жека"
+text = "Здорова!
+Не видал Тоху? А, вон он, на лавке. Где ж ему ещё быть.
+{Кала!|Хорошо!} Погода огонь.
+Вечером на площадке собираемся, подтягивайся.
+Ну, бывай!"
 
 [node name="Wine" instance=ExtResource("1")]
+dialogue = SubResource("dialogue")
 height = 1.74
 speed = 1.2
 walk_stride = 1.41

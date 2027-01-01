@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/npc/sweeper.glb" id="2"]
+[ext_resource type="Script" path="res://scripts/npc/npc_dialogue.gd" id="dialogue"]
 
 [sub_resource type="StandardMaterial3D" id="wood"]
 albedo_color = Color(0.56, 0.42, 0.27, 1)
@@ -38,7 +39,17 @@ height = 0.05
 radial_segments = 12
 rings = 1
 
+[sub_resource type="Resource" id="dialogue"]
+script = ExtResource("dialogue")
+title = "Баба Мария"
+text = "{Калімера|Доброе утро}, сынок!
+Мету, мету, а они опять семечки плюют.
+Оф, мана! Спина моя, спина.
+Под ноги смотри, я тут только что подмела!
+{Ола кала кі панда кала!|Пусть всегда будет хорошо!}"
+
 [node name="Sweeper" node_paths=PackedStringArray("carried") instance=ExtResource("1")]
+dialogue = SubResource("dialogue")
 height = 1.58
 speed = 0.7
 walk_stride = 0.87

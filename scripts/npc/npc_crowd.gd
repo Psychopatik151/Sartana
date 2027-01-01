@@ -6,6 +6,7 @@ extends Node3D
 @export var bus_stop_route: Path3D  # путь в координатах остановки, встаёт на ближайшую к нему
 
 const TIER_TIME := 0.25
+const TALK_DISTANCE := 2.6  # м, с какого расстояния можно заговорить
 
 
 class Vehicle:
@@ -46,10 +47,16 @@ var player_head := Vector3.INF
 var _player: Node3D
 var _terrain: Terrain3D
 var _tier_left := 0.0
+var _panel := NpcTalkPanel.new()
+var _near: Npc  # с кем можно заговорить
+var _speaker: Npc  # с кем игрок говорит сейчас
+var _lines := PackedStringArray()
+var _line := 0
 
 
 func _ready() -> void:
 	process_physics_priority = -1  # места людей нужны раньше, чем они пойдут
+	add_child(_panel)
 	get_tree().node_added.connect(_on_node_added)
 	_start.call_deferred()
 
@@ -117,6 +124,7 @@ func _physics_process(delta: float) -> void:
 			# стоящую машину обходят как ряд точек вдоль кузова
 			for k: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
 				_add_obstacle(car.body, car.body.to_global(car.centre + Vector3(0.0, 0.0, car.half.z * k)))
+	_update_talk()
 	_tier_left -= delta
 	if _tier_left > 0.0:
 		return
@@ -141,3 +149,77 @@ func is_free(npc: Npc, margin: float) -> bool:
 	if player_head != Vector3.INF and player_head.distance_to(npc.global_position + Vector3.UP * 1.65) < 0.65:
 		return false
 	return not cars.any(func(car: Vehicle) -> bool: return car.touches(npc.global_position, npc.height, 0.4 + margin))
+
+
+# --- разговор с игроком ---
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F):
+		return
+	if _speaker:
+		_line += 1
+		if _line >= _lines.size():
+			_stop_talk()
+		else:
+			_show_line()
+	elif _near:
+		_speaker = _near
+		_lines = _speaker.dialogue.take()
+		_line = 0
+		if _lines.is_empty():
+			_speaker = null
+			return
+		_speaker.start_chat()
+		_show_line()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func _show_line() -> void:
+	_panel.show_line(_speaker.dialogue.title, _lines[_line], _line == _lines.size() - 1)
+
+
+func _stop_talk() -> void:
+	var was := _speaker
+	_speaker = null
+	_near = null
+	_panel.clear()
+	was.end_chat()
+
+
+## Игрок ушёл, сел в машину или житель отскочил: разговор кончился. Иначе ищет, с кем заговорить.
+func _update_talk() -> void:
+	var here: bool = player_head != Vector3.INF and _player.get("active") != false
+	if _speaker:
+		if not here or _speaker.state != Npc.State.CHAT \
+				or _flat_distance(_speaker) > Npc.CHAT_LEAVE:
+			_stop_talk()
+		return
+	var found: Npc
+	var best := INF
+	var camera := get_viewport().get_camera_3d()
+	if here and camera:
+		for npc in people:
+			var distance := _flat_distance(npc)
+			if distance > TALK_DISTANCE or not npc.can_talk():
+				continue
+			# из нескольких рядом выбирает того, на кого смотрит камера
+			var to := (npc.global_position - _player.global_position) * Vector3(1.0, 0.0, 1.0)
+			var ahead := -camera.global_basis.z * Vector3(1.0, 0.0, 1.0)
+			var score := distance + 1.5 * ahead.angle_to(to)
+			if score < best:
+				best = score
+				found = npc
+	if found == _near:
+		return
+	_near = found
+	if _near:
+		_panel.show_prompt(_near.dialogue.title)
+	else:
+		_panel.clear()
+
+
+func _flat_distance(npc: Npc) -> float:
+	var to := player_head - npc.global_position
+	return Vector2(to.x, to.z).length()

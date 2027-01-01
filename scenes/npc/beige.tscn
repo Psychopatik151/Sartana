@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/npc/beige.glb" id="2"]
+[ext_resource type="Script" path="res://scripts/npc/npc_dialogue.gd" id="dialogue"]
+
+[sub_resource type="Resource" id="dialogue"]
+script = ExtResource("dialogue")
+title = "Пётр Иванович"
+text = "Здравствуй, молодой человек.
+Я не тороплюсь. {Галя-галя.|Потихоньку.}
+{Туком ту спіт.|Мой дом.} Вон там, через дорогу, за деревьями.
+Раньше тут асфальт был такой, что машины плакали. Теперь ничего.
+{Ас зі ту глоса мас!|Пусть живёт наш язык!}
+Молодёжь по-румейски почти не говорит, а жаль. Слово за словом, глядишь, и вспомнят.
+{Хаірлидьку т’ страта сас ас ен!|Счастливой дороги!}"
+
+[node name="Beige" instance=ExtResource("1")]
+height = 1.77
+dialogue = SubResource("dialogue")
+walk_stride = 1.41
+
+[node name="Model" parent="Visual" index="0" instance=ExtResource("2")]

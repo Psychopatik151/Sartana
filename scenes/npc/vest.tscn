@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/npc/vest.glb" id="2"]
+[ext_resource type="Script" path="res://scripts/npc/npc_dialogue.gd" id="dialogue"]
+
+[sub_resource type="Resource" id="dialogue"]
+script = ExtResource("dialogue")
+title = "Дядя Коля"
+text = "О, здорово! {Ти кансь?|Как дела?}
+Да вот, вышел на пять минут, жена за хлебом послала. Второй час стою.
+{Ена юрух.|Так себе.}
+Огурцы в этом году пошли, помидоры тоже. Жаловаться грех.
+{Зіяфетя!|Вкусности!}
+Чебуреки наши пробовал? Это тебе не городская шаурма.
+{Ула-па безепса.|Всё надоело.} Шучу, шучу.
+{Фінум ія, сту кало!|Всего хорошего!}"
+
+[node name="Vest" instance=ExtResource("1")]
+height = 1.7
+dialogue = SubResource("dialogue")
+walk_stride = 1.35
+
+[node name="Model" parent="Visual" index="0" instance=ExtResource("2")]

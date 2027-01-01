@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/npc/suit.glb" id="2"]
+[ext_resource type="Script" path="res://scripts/npc/npc_dialogue.gd" id="dialogue"]
+
+[sub_resource type="Resource" id="dialogue"]
+script = ExtResource("dialogue")
+title = "Ирина Сергеевна"
+text = "Здравствуйте! Вы к кому?
+Я с работы, на минутку. Дел ещё на целый вечер.
+{Ту матьіму ен плушия.|Знания это богатство.} Так ученикам и говорю.
+Бегать по школьному двору можно, а на машине нельзя!
+{Кардьака-мас та чоля.|Наши родные степи.} Красивые слова, правда?
+{Фінум ія, сту кало!|Всего хорошего!}"
+
+[node name="Suit" instance=ExtResource("1")]
+height = 1.72
+dialogue = SubResource("dialogue")
+walk_stride = 1.41
+
+[node name="Model" parent="Visual" index="0" instance=ExtResource("2")]
