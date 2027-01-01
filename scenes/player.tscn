@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1"]
-[ext_resource type="PackedScene" path="res://assets/models/mannequin/mannequin.glb" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/hero.tscn" id="2"]
 
 [sub_resource type="CapsuleShape3D" id="capsule"]
 radius = 0.3
