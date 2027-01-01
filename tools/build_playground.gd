@@ -1,7 +1,9 @@
 extends SceneTree
-## Собирает world/school_playground.tscn: турники у беговой дорожки детскую площадку у северного забора школы и скамейки.
+## Собирает world/school_playground.tscn: турники у торца длинного корпуса рядом с беговой дорожкой,
+## детскую площадку у северного забора школы и скамейки.
 ## Запуск из корня проекта после tools/models/build_playground.py и импорта моделей:
-##     godot --headless --script res://tools/build_playground.gd
+##     godot --script res://tools/build_playground.gd
+## Без --headless: в этом режиме Godot не хранит положения копий MultiMesh.
 ## Внимание: перезаписывает сцену, ручные правки в ней пропадут. Рельеф не меняет.
 
 const SCENE := "res://world/school_playground.tscn"
@@ -13,17 +15,12 @@ const STEP := 0.5  # шаг сетки вытоптанной земли
 ## Предмет: имя, модель, X и Z от середины площадки, поворот в градусах, радиус вытоптанного пятна.
 const SITES := [
 	{
-		"name": "Турники", "file": "dirt_bars", "at": Vector2(462.5, 307.5), "yaw": -1.312, "size": Vector2(10.5, 8.2), "middle": Vector2(-0.8, -1.0),
+		"name": "Турники", "file": "dirt_bars", "at": Vector2(487.5, 312.8), "yaw": 0.258, "size": Vector2(8.6, 4.8), "middle": Vector2(-2.0, -0.4),
 		"items": [
-			["ТурникиЖёлтоЗелёные", "playground/bars_aframe", -5.6, -5.8, 0, 2.6],
-			["ШведскаяСтенка", "playground/wall_bars", 3.0, -6.6, 0, 2.2],
-			["ТурникиСинеЖёлтые", "playground/bars_cluster", -4.6, -1.0, 0, 3.0],
-			["Рукоход", "playground/monkey_bars", 4.2, -1.6, 0, 2.2],
-			["ТурникиСиние", "playground/bars_steps", -6.0, 3.6, 0, 2.4],
-			["Брусья", "playground/parallel_bars", -0.6, 3.4, 0, 1.9],
-			["ЛавкаДляПресса1", "playground/press_bench", 3.9, 2.6, 0, 1.3],
-			["ЛавкаДляПресса2", "playground/press_bench", 3.9, 4.2, 0, 1.3],
-			["Урна", "props/trash_bin", 7.2, 3.2, 0, 0.0],
+			["ШведскаяСтенка", "playground/wall_bars", -6.6, -2.3, 0, 2.2],
+			["ТурникиСиние", "playground/bars_steps", -0.6, -2.5, 0, 2.5],
+			["Брусья", "playground/parallel_bars", -4.0, 2.2, 0, 1.9],
+			["ЛавкаДляПресса", "playground/press_bench", 1.4, 2.2, 0, 1.4],
 		],
 	},
 	{
@@ -46,6 +43,9 @@ const BENCHES := [
 	[461.2, 317.3, 0.26], [443.8, 322.5, 0.267],  # у беговой дорожки
 	[390.7, 351.2, -1.262], [394.5, 364.0, -1.262], [396.8, 372.9, -1.262],  # между тополями и баскетбольной площадкой
 ]
+const BENCH_BIN := Vector2(461.25, 315.28)  # урна у скамейки возле беговой дорожки
+## Трава там, где турники стояли раньше: середина и полуоси. Не заходит на щебень и под скамейку.
+const GRASS := Rect2(463.0, 306.5, 9.5, 9.5)
 
 var _heights: Image
 
@@ -76,6 +76,10 @@ func _initialize() -> void:
 		bench.position = _on_ground(Transform3D.IDENTITY, BENCHES[i][0], BENCHES[i][1])
 		bench.rotation.y = BENCHES[i][2]
 		_add(root, benches, bench, "Скамейка%d" % (i + 1))
+	var bin: Node3D = (load("res://assets/models/props/trash_bin.glb") as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
+	bin.position = _on_ground(Transform3D.IDENTITY, BENCH_BIN.x, BENCH_BIN.y)
+	_add(root, benches, bin, "Урна")
+	_add(root, root, _grass(), "Трава")
 	var scene := PackedScene.new()
 	scene.pack(root)
 	print(SCENE, " ", error_string(ResourceSaver.save(scene, SCENE)))
@@ -117,6 +121,38 @@ func _dirt(data: Dictionary, place: Transform3D) -> Mesh:
 	var path: String = DIRT + data.file + ".res"
 	ResourceSaver.save(tool.commit(), path, ResourceSaver.FLAG_COMPRESS)
 	return load(path)
+
+
+func _grass() -> MultiMeshInstance3D:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var noise := FastNoiseLite.new()
+	noise.seed = 3
+	noise.frequency = 0.15
+	var middle := Vector3(GRASS.position.x, _height(GRASS.position.x, GRASS.position.y), GRASS.position.y)
+	var list: Array[Transform3D] = []
+	for i in 420:
+		var shift := Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf())
+		var p := GRASS.position + shift * GRASS.size
+		var size := rng.randf_range(0.55, 1.1)
+		var turn := rng.randf() * TAU
+		if rng.randf() > 0.45 + noise.get_noise_2dv(p) * 1.1 or p.distance_to(Vector2(BENCHES[2][0], BENCHES[2][1])) < 1.4:
+			continue
+		list.append(Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size), Vector3(p.x, _height(p.x, p.y), p.y) - middle))
+	var multi := MultiMesh.new()
+	multi.transform_format = MultiMesh.TRANSFORM_3D
+	multi.mesh = load("res://world/street/mesh_grass_clump.res")
+	multi.instance_count = list.size()
+	for i in list.size():
+		multi.set_instance_transform(i, list[i])
+	ResourceSaver.save(multi, DIRT + "grass_old_bars.res", ResourceSaver.FLAG_COMPRESS)
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = load(DIRT + "grass_old_bars.res")
+	node.position = middle
+	node.visibility_range_end = 55.0
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	print("Трава ", list.size())
+	return node
 
 
 func _on_ground(place: Transform3D, x: float, z: float) -> Vector3:
