@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/hero.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/audio/footsteps.tscn" id="footsteps"]
 
 [sub_resource type="CapsuleShape3D" id="capsule"]
 radius = 0.3
@@ -136,3 +137,5 @@ far = 4000.0
 root_node = NodePath("../Visual/Model")
 tree_root = SubResource("tree")
 anim_player = NodePath("../Visual/Model/AnimationPlayer")
+
+[node name="Footsteps" parent="." instance=ExtResource("footsteps")]

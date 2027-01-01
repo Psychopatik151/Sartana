@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/audio/car_audio.tscn" id="audio"]
 [ext_resource type="Script" path="res://scripts/car.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/car_2103/car_2103.glb" id="2"]
 [ext_resource type="Resource" path="res://assets/cars/vaz_2103.tres" id="3"]
@@ -191,3 +192,5 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 32
 horizontal_alignment = 1
+
+[node name="CarAudio" parent="." instance=ExtResource("audio")]

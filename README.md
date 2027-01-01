@@ -121,6 +121,15 @@
 
 Румейские фразы взяты из [словаря стикеров румейского языка](https://freeradio.com.ua/ru/hreky-pryazov-ia-navchaiut-vitatysia-laiatysia-ta-ziznavatys-u-kokhanni-ikhnimy-movamy-zi-slovnykom-v-telehram-iak-tse-pratsiuie/). В нём собраны разные говоры, поэтому сартанское произношение может отличаться: пусть проверит тот, кто говорит дома. Жители вымышленные. Внешность описана в [tools/models/npc/README.md](tools/models/npc/README.md).
 
+## Звук
+
+Мотор и шины звучат по оборотам, газу и заносу машины, шаги по касанию стоп и материалу под ногами, птицы и ветер зависят от места и времени суток.
+
+- `scenes/audio/car_audio.tscn` кладётся внутрь машины, `scenes/audio/footsteps.tscn` внутрь персонажа, `scenes/audio/ambience.tscn` стоит на карте. Громкость каждого меняется в инспекторе.
+- Общая громкость машины, шагов и фона: вкладка **Аудио** внизу редактора, шины «Машина», «Шаги», «Фон».
+- Поверхность определяется по имени материала: asphalt, paving, gravel, grass, turf, soil, sand.
+- Пересобрать звуки: `python tools/audio/build_audio.py`, карту зон посёлка и поля: `godot --headless --script res://tools/audio/build_zones.gd`.
+
 ## Известные ограничения рельефа
 
 - Исходные данные имеют шаг 30 м. В высоту входят крыши и деревья, поэтому местами есть ложные бугры.
