@@ -66,12 +66,25 @@ func _find_problem() -> String:
 	if not ClassDB.class_exists("Terrain3D"):
 		return "нет класса Terrain3D"
 	var known := ProjectSettings.get_global_class_list().map(func(item: Dictionary) -> String: return item.path)
-	for file in DirAccess.get_files_at(SCRIPTS):
-		var path := SCRIPTS.path_join(file)
+	var new_script := _find_unregistered_script(SCRIPTS, known)
+	if new_script != "":
+		return "новый скрипт " + new_script
+	return _find_unimported("res://")
+
+
+## Ищет новые глобальные классы во всех подпапках scripts.
+func _find_unregistered_script(folder: String, known: Array) -> String:
+	for file in DirAccess.get_files_at(folder):
+		var path := folder.path_join(file)
 		if file.ends_with(".gd") and path not in known \
 				and "\nclass_name " in "\n" + FileAccess.get_file_as_string(path):
-			return "новый скрипт " + file
-	return _find_unimported("res://")
+			return path.trim_prefix("res://")
+	for child in DirAccess.get_directories_at(folder):
+		var path := folder.path_join(child)
+		var new_script := _find_unregistered_script(path, known)
+		if new_script != "":
+			return new_script
+	return ""
 
 
 ## Ищет модели и текстуры, которые Godot ещё не импортировал или импортировал в старой версии.
@@ -100,3 +113,4 @@ func _find_unimported(folder: String) -> String:
 		if problem != "":
 			return problem
 	return ""
+
