@@ -11,22 +11,27 @@ const CONTROL_POINTS := {
 	"Въездной знак": Vector2(-1951, 664),
 }
 const LABEL_HEIGHT := 25.0
-const PLAYER_HELP := "WASD бег, Shift быстрее, Ctrl шагом, пробел прыжок, колесо камера\nE сесть в машину, F говорить с жителями, F2 полёт над картой, Esc отпустить мышь"
+const PLAYER_HELP := "WASD бег, Shift быстрее, Ctrl шагом, пробел прыжок, колесо камера\nE сесть в машину или на велосипед, F говорить с жителями, F2 полёт над картой, Esc отпустить мышь"
 const CAR_HELP := "WASD ехать, пробел ручник, V вид из салона, R поставить на колёса\nE выйти, F2 полёт над картой, Esc отпустить мышь"
+const BIKE_HELP := "WASD ехать, Shift быстрее, пробел задний тормоз и занос\nE сойти, F2 полёт над картой, Esc отпустить мышь"
 const FLY_HELP := "WASD движение, Q/E ниже и выше, Shift быстрее\nF2 вернуться на землю, Esc отпустить мышь"
 
 var _flying := false
 var _labels := Node3D.new()
+## Велосипеды и доступ к машинам лежат отдельной сценой, чтобы не мешать правкам карты.
+var _transport: Transport = preload("res://world/transport.tscn").instantiate()
 
 @onready var _terrain: Terrain3D = $Terrain3D
 @onready var _player: Player = $Player
-@onready var _car: Car = $Car2103
 @onready var _fly: Camera3D = $FlyCamera
 @onready var _day: DayCycle = $DayCycle
 @onready var _info: Label = $HUD/Info
 
 
 func _ready() -> void:
+	_transport.terrain = _terrain
+	_transport.player = _player
+	add_child(_transport)
 	add_child(_labels)
 	for title: String in CONTROL_POINTS:
 		var point: Vector2 = CONTROL_POINTS[title]
@@ -51,15 +56,24 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(_delta: float) -> void:
 	var p := _fly.global_position if _flying else _walker().global_position
-	var help := FLY_HELP if _flying else (CAR_HELP if _car.occupied else PLAYER_HELP)
+	var help := FLY_HELP if _flying else _ground_help()
 	_info.text = "%s   X %.0f   Z %.0f   %d кадров/с\n%s" % [_day.clock(), p.x, p.z, Engine.get_frames_per_second(), help]
-	if _car.occupied and not _flying:
-		_info.text += "\n%d км/ч" % roundi(absf(_car.forward_speed()) * 3.6)
+	var ridden := _transport.ridden()
+	if ridden and not _flying:
+		_info.text += "\n%d км/ч" % roundi(absf(ridden.forward_speed()) * 3.6)
 
 
-## Кем сейчас управляют на земле: машиной или персонажем.
+func _ground_help() -> String:
+	var ridden := _transport.ridden()
+	if ridden is Bike:
+		return BIKE_HELP
+	return CAR_HELP if ridden else PLAYER_HELP
+
+
+## Кем сейчас управляют на земле: машиной, велосипедом или персонажем.
 func _walker() -> Node3D:
-	return _car if _car.occupied else _player
+	var ridden := _transport.ridden()
+	return ridden if ridden else _player
 
 
 func _set_flying(on: bool) -> void:
@@ -67,10 +81,7 @@ func _set_flying(on: bool) -> void:
 	_labels.visible = on
 	_fly.set_process(on)
 	_fly.set_process_unhandled_input(on)
-	if _car.occupied:
-		_car.set_active(not on)
-	else:
-		_player.set_active(not on)
+	_walker().set_active(not on)
 	if on:
 		var view := get_viewport().get_camera_3d()
 		_fly.global_position = _walker().global_position + Vector3(0, 25, 0)

@@ -46,6 +46,7 @@ var player_head := Vector3.INF
 
 var _player: Node3D
 var _terrain: Terrain3D
+var _transport: Transport
 var _tier_left := 0.0
 var _panel := NpcTalkPanel.new()
 var _near: Npc  # с кем можно заговорить
@@ -64,6 +65,7 @@ func _ready() -> void:
 func _start() -> void:
 	var scene := get_tree().current_scene if get_tree().current_scene else owner
 	_player = get_tree().get_first_node_in_group("player")
+	_transport = get_tree().get_first_node_in_group("transport")
 	for node in scene.find_children("*", "Terrain3D", true, false):
 		_terrain = node
 	for node in scene.find_children("*", "VehicleBody3D", true, false):
@@ -116,6 +118,13 @@ func _physics_process(delta: float) -> void:
 	if _player and _player.visible:  # в машине игрок спрятан
 		player_head = _player.global_position + Vector3.UP * 1.65
 		_add_obstacle(_player, _player.global_position)
+	elif _transport and _transport.ridden() is Bike:  # на велосипеде героя видят и обходят, как пешего
+		var bike := _transport.ridden()
+		player_head = bike.global_position + Vector3.UP * 1.75
+		_add_obstacle(bike, bike.global_position)
+	if _transport:
+		for bike in _transport.parked:
+			_add_obstacle(bike, bike.global_position)
 	for npc in people:
 		if npc.tier < 2:
 			_add_obstacle(npc, npc.global_position)
