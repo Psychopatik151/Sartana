@@ -11,14 +11,16 @@ const CONTROL_POINTS := {
 	"Въездной знак": Vector2(-1951, 664),
 }
 const LABEL_HEIGHT := 25.0
-const PLAYER_HELP := "WASD бег, Shift быстрее, Ctrl шагом, пробел прыжок, колесо камера\nF2 полёт над картой, Esc отпустить мышь"
-const FLY_HELP := "WASD движение, Q/E ниже и выше, Shift быстрее\nF2 вернуться к персонажу, Esc отпустить мышь"
+const PLAYER_HELP := "WASD бег, Shift быстрее, Ctrl шагом, пробел прыжок, колесо камера\nE сесть в машину, F2 полёт над картой, Esc отпустить мышь"
+const CAR_HELP := "WASD ехать, пробел ручник, V вид из салона, R поставить на колёса\nE выйти, F2 полёт над картой, Esc отпустить мышь"
+const FLY_HELP := "WASD движение, Q/E ниже и выше, Shift быстрее\nF2 вернуться на землю, Esc отпустить мышь"
 
 var _flying := false
 var _labels := Node3D.new()
 
 @onready var _terrain: Terrain3D = $Terrain3D
-@onready var _player: CharacterBody3D = $Player
+@onready var _player: Player = $Player
+@onready var _car: Car = $Car2103
 @onready var _fly: Camera3D = $FlyCamera
 @onready var _info: Label = $HUD/Info
 
@@ -47,9 +49,16 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
-	var p := _fly.global_position if _flying else _player.global_position
-	_info.text = "X %.0f   Z %.0f   %d кадров/с\n%s" % [
-			p.x, p.z, Engine.get_frames_per_second(), FLY_HELP if _flying else PLAYER_HELP]
+	var p := _fly.global_position if _flying else _walker().global_position
+	var help := FLY_HELP if _flying else (CAR_HELP if _car.occupied else PLAYER_HELP)
+	_info.text = "X %.0f   Z %.0f   %d кадров/с\n%s" % [p.x, p.z, Engine.get_frames_per_second(), help]
+	if _car.occupied and not _flying:
+		_info.text += "\n%d км/ч" % roundi(absf(_car.forward_speed()) * 3.6)
+
+
+## Кем сейчас управляют на земле: машиной или персонажем.
+func _walker() -> Node3D:
+	return _car if _car.occupied else _player
 
 
 func _set_flying(on: bool) -> void:
@@ -57,10 +66,13 @@ func _set_flying(on: bool) -> void:
 	_labels.visible = on
 	_fly.set_process(on)
 	_fly.set_process_unhandled_input(on)
-	_player.set_active(not on)
+	if _car.occupied:
+		_car.set_active(not on)
+	else:
+		_player.set_active(not on)
 	if on:
 		var view := get_viewport().get_camera_3d()
-		_fly.global_position = _player.global_position + Vector3(0, 25, 0)
+		_fly.global_position = _walker().global_position + Vector3(0, 25, 0)
 		_fly.rotation = Vector3(-0.35, view.global_rotation.y if view else 0.0, 0)
 		_fly.make_current()
 		_terrain.set_camera(_fly)

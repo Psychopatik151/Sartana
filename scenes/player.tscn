@@ -103,6 +103,7 @@ nodes/state/position = Vector2(560, 140)
 node_connections = [&"pace", 0, &"gait", &"move", 0, &"idle", &"move", 1, &"pace", &"land", 0, &"move", &"land", 1, &"landing", &"state", 0, &"land", &"state", 1, &"jump", &"output", 0, &"state"]
 
 [node name="Player" type="CharacterBody3D" groups=["player"]]
+physics_interpolation_mode = 2
 floor_max_angle = 0.890118
 floor_snap_length = 0.3
 script = ExtResource("1")

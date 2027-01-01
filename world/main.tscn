@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/car_2103.tscn" id="7_car"]
 [ext_resource type="Script" path="res://scripts/fly_camera.gd" id="2_cam"]
 [ext_resource type="Terrain3DAssets" path="res://world/terrain_assets.tres" id="3_assets"]
 [ext_resource type="PackedScene" path="res://world/street_kurkchi.tscn" id="4_street"]
@@ -58,7 +59,14 @@ position = Vector3(352, 15, 296)
 rotation = Vector3(0, -1.25, 0)
 terrain = NodePath("../Terrain3D")
 
+[node name="Car2103" parent="." node_paths=PackedStringArray("terrain", "player") instance=ExtResource("7_car")]
+position = Vector3(354, 13.9, 306.7)
+rotation = Vector3(0, -2.806, 0)
+terrain = NodePath("../Terrain3D")
+player = NodePath("../Player")
+
 [node name="FlyCamera" type="Camera3D" parent="." node_paths=PackedStringArray("terrain")]
+physics_interpolation_mode = 2
 position = Vector3(480, 230, 1500)
 rotation_degrees = Vector3(-18, 0, 0)
 far = 8000.0
