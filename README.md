@@ -6,9 +6,9 @@
 
 ## Как запустить
 
-1. Скачайте [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/), обычную версию, не .NET. Версия у всех должна быть одинаковой.
+1. Скачайте Godot 4.8: в Steam или с [сайта](https://godotengine.org/download/archive/4.8-stable/), обычную версию, не .NET. Версия у всех должна быть одинаковой.
 2. Скачайте репозиторий через GitHub Desktop: **File → Clone repository**.
-3. В Godot нажмите **Import** и выберите файл `project.godot`.
+3. В Godot нажмите **Импорт** и выберите файл `project.godot`.
 4. Дождитесь конца импорта и нажмите **F5**.
 
 Плагин Terrain3D 1.1.0 уже лежит в проекте и включён, ставить его отдельно не нужно.
