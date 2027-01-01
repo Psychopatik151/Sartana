@@ -22,6 +22,7 @@ var _labels := Node3D.new()
 @onready var _player: Player = $Player
 @onready var _car: Car = $Car2103
 @onready var _fly: Camera3D = $FlyCamera
+@onready var _day: DayCycle = $DayCycle
 @onready var _info: Label = $HUD/Info
 
 
@@ -51,7 +52,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	var p := _fly.global_position if _flying else _walker().global_position
 	var help := FLY_HELP if _flying else (CAR_HELP if _car.occupied else PLAYER_HELP)
-	_info.text = "X %.0f   Z %.0f   %d кадров/с\n%s" % [p.x, p.z, Engine.get_frames_per_second(), help]
+	_info.text = "%s   X %.0f   Z %.0f   %d кадров/с\n%s" % [_day.clock(), p.x, p.z, Engine.get_frames_per_second(), help]
 	if _car.occupied and not _flying:
 		_info.text += "\n%d км/ч" % roundi(absf(_car.forward_speed()) * 3.6)
 
