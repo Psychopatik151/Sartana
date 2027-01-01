@@ -2,9 +2,12 @@ class_name GroundSurface
 ## Узнаёт, что под ногами или под колёсами: asphalt, gravel, grass или soil.
 ##
 ## У дорог и тротуаров поверхность видна по имени сетки: в нём есть asphalt, paving или gravel.
-## На рельефе зелёная земля считается травой, остальная грунтом. Любая другая опора твёрдая.
+## На рельефе смотрим на раскраску: серая полоса это асфальт дороги, зелёная земля трава, остальная грунт.
+## Любая другая опора твёрдая.
 
-const NAMES := {"asphalt": &"asphalt", "paving": &"asphalt", "gravel": &"gravel", "grass": &"grass", "soil": &"soil"}
+const NAMES := {"asphalt": &"asphalt", "paving": &"asphalt", "gravel": &"gravel", "grass": &"grass", "soil": &"soil",
+		"sand": &"soil"}
+const ROAD_BRIGHTNESS := 0.45  # дороги на карте цвета тёмно-серые
 
 
 static func under(body: CollisionObject3D, height := 0.5, depth := 1.0) -> StringName:
@@ -15,6 +18,8 @@ static func under(body: CollisionObject3D, height := 0.5, depth := 1.0) -> Strin
 		return &"soil"
 	if hit.collider is Terrain3D:
 		var color: Color = hit.collider.data.get_color(hit.position)
+		if color.v < ROAD_BRIGHTNESS and color.s < 0.1:
+			return &"asphalt"
 		return &"grass" if color.g > color.r else &"soil"
 	var node := hit.collider as Node
 	for i in 3:
