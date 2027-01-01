@@ -10,6 +10,7 @@ extends VehicleBody3D
 @export var player: Player
 @export var specs: CarSpecs  # характеристики этой модели, файл в assets/cars
 @export var mouse_sensitivity := 0.002
+@export var available := true  # герой может сесть; запертую машину откроет available = true
 
 const REACH := 1.6  # м от кузова, с которых можно сесть
 const EXIT_SPEED := 2.0
@@ -27,6 +28,7 @@ const ROLLING := 0.25  # м/с², накат без газа
 const STICK_SPEED := 3.0  # м/с, медленнее шины просто держат машину на месте
 const DRIFT_SPEED := 4.0  # м/с, медленнее заноса нет
 
+var transport: Transport  # решает, что герою ближе: машина или велосипед; без него машина работает сама
 var occupied := false
 var active := false  # машина слушает клавиши и показывает свою камеру
 
@@ -109,8 +111,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.physical_keycode == KEY_E:
 			if active:
 				_try_exit()
-			elif _can_enter():
+			elif _can_enter() and available:
 				_enter()
+			else:
+				return
+			get_viewport().set_input_as_handled()
 			return
 		if active and event.physical_keycode == KEY_V:
 			_inside = not _inside
@@ -321,7 +326,7 @@ func _process(delta: float) -> void:
 	var near := _can_enter()
 	_hint.visible = near or (active and _hint.text != "")
 	if near:
-		_hint.text = "E  сесть в машину"
+		_hint.text = "E  сесть в машину" if available else "Машина заперта"
 	elif active and global_basis.y.y < 0.3:
 		_hint.text = "R  поставить на колёса"
 	elif active and (absf(forward_speed()) < EXIT_SPEED or _hint.text.begins_with("R")):
@@ -346,10 +351,15 @@ func _process(delta: float) -> void:
 
 
 func _can_enter() -> bool:
-	if occupied or not player or not player.active:
+	if occupied or not player or not player.active or (transport and transport.offered != self):
 		return false
-	var at := to_local(player.global_position + Vector3.UP * 0.9) - _box.get_center()
-	return (at.abs() - _box.size * 0.5).max(Vector3.ZERO).length() < REACH
+	return distance_to(player.global_position) < REACH
+
+
+## Сколько метров от кузова до человека или предмета, стоящего в точке place.
+func distance_to(place: Vector3) -> float:
+	var at := to_local(place + Vector3.UP * 0.9) - _box.get_center()
+	return (at.abs() - _box.size * 0.5).max(Vector3.ZERO).length()
 
 
 func _enter() -> void:

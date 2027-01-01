@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BikeSpecs" format=3]
+
+[ext_resource type="Script" path="res://scripts/bike_specs.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "Аист"
+cruise_speed = 22.0
+sprint_speed = 30.0
+acceleration = 2.9
+steer_angle = 58.0
+cornering = 5.4

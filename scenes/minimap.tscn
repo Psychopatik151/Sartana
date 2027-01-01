@@ -1,0 +1,102 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minimap.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/minimap_picture.gd" id="2"]
+[ext_resource type="Shader" path="res://assets/shaders/minimap_ground.gdshader" id="3"]
+[ext_resource type="Shader" path="res://assets/shaders/minimap_dial.gdshader" id="4"]
+[ext_resource type="Shader" path="res://assets/shaders/minimap_sky.gdshader" id="5"]
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.235, 0.267, 0.22, 1)
+
+[sub_resource type="ShaderMaterial" id="GroundMat"]
+shader = ExtResource("3")
+
+[sub_resource type="PlaneMesh" id="GroundMesh"]
+size = Vector2(8192, 8192)
+
+[sub_resource type="ShaderMaterial" id="DialMat"]
+shader = ExtResource("4")
+
+[sub_resource type="ShaderMaterial" id="SkyMat"]
+shader = ExtResource("5")
+
+[sub_resource type="FontVariation" id="Bold"]
+variation_embolden = 0.6
+
+[node name="Minimap" type="CanvasLayer" groups=["minimap"]]
+script = ExtResource("1")
+
+[node name="Picture" type="SubViewport" parent="."]
+physics_interpolation_mode = 2
+own_world_3d = true
+msaa_3d = 2
+size = Vector2i(1024, 1024)
+render_target_update_mode = 0
+script = ExtResource("2")
+
+[node name="Camera3D" type="Camera3D" parent="Picture"]
+rotation_degrees = Vector3(-90, 0, 0)
+environment = SubResource("Env")
+projection = 1
+current = true
+size = 512.0
+near = 1.0
+far = 2000.0
+
+[node name="Ground" type="MeshInstance3D" parent="Picture"]
+position = Vector3(0, -100, 0)
+mesh = SubResource("GroundMesh")
+material_override = SubResource("GroundMat")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 32.0
+offset_top = -398.0
+offset_right = 312.0
+offset_bottom = -32.0
+mouse_filter = 2
+
+[node name="Dial" type="ColorRect" parent="Root"]
+material = SubResource("DialMat")
+offset_right = 280.0
+offset_bottom = 280.0
+mouse_filter = 2
+
+[node name="Signs" type="Control" parent="Root/Dial"]
+offset_right = 280.0
+offset_bottom = 280.0
+mouse_filter = 2
+
+[node name="Sky" type="ColorRect" parent="Root"]
+material = SubResource("SkyMat")
+offset_left = 10.0
+offset_top = 294.0
+offset_right = 270.0
+offset_bottom = 366.0
+mouse_filter = 2
+
+[node name="Time" type="Label" parent="Root/Sky"]
+offset_left = 16.0
+offset_top = 2.0
+offset_right = 130.0
+offset_bottom = 48.0
+theme_override_colors/font_outline_color = Color(0.03, 0.05, 0.1, 0.75)
+theme_override_constants/outline_size = 8
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 34
+vertical_alignment = 1
+
+[node name="Weekday" type="Label" parent="Root/Sky"]
+offset_left = 17.0
+offset_top = 42.0
+offset_right = 160.0
+offset_bottom = 68.0
+theme_override_colors/font_outline_color = Color(0.03, 0.05, 0.1, 0.75)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
+vertical_alignment = 1

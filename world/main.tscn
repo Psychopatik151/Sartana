@@ -7,12 +7,15 @@
 [ext_resource type="PackedScene" path="res://world/street_kurkchi.tscn" id="4_street"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="5_player"]
 [ext_resource type="PackedScene" path="res://world/entrance_sign.tscn" id="6_sign"]
+[ext_resource type="PackedScene" path="res://scenes/audio/ambience.tscn" id="ambience"]
 [ext_resource type="PackedScene" path="res://world/npc_kurkchi.tscn" id="8_npc"]
 [ext_resource type="PackedScene" path="res://world/tractor_yard.tscn" id="9_yard"]
 [ext_resource type="PackedScene" path="res://world/school_playground.tscn" id="8_playground"]
 [ext_resource type="PackedScene" path="res://world/school_road.tscn" id="10_road"]
 [ext_resource type="PackedScene" path="res://world/football_pitch.tscn" id="10_pitch"]
 [ext_resource type="PackedScene" path="res://world/school_green.tscn" id="11_green"]
+[ext_resource type="Script" path="res://scripts/day_cycle.gd" id="12_day"]
+[ext_resource type="PackedScene" path="res://world/school_gate.tscn" id="13_gate"]
 [ext_resource type="PackedScene" path="res://world/school_toilet.tscn" id="12_toilet"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
@@ -23,6 +26,8 @@ ground_bottom_color = Color(0.45, 0.45, 0.38, 1)
 
 [sub_resource type="Sky" id="Sky"]
 sky_material = SubResource("SkyMat")
+process_mode = 2
+radiance_size = 2
 
 [sub_resource type="Environment" id="Env"]
 background_mode = 2
@@ -53,6 +58,11 @@ light_color = Color(1, 0.96, 0.88, 1)
 shadow_enabled = true
 directional_shadow_max_distance = 150.0
 
+[node name="DayCycle" type="Node" parent="." node_paths=PackedStringArray("sun", "world")]
+script = ExtResource("12_day")
+sun = NodePath("../Sun")
+world = NodePath("../WorldEnvironment")
+
 [node name="Terrain3D" type="Terrain3D" parent="."]
 region_size = 512
 data_directory = "res://world/terrain"
@@ -66,6 +76,9 @@ assets = ExtResource("3_assets")
 [node name="SchoolRoad" parent="." instance=ExtResource("10_road")]
 
 [node name="SchoolGreen" parent="." instance=ExtResource("11_green")]
+
+[node name="SchoolGate" parent="." node_paths=PackedStringArray("time") instance=ExtResource("13_gate")]
+time = NodePath("../DayCycle")
 
 [node name="SchoolToilet" parent="." instance=ExtResource("12_toilet")]
 
@@ -92,6 +105,10 @@ terrain = NodePath("../Terrain3D")
 
 [node name="EntranceSign" parent="." instance=ExtResource("6_sign")]
 position = Vector3(-1951.5, 43.92, 664.0)
+
+[node name="Ambience" parent="." node_paths=PackedStringArray("time", "terrain") instance=ExtResource("ambience")]
+time = NodePath("../DayCycle")
+terrain = NodePath("../Terrain3D")
 
 [node name="NpcKurkchi" parent="." instance=ExtResource("8_npc")]
 
