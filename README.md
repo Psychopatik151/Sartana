@@ -41,6 +41,7 @@
 | `world/tractor_yard.tscn` | двор за школой: тракторы МТЗ-80, бетонный забор и ворота. Створки можно повернуть в редакторе |
 | `world/school_playground.tscn` | турники, детская площадка и скамейки у школы |
 | `world/school_road.tscn` | щебёночная дорога с травой вокруг школы. Сколько травы, задаёт `grass` в `assets/materials/gravel_grass.tres` |
+| `world/football_pitch.tscn` | футбольная площадка с искусственным газоном у беговой дорожки |
 | `world/entrance_sign.tscn` | въездной знак «Сартана 1780» с деревьями |
 | `world/npc_kurkchi.tscn` | прохожие у школы и их пути |
 | `scenes/player.tscn` | персонаж |
@@ -126,6 +127,17 @@ godot --script res://tools/build_street.gd     # без --headless, иначе �
 python tools/models/build_playground.py
 godot --headless --import
 godot --headless --script res://tools/build_playground.gd
+```
+
+## Футбольная площадка
+
+Площадка 22,5 × 42,5 м у беговой дорожки. Место по контуру поля в OpenStreetMap, газон, сетчатый забор и фонари по фото, ворота 3 × 2 м и полная разметка типовые. Сцена `world/football_pitch.tscn`, площадку можно двигать за корневой узел, створки калиток поворачиваются в редакторе. Цвет газона, ширина линий, круг и штрафные меняются в `assets/materials/turf.tres`. Команды ниже пересоздают модели и сцену, ручные правки в ней пропадут.
+
+```
+python tools/models/make_pitch_textures.py
+python tools/models/build_football_pitch.py
+godot --headless --import
+godot --headless --script res://tools/build_football_pitch.gd
 ```
 
 ## Въездной знак

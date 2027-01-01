@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/turf.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/turf.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/turf_n.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/plaster.png" id="4"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/grass_color = Color(0.285, 0.455, 0.265, 1)
+shader_parameter/line_color = Color(0.87, 0.88, 0.85, 1)
+shader_parameter/field = Vector2(20, 40)
+shader_parameter/line_width = 0.12
+shader_parameter/circle_radius = 3.0
+shader_parameter/area_radius = 6.0
+shader_parameter/goal_width = 3.0
+shader_parameter/tile = 0.9
+shader_parameter/blades = ExtResource("2")
+shader_parameter/blades_normal = ExtResource("3")
+shader_parameter/patches = ExtResource("4")
