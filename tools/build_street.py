@@ -24,7 +24,8 @@ from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box
 from shapely.ops import unary_union
 
 X0, Z0, W, H = 96, -64, 640, 672  # рабочий прямоугольник в метрах, вершина на метр
-ROAD_W = {"tertiary": 7.0, "residential": 5.5}
+ROAD_W = {"tertiary": 7.0, "residential": 5.5}  # старая ширина: по ней стоят заборы и деревья
+WIDE = {7.0: 9.0, 5.5: 7.0}  # ширина асфальта в игре
 VEC = json.load(open("tools/street_vectors.json", encoding="utf-8"))
 BUILD = json.load(open("tools/models/street_buildings.json", encoding="utf-8"))["near"]
 MANIFEST = {m["id"]: m for m in json.load(open("tools/models/houses_manifest.json", encoding="utf-8"))}
@@ -154,12 +155,13 @@ def height(x, z):
 
 
 # ---------- меши покрытий ----------
-def finish(name, verts, faces, uvs, material):
+def finish(name, verts, faces, uvs, material, second_uv=False):
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata([(x, -z, y) for x, y, z in verts], [], faces)
-    layer = mesh.uv_layers.new(name="UVMap")
-    for loop in mesh.loops:
-        layer.data[loop.index].uv = uvs[loop.vertex_index]
+    for title in ("UVMap", "Detail")[:1 + second_uv]:  # второй слой для мелкого зерна асфальта
+        layer = mesh.uv_layers.new(name=title)
+        for loop in mesh.loops:
+            layer.data[loop.index].uv = uvs[loop.vertex_index]
     mat = bpy.data.materials.get(material) or bpy.data.materials.new(material)
     mesh.materials.append(mat)
     mesh.validate()
@@ -204,7 +206,7 @@ def drape(name, geom, material, lift=0.03, cell=2.0, skirt=True):
                 s = math.hypot(*n) or 1
                 outward = not p.contains(Point(mx + n[0] / s * .01, mz + n[1] / s * .01))
                 faces.append(quad if outward else quad[::-1])
-    finish(name, verts, faces, uvs, material)
+    finish(name, verts, faces, uvs, material, material.startswith("asphalt_"))
     return len(faces)
 
 
@@ -214,18 +216,15 @@ def strip(line, a, b_, width):
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-counts = [drape("road_asphalt-col", asphalt, "asphalt"), drape("path_paving-col", paving, "paving"),
-          drape("drive_gravel-col", gravel, "gravel", cell=3)]
 cross_at = main_line.project(Point(348, 297))
 crossings = [cross_at, main_line.project(Point(329, 238)) + 4]
 paint = []
 for at in crossings:
     p, q = main_line.interpolate(at - .5), main_line.interpolate(at + .5)
     dx, dz = q.x - p.x, q.y - p.y
-    for k in range(-3, 4):
+    for k in range(-4, 5):
         cx, cz = (p.x + q.x) / 2 - dz * k, (p.y + q.y) / 2 + dx * k
-        if abs(k) <= 3:
-            paint.append(LineString([(cx - dx * 2, cz - dz * 2), (cx + dx * 2, cz + dz * 2)]).buffer(.22, cap_style="flat"))
+        paint.append(LineString([(cx - dx * 2, cz - dz * 2), (cx + dx * 2, cz + dz * 2)]).buffer(.22, cap_style="flat"))
 d = main_line.project(Point(287, 122))
 knots = [main_line.project(Point(l.coords[i])) for n, l, _ in roads for i in (0, -1)
          if "Куркчі" not in (n or "") and main_line.distance(Point(l.coords[i])) < 2]
@@ -233,7 +232,6 @@ while d < main_line.length - 110:
     if all(abs(d + 1 - c) > 6 for c in crossings) and all(abs(d + 1 - k) > 7 for k in knots):
         paint.append(strip(main_line, d, d + 2, .12))
     d += 6
-counts.append(drape("paint", unary_union(paint), "paint_white", lift=.042, skirt=False))
 
 # ---------- предметы ----------
 items, pieces, walls = [], {}, []
@@ -405,15 +403,17 @@ while d < main_line.length - 105:
             poles.append((px, pz))
             break
     d += 34
-wires_v, wires_f = [], []
+wires_v, wires_f, wired = [], [], []
 spots = list(poles)
 for i, (x, z) in enumerate(spots):
     a, c = spots[max(i - 1, 0)], spots[min(i + 1, len(spots) - 1)]
     n = math.dist(a, c)
     dx, dz = (c[0] - a[0]) / n, (c[1] - a[1]) / n
-    put("props/pole_concrete", x, z, facing(dx, dz), group="Столбы")
     poles[i] = (x, z, facing(dx, dz), height(x, z))
-for a, c in zip(poles, poles[1:]):
+    x, z = x - dz * 1.65, z + dx * 1.65  # столб стоит в клумбе, за тротуаром
+    put("props/pole_concrete", x, z, facing(dx, dz), group="Столбы")
+    wired.append((x, z, facing(dx, dz), height(x, z)))
+for a, c in zip(wired, wired[1:]):
     for lx in (-.8, -.3, .3, .8):
         ends = []
         for x, z, yaw, y in (a, c):
@@ -437,7 +437,7 @@ while d < main_line.length - 105:
     x, z, dx, dz = at_line(main_line, d)
     px, pz = x + dz * 5.2, z - dx * 5.2
     if not blocked.contains(Point(px, pz)):
-        put("props/pole_lamp", px, pz, facing(-dz, dx), group="Столбы")
+        put("props/pole_lamp", x + dz * 5.7, z - dx * 5.7, facing(-dz, dx), group="Столбы")
         lamps.append((px, pz))
     d += 45
 
@@ -447,19 +447,20 @@ for x, z in ((366, 372), (340, 255)):
     s = main_line.project(Point(x, z))
     px, pz, dx, dz = at_line(main_line, s)
     side = 1 if (x - px) * dz - (z - pz) * dx > 0 else -1  # 1: восток
-    put("props/bus_stop", px + side * dz * 6.4, pz - side * dx * 6.4, facing(-side * dz, side * dx), group="Остановки")
+    back = 6.4 if side > 0 else 8.2  # на западной стороне остановка стоит за тротуаром
+    put("props/bus_stop", px + side * dz * back, pz - side * dx * back, facing(-side * dz, side * dx), group="Остановки")
     stops.append((px + side * dz * 6.4, pz - side * dx * 6.4))
 for at in crossings[:1]:
     for side, shift in ((1, 3.2), (-1, -3.2)):
         x, z, dx, dz = at_line(main_line, at + shift)
-        put("props/sign_crossing", x + side * dz * 4.3, z - side * dx * 4.3, facing(dx * side, dz * side))
+        put("props/sign_crossing", x + side * dz * 5.0, z - side * dx * 5.0, facing(dx * side, dz * side))
         x, z, dx, dz = at_line(main_line, at + shift * 14)
-        put("props/sign_children", x + side * dz * 4.3, z - side * dx * 4.3, facing(dx * side, dz * side))
+        put("props/sign_children", x + side * dz * 5.0, z - side * dx * 5.0, facing(dx * side, dz * side))
 for name, model, near in (("Жовтнева", "zhovtneva", (326, 229)), ("Партизанська", "partyzanska", (382, 400)),
                           ("Лермонтова", "lermontova", (290, 131))):
     s = main_line.project(Point(near))
     x, z, dx, dz = at_line(main_line, s - 6)
-    sx, sz = x - dz * 5.4, z + dx * 5.4
+    sx, sz = x - dz * 7.0, z + dx * 7.0
     put(f"props/street_sign_{model}", sx, sz, facing(-dx, -dz))
     put("props/street_sign", sx + dx * .1 - dz * 1.2, sz + dz * .1 + dx * 1.2, facing(dz, -dx))
 inward, outward = facing(ALONG[1], -ALONG[0]), facing(-ALONG[1], ALONG[0])
@@ -677,6 +678,242 @@ for g in fence_lines:
             if verge.contains(Point(x, z)) and unary_union(gates).distance(q) > 1:
                 many("vegetation/weeds_tall", x, z, rnd.uniform(0, 6.28), s=rnd.uniform(.4, .9))
 
+# ---------- широкие улицы, тротуары и клумбы ----------
+# Заборы, дома и деревья выше расставлены по старой ширине. Здесь полоса между ними делится заново:
+# асфальт, щебёночная обочина, белёный бордюр, тротуар, клумба у забора. Свой генератор, чтобы деревья не сдвинулись.
+bed_rnd = random.Random(21)
+WALK, BACK, FENCE = .54, 2.1, 3.9  # от края асфальта: начало тротуара, его конец, клумба до забора
+wide = unary_union([l.buffer(WIDE[w * 2] / 2, cap_style="flat", join_style="round") for _, l, w in roads]
+                   + [Point(l.coords[i]).buffer(WIDE[w * 2] / 2) for _, l, w in roads for i in (0, -1)])
+wide = wide.buffer(4).buffer(-4)  # скруглённые углы перекрёстков
+fronts = [(l, w) for n, l, w in roads if "Куркчі" not in (n or "") and l.distance(street) < 30]
+west_side = main_line.buffer(4.5 + FENCE, single_sided=True, cap_style="flat")
+along = unary_union([west_side] + [l.buffer(w + .75 + FENCE, cap_style="flat") for l, w in fronts]).intersection(region)
+service_cut = unary_union([l.buffer(3.0) for l in service])
+front_yard = GATE_PATH.buffer(3.4, cap_style="flat")
+paths = unary_union([f.buffer(1.1, cap_style="flat") for f in foot]).intersection(inside).difference(
+    unary_union([wide.buffer(.3), houses.buffer(.3), forecourt]))
+at = main_line.interpolate(crossings[1])
+side_path = min(foot, key=lambda f: f.distance(at))
+links = [LineString([at, side_path.interpolate(side_path.project(at))]).buffer(1.2, cap_style="flat")]  # от перехода к тротуару
+stop_pads = []
+for x, z in stops:
+    px, pz, dx, dz = at_line(main_line, main_line.project(Point(x, z)))
+    side = 1 if (x - px) * dz - (z - pz) * dx > 0 else -1
+    far = 13 if side > 0 else 9.9
+    stop_pads.append(Polygon([(px + side * dz * o + dx * t, pz - side * dx * o + dz * t) for o, t in ((4, -3.4), (far, -3.4), (far, 3.4), (4, 3.4))]))
+walls_near = unary_union([houses.buffer(.35), school_yard.buffer(.15)])
+walk = wide.buffer(BACK).difference(wide.buffer(WALK)).intersection(along).difference(service_cut)
+walk = unary_union([walk, paths, *links, *stop_pads]).difference(unary_union([wide.buffer(.02), walls_near, front_yard]))
+walk = unary_union([p for p in polys(walk) if p.area > 2])
+
+# въезды к воротам: бетон от асфальта до забора, на широкой восточной обочине щебень
+drives, tracks = [], []
+for g in gates[:-1]:  # последние ворота школьные, к ним ведёт плитка
+    (x1, z1), (x2, z2) = g.coords[0], g.coords[-1]
+    c = g.centroid
+    edge = wide.boundary.interpolate(wide.boundary.project(c))
+    n = math.hypot(edge.x - c.x, edge.y - c.y) + 1.2
+    dx, dz = -(z2 - z1) / g.length, (x2 - x1) / g.length
+    if (edge.x - c.x) * dx + (edge.y - c.y) * dz < 0:
+        dx, dz = -dx, -dz
+    reach = min(n, 3.45) if n > 7 else n
+    slab = lambda a, b_, grow: Polygon([(x1 + dx * a, z1 + dz * a), (x2 + dx * a, z2 + dz * a), (x2 + dx * b_, z2 + dz * b_), (x1 + dx * b_, z1 + dz * b_)]).buffer(grow, join_style="mitre")
+    drives.append(slab(-.1, reach, .05))
+    if n > 7:
+        tracks.append(slab(reach, n, -.4))
+drives = unary_union(drives).difference(unary_union([wide.buffer(.02), houses.buffer(.1)]))
+tracks = unary_union(tracks).difference(unary_union([wide, walk, drives, houses.buffer(.1)]))
+walk = walk.difference(drives)
+
+# обочина с рваным краем: щебень наезжает на асфальт и на траву
+def ragged(line, low, high, step=.9):
+    """Полоса вдоль линии, ширина которой гуляет от low до high в обе стороны."""
+    out, value = [], bed_rnd.uniform(low, high)
+    pts = [line.interpolate(v) for v in np.arange(0, line.length, step)] + [line.interpolate(line.length)]
+    for a, b_ in zip(pts, pts[1:]):
+        value = min(max(value + bed_rnd.uniform(-.13, .13), low), high)
+        out.append(LineString([a, b_]).buffer(value, quad_segs=2))
+    return unary_union(out).simplify(.05)
+
+
+edges = segments(wide.boundary.intersection(inside)) if wide.boundary.geom_type != "LineString" else [wide.boundary]
+shoulder = unary_union([ragged(e, .08, .5) for e in edges]).union(
+    wide.buffer(WALK - .1).difference(wide).intersection(walk.buffer(1)))
+knots_in = unary_union([drives.buffer(.1), *links, *stop_pads, front_yard.buffer(.1)])
+road = wide.intersection(inside).difference(unary_union([shoulder.difference(knots_in), houses.buffer(.3)]))
+shoulder = shoulder.difference(unary_union([road, walk, drives, paving, houses.buffer(.2)]))
+asphalt_yard = asphalt.difference(unary_union([wide, walk, *[f.buffer(1.15) for f in foot]]).buffer(.01))  # отмостка и прочее
+asphalt_yard = unary_union([p for p in polys(asphalt_yard) if p.intersects(school["poly"].buffer(4))])
+paving = paving.difference(unary_union([wide, walk, drives]))
+gravel = unary_union([gravel, shoulder, tracks]).difference(unary_union([road, walk, drives, paving, asphalt_yard, houses.buffer(.2)]))
+
+# клумбы: участки по 7-14 м с промежутками травы
+solid = unary_union([road, walk, drives, paving, gravel, asphalt_yard])
+no_bed = unary_union([service_cut, apron, front_yard.buffer(.5), walls_near, hard_roads, wide.buffer(.6), drives.buffer(.12), tracks.buffer(.1), *links, *[q.buffer(.3) for q in stop_pads],
+                      Point(367, 304.3).buffer(1.9),  # лавочка прохожих из world/npc_kurkchi.tscn
+                      *[Point(b["door"]).buffer(2) for b in BUILD if "door" in b]])
+plots = []
+
+
+def plots_along(line, strip_, share):
+    """Режет полосу поперёк на участки и оставляет часть травой."""
+    d_ = bed_rnd.uniform(0, 3)
+    while d_ < line.length - 3:
+        size = bed_rnd.uniform(7, 14)
+        if bed_rnd.random() < share:
+            for q in polys(strip_.intersection(strip(line, d_, min(d_ + size, line.length), 40))):
+                plots.append(q)
+        d_ += size + bed_rnd.choice((0.3, 0.3, 2.5, 5))
+
+
+by_fence = wide.buffer(FENCE).difference(wide.buffer(BACK + .07)).difference(unary_union([walk.buffer(.07), no_bed]))
+plots_along(main_line, by_fence.intersection(west_side).intersection(region), .85)
+for l, w in fronts:
+    rest = by_fence.intersection(l.buffer(w + .75 + FENCE, cap_style="flat")).intersection(region)
+    plots_along(l, rest.difference(unary_union([west_side, *plots]).buffer(.3)), .8)
+for f in foot:
+    if f.length > 100:
+        band = f.buffer(2.75, cap_style="flat").difference(unary_union([walk.buffer(.07), no_bed, *[g.buffer(.2) for g in fence_lines], *plots]))
+        band = band.intersection(region)
+        plots_along(f, band.intersection(f.buffer(2.75, single_sided=True, cap_style="flat")), .6)
+        plots_along(f, band.intersection(f.buffer(-2.08, single_sided=True, cap_style="flat")), .75)
+plots = [q for p in plots for q in polys(p.buffer(-.2, join_style="mitre").buffer(.2, join_style="mitre")) if q.area > 1.6]
+beds = unary_union(plots)
+
+# бордюры: белёный камень у дороги и вокруг клумб, серый старый у травы
+kerbs = {"kerb_white": ([], [], []), "kerb_grey": ([], [], [])}
+
+
+def kerb(line, material, half, top, block):
+    """Камни вдоль линии: каждый чуть сдвинут, наклонён и отстоит на шов."""
+    verts, faces, uvs = kerbs[material]
+    d_ = 0.0
+    while d_ < line.length - .12:
+        size = min(block * bed_rnd.uniform(.92, 1.06), line.length - d_)
+        a, b_ = line.interpolate(d_ + .012), line.interpolate(d_ + size - .012)
+        d_ += size
+        n = math.dist((a.x, a.y), (b_.x, b_.y))
+        if n < .08:
+            continue
+        ux, uz = (b_.x - a.x) / n, (b_.y - a.y) / n
+        slip, rise = bed_rnd.uniform(-.018, .018), bed_rnd.uniform(-.022, .012)
+        v0 = bed_rnd.uniform(0, 4)
+        ring = []
+        for q, lean in ((a, bed_rnd.uniform(-.008, .008)), (b_, bed_rnd.uniform(-.008, .008))):
+            y = height(q.x, q.y)
+            for o, h in ((half, -.15), (half - .012, top + rise + lean), (-half + .012, top + rise + lean), (-half, -.15)):
+                ring.append((q.x - uz * (o + slip), y + h, q.y + ux * (o + slip)))
+        for k, (w0, w1) in enumerate(((0, .3), (.3, .3 + 2 * half), (.3 + 2 * half, .6 + 2 * half))):
+            i = len(verts)
+            verts.extend([ring[k], ring[k + 1], ring[k + 5], ring[k + 4]])
+            uvs.extend([(v0, w0), (v0, w1), (v0 + n, w1), (v0 + n, w0)])
+            faces.append([i + 3, i + 2, i + 1, i])
+        for end, turn_ in ((ring[:4], False), (ring[4:], True)):
+            i = len(verts)
+            verts.extend(end)
+            uvs.extend([(v0, 0), (v0, .3), (v0 + 2 * half, .3), (v0 + 2 * half, 0)])
+            faces.append([i + k for k in (reversed(range(4)) if turn_ else range(4))])
+
+
+def tidy(g):
+    """Склеивает куски линии, чтобы камни шли подряд."""
+    from shapely import line_merge
+    return [q for q in segments(line_merge(unary_union(segments(g)))) if q.length > .35]
+
+
+open_way = unary_union([drives.buffer(.02), *links, front_yard, service_cut, paving.buffer(.05)])
+stone_w = wide.buffer(WALK - .09).boundary.intersection(walk.buffer(.25)).difference(unary_union([open_way, *[l.buffer(.9) for l in foot]]))
+for q in tidy(stone_w):
+    kerb(q, "kerb_white", .09, .145, .95)
+fence_edge = unary_union([g.buffer(.45) for g in fence_lines] + [wide.buffer(FENCE).boundary.buffer(.04)])
+for p in plots:
+    for q in tidy(p.exterior.difference(fence_edge)):
+        kerb(q, "kerb_white", .06, .15, .5)
+back = walk.buffer(.06).boundary.difference(unary_union(
+    [beds.buffer(.12), wide.buffer(WALK + .3), open_way.buffer(.05), tracks.buffer(.05), gravel.buffer(.01).intersection(service_cut), *stop_pads]))
+for q in tidy(back):
+    kerb(q, "kerb_grey", .05, .1, .95)
+
+# заплаты
+patches = []
+for l, w in [(main_line, 3.5), *fronts]:
+    d_ = bed_rnd.uniform(4, 16)
+    while d_ < l.length - 8:
+        long_, across = bed_rnd.uniform(1.2, 4.5), bed_rnd.uniform(.8, 2.0)
+        o = bed_rnd.uniform(-w + .6, w - .6)
+        x, z, dx, dz = at_line(l, d_)
+        patches.append(Polygon([(x + dx * (t + bed_rnd.uniform(-.12, .12)) - dz * (o + s_ + bed_rnd.uniform(-.1, .1)),
+                                 z + dz * (t + bed_rnd.uniform(-.12, .12)) + dx * (o + s_ + bed_rnd.uniform(-.1, .1)))
+                                for t, s_ in ((0, 0), (long_, 0), (long_, across), (0, across))]).buffer(0))
+        d_ += bed_rnd.uniform(13, 34)
+paint = unary_union(paint).intersection(road)
+in_road = road.buffer(-.15).intersection(zone)
+patches = unary_union(patches).intersection(in_road).difference(paint.buffer(.03))
+
+counts = [drape("road_asphalt-col", road, "asphalt_worn"), drape("walk_asphalt-col", walk, "asphalt_walk", lift=.08, cell=1.5),
+          drape("yard_asphalt-col", asphalt_yard, "asphalt"), drape("path_paving-col", paving, "paving"),
+          drape("drive_gravel-col", gravel, "gravel", lift=.024), drape("drive_concrete-col", drives, "concrete_old", lift=.07, cell=1.5),
+          drape("bed_soil", beds, "soil", lift=.05, cell=1.5, skirt=False),
+          drape("paint", paint, "paint_worn", lift=.042, skirt=False),
+          drape("patches", patches, "asphalt_patch", lift=.038, skirt=False)]
+for name, data in kerbs.items():
+    finish(name, *data, name)
+    counts.append(len(data[1]))
+
+# что стояло на месте нового асфальта и тротуаров
+solid = unary_union([road, walk, drives, paving, gravel, asphalt_yard])
+trunk = unary_union([road, walk, drives]).buffer(.3)
+kept = []
+for item in items:
+    spot = Point(item[2], item[4])
+    if item[0] in ("Деревья", "Кусты") and trunk.contains(spot):
+        s = main_line.project(spot)
+        x, z, dx, dz = at_line(main_line, s)
+        x, z = x - dz * 7.5, z + dx * 7.5
+        if spot.distance(main_line) > 7 or trunk.contains(Point(x, z)):
+            print("убрано с дороги:", item[1], round(spot.x), round(spot.y))
+            continue
+        item[2:5] = [round(x, 3), round(height(x, z), 3), round(z, 3)]  # ряд деревьев переезжает в клумбу у забора
+    kept.append(item)
+items = kept
+for model in ("vegetation/grass_clump", "vegetation/weeds_tall"):
+    rows = np.array([(r[0], r[2]) for r in pieces[model]])
+    gone = contains_xy(solid.union(beds).buffer(.1), rows[:, 0], rows[:, 1])
+    pieces[model] = [r for r, g in zip(pieces[model], gone) if not g]
+
+# посадки в клумбах
+stems = [(i[2], i[4]) for i in items if i[0] in ("Деревья", "Столбы", "Предметы")]
+for p in plots:
+    kind = bed_rnd.choices(["bushes", "iris", "flowers", "mixed"], [3, 2, 3, 4])[0]
+    room = p.buffer(-.22)
+    if room.is_empty:
+        continue
+    used = [s for s in stems if p.distance(Point(s)) < 1]
+    ax, az, bx, bz = room.bounds
+    for model, share, gap, sizes in (("bush_a", {"bushes": .5, "mixed": .28}.get(kind, .07), 1.25, (.42, .72)),
+                                     ("iris_clump", {"iris": 2.2, "mixed": .8}.get(kind, .25), .5, (.7, 1.15)),
+                                     ("flowers_clump", {"flowers": 3.2, "mixed": 1.5}.get(kind, .35), .4, (.75, 1.25)),
+                                     ("grass_clump", .9, .3, (.4, .8))):
+        todo = room.area * share
+        todo = int(todo) + (bed_rnd.random() < todo % 1)
+        for _ in range(todo * 12):
+            if todo <= 0:
+                break
+            x, z = bed_rnd.uniform(ax, bx), bed_rnd.uniform(az, bz)
+            if room.contains(Point(x, z)) and all(math.dist(u, (x, z)) > gap for u in used):
+                used.append((x, z))
+                many("vegetation/" + model, x, z, bed_rnd.uniform(0, 6.28), s=bed_rnd.uniform(*sizes), y=height(x, z) + .03)
+                todo -= 1
+# трава пробивается у бордюров
+for q in tidy(stone_w) + tidy(back):
+    for s in np.arange(0, q.length, .55):
+        if bed_rnd.random() < .5:
+            o = q.interpolate(s)
+            many("vegetation/grass_clump", o.x + bed_rnd.uniform(-.14, .14), o.y + bed_rnd.uniform(-.14, .14), bed_rnd.uniform(0, 6.28),
+                 s=bed_rnd.uniform(.22, .5))
+asphalt, hard = unary_union([road, asphalt_yard]), unary_union([solid, beds])
+
 # ---------- дома ----------
 put("school/school", *SCHOOL_AT, y=school["y"], group="Школа")
 for b in BUILD:
@@ -712,13 +949,15 @@ for b in BUILD:
             x1, z1 = g.centroid.coords[0]
             r0 = hard_roads.boundary.interpolate(hard_roads.boundary.project(g.centroid))
             color = over(color, mask(LineString([(x1, z1), r0]).buffer(2.0), 4), (150, 138, 112), .8)
-color = over(color, mask(hard_roads, 4, 1.1), (150, 140, 118), .8)
+color = over(color, mask(wide, 4, .6), (150, 140, 118), .8)
 color = over(color, mask(track, 4), (152, 112, 84))
 color = over(color, mask(track, 4, -5), (112, 126, 66))
 color = over(color, mask(pitch, 4), (72, 124, 62))  # зелёное поле видно со спутника
 color = over(color, mask(court, 4), (176, 156, 126))
 color = over(color, mask(gravel, 4), (146, 136, 118))
 color = over(color, mask(paving, 4), (160, 142, 126))
+color = over(color, mask(beds, 4), (104, 86, 62))
+color = over(color, mask(unary_union([walk, drives]), 4), (134, 130, 122))
 color = over(color, mask(asphalt, 4), (122, 118, 112))
 color *= 1 + .05 * dapple(1, 3)
 color = np.clip(old + (color - old) * weight[..., None], 0, 255).astype("uint8")

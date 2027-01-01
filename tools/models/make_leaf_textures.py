@@ -236,6 +236,29 @@ def flowers():
     save(im, "flowers", 1.2)
 
 
+def iris():
+    """Куст ириса: широкие мечевидные листья и несколько лиловых цветков."""
+    rng = random.Random(11)
+    im, d = canvas()
+    for i in range(46):
+        k = .55 + .5 * i / 46
+        x = S / 2 + rng.gauss(0, .1) * S
+        a = (x - S / 2) / S * 2.6 + rng.uniform(-.12, .12)
+        p = path(x, S + 6, a, S * rng.uniform(.5, .92) * (1 - abs(a) * .25), rng.uniform(-.3, .5) * (1 if a > 0 else -1), 9)
+        c, w = vary(rng, (88, 122, 62)), rng.uniform(15, 25)
+        side = [w * min(1, (9 - j) / 4) * (.8 + .2 * min(j, 2)) for j in range(10)]
+        mid = [(q[0], q[1]) for q in p]
+        d.polygon([(q[0] - s, q[1]) for q, s in zip(p, side)] + mid[::-1], fill=shade(c, k * .88))
+        d.polygon([(q[0] + s, q[1]) for q, s in zip(p, side)] + mid[::-1], fill=shade(c, k * 1.08))
+    for i in range(5):
+        x, y = S * (.24 + .13 * i) + rng.uniform(-25, 25), S * rng.uniform(.12, .3)
+        d.line([(x, y), (S / 2 + (x - S / 2) * .5, S)], fill=shade((96, 126, 66), .9), width=9)
+        for a, ln, k in ((-2.3, 62, .8), (2.3, 62, .85), (3.14, 66, 1), (-.45, 66, 1.05), (.45, 66, 1.12)):
+            leaf(d, x, y, a + rng.uniform(-.15, .15), ln, "ovate", vary(rng, (118, 84, 168)), k)
+        d.ellipse([x - 8, y - 6, x + 8, y + 12], fill=shade((222, 178, 60), 1))
+    save(im, "iris", 1.25)
+
+
 def chainlink():
     """Рабица: плитка 0.5 м, ячейка ~6 см (8 ромбов), бесшовная."""
     im, d = canvas()
@@ -263,4 +286,5 @@ if __name__ == "__main__":
     grass()
     weeds()
     flowers()
+    iris()
     chainlink()
