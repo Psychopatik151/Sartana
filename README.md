@@ -41,7 +41,7 @@
 | `world/street_kurkchi.tscn` | улица у школы: дома, заборы, деревья, столбы |
 | `world/tractor_yard.tscn` | двор за школой: тракторы МТЗ-80, бетонный забор и ворота. Створки можно повернуть в редакторе |
 | `world/school_playground.tscn` | турники, детская площадка и скамейки у школы |
-| `world/school_road.tscn` | щебёночная дорога с травой вокруг школы. Сколько травы, задаёт `grass` в `assets/materials/gravel_grass.tres` |
+| `world/school_road.tscn` | щебёночная дорога с травой вокруг школы и дорожки из плитки у музея. Сколько травы, задаёт `grass` в `assets/materials/gravel_grass.tres` |
 | `world/football_pitch.tscn` | футбольная площадка с искусственным газоном у беговой дорожки |
 | `world/entrance_sign.tscn` | въездной знак «Сартана 1780» с деревьями |
 | `world/npc_kurkchi.tscn` | жители у школы, их пути и разговоры |

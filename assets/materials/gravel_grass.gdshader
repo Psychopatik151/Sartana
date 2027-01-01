@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode cull_back, diffuse_burley;
 // Щебёночная дорога, сквозь которую проросла трава.
-// UV: метры на карте. UV2.x: метры от середины дороги. COLOR.a: 0 там, где дорога заканчивается.
+// UV: метры на карте. UV2.x: метры от середины дороги, UV2.y: 1 на развилке. COLOR.a: 0 там, где дорога заканчивается.
 
 uniform sampler2D stones : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D stones_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -29,7 +29,7 @@ void fragment() {
 	float wide = value(UV * 0.23 + 7.0);
 	float patches = value(UV * 0.75) * 0.6 + value(UV * 2.3 + 31.0) * 0.4;
 	float fine = value(UV * 7.0);
-	float d = UV2.x;
+	float d = mix(UV2.x, max(UV2.x, track), UV2.y);
 	vec4 stone = texture(stones, UV * 0.5);
 	vec3 bump = texture(stones_normal, UV * 0.5).xyz;
 

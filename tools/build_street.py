@@ -468,8 +468,6 @@ for k in range(16):  # заросшая клумба справа от вход�
         rnd.uniform(0, 6), scale=rnd.uniform(.6, 1), group="Кусты")
 for k in range(5):
     put("vegetation/flowers_bed", *yard(18.6, 4 + k * 2.1), yaw_of(ALONG[1], -ALONG[0]), group="Кусты")
-for u in (-6.3, 6.3):
-    put("props/trash_bin", *yard(u, 2.6), inward)
 box_ = track.minimum_rotated_rectangle
 c = list(box_.exterior.coords)
 e = max(((math.dist(c[i], c[i + 1]), c[i], c[i + 1]) for i in range(2)))
