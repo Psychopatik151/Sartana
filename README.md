@@ -45,6 +45,7 @@
 | `world/street_kurkchi.tscn` | улица у школы: дома, заборы, деревья, столбы |
 | `world/tractor_yard.tscn` | двор за школой: тракторы МТЗ-80, бетонный забор и ворота. Забор со стороны школы слит в куски, его линия задана в `tools/build_tractor_yard.gd`. Створки можно повернуть в редакторе |
 | `world/school_playground.tscn` | турники, детская площадка и скамейки у школы |
+| `world/school_sport.tscn` | спортзона у стадиона: турники, асфальт баскетбольной площадки, волейбольная сетка |
 | `world/school_road.tscn` | щебёночная дорога с травой вокруг школы и дорожки из плитки у музея. Сколько травы, задаёт `grass` в `assets/materials/gravel_grass.tres` |
 | `world/school_green.tscn` | деревья, кусты и трава за школой и деревья у скамеек возле беговой дорожки. Дерево или куст можно двигать в редакторе, пересобрать всё: `godot --script res://tools/build_school_green.gd` |
 | `world/school_gate.tscn` | ворота на щебёночной дороге у школы, с 6:00 до 21:00 открыты. Пересобрать: `godot --headless --script res://tools/build_school_gate.gd` |
@@ -200,6 +201,16 @@ godot --script res://tools/build_street.gd     # без --headless, иначе �
 python tools/models/build_playground.py
 godot --headless --import
 godot --script res://tools/build_playground.gd     # без --headless, иначе трава будет пустой
+```
+
+## Спортзона у стадиона
+
+Между беговой дорожкой и баскетбольной площадкой стоят турники, турничная лесенка, шведская стенка и брусья. Баскетбольная площадка заасфальтирована и размечена, рядом волейбольная сетка. Предметы в `world/school_sport.tscn` можно двигать в редакторе. Команды ниже пересоздают модели и сцену, ручные правки в ней пропадут.
+
+```
+python tools/models/build_sport.py
+godot --headless --import
+godot --script res://tools/build_school_sport.gd     # без --headless, иначе пропадёт трава рядом
 ```
 
 ## Старый туалет

@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://scripts/day_cycle.gd" id="12_day"]
 [ext_resource type="PackedScene" path="res://world/school_gate.tscn" id="13_gate"]
 [ext_resource type="PackedScene" path="res://world/school_toilet.tscn" id="12_toilet"]
+[ext_resource type="PackedScene" path="res://world/school_sport.tscn" id="14_sport"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.29, 0.5, 0.78, 1)
@@ -72,6 +73,8 @@ assets = ExtResource("3_assets")
 [node name="StreetKurkchi" parent="." instance=ExtResource("4_street")]
 
 [node name="SchoolPlayground" parent="." instance=ExtResource("8_playground")]
+
+[node name="SchoolSport" parent="." instance=ExtResource("14_sport")]
 
 [node name="SchoolRoad" parent="." instance=ExtResource("10_road")]
 
