@@ -7,6 +7,21 @@
 [ext_resource type="PackedScene" path="res://scenes/npc/wine.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/npc/black.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://scenes/npc/polo.tscn" id="7"]
+[ext_resource type="Script" path="res://scripts/npc/npc_conversation.gd" id="talk"]
+[ext_resource type="PackedScene" path="res://scenes/npc/uncle.tscn" id="uncle"]
+[ext_resource type="PackedScene" path="res://scenes/npc/vest.tscn" id="vest"]
+[ext_resource type="PackedScene" path="res://scenes/npc/boss.tscn" id="boss"]
+[ext_resource type="PackedScene" path="res://scenes/npc/blouse.tscn" id="blouse"]
+[ext_resource type="PackedScene" path="res://scenes/npc/grey.tscn" id="grey"]
+[ext_resource type="PackedScene" path="res://scenes/npc/beige.tscn" id="beige"]
+[ext_resource type="PackedScene" path="res://scenes/npc/suit.tscn" id="suit"]
+[ext_resource type="PackedScene" path="res://scenes/npc/tank.tscn" id="tank"]
+[ext_resource type="PackedScene" path="res://scenes/npc/chubby.tscn" id="chubby"]
+[ext_resource type="PackedScene" path="res://scenes/npc/turquoise.tscn" id="turquoise"]
+[ext_resource type="PackedScene" path="res://scenes/npc/red.tscn" id="red"]
+[ext_resource type="PackedScene" path="res://scenes/npc/burgundy.tscn" id="burgundy"]
+[ext_resource type="PackedScene" path="res://scenes/npc/beard.tscn" id="beard"]
+[ext_resource type="PackedScene" path="res://scenes/npc/shirt.tscn" id="shirt"]
 
 [sub_resource type="Curve3D" id="walk_far"]
 bake_interval = 0.5
@@ -86,3 +101,102 @@ start = 0.12
 [node name="Polo" parent="." node_paths=PackedStringArray("route") instance=ExtResource("7")]
 position = Vector3(341, 14.6, 254.7)
 route = NodePath("../Пути/НаОстановке")
+
+[node name="Uncle" parent="." instance=ExtResource("uncle")]
+position = Vector3(373.0, 13.95, 303.0)
+rotation = Vector3(0, 2.099, 0)
+
+[node name="Vest" parent="." instance=ExtResource("vest")]
+position = Vector3(374.2, 14.02, 302.3)
+rotation = Vector3(0, -1.043, 0)
+
+[node name="Boss" parent="." instance=ExtResource("boss")]
+position = Vector3(372.9, 14.0, 301.6)
+rotation = Vector3(0, 1.077, 0)
+
+[node name="Blouse" parent="." instance=ExtResource("blouse")]
+position = Vector3(377.0, 14.3, 291.5)
+rotation = Vector3(0, 1.043, 0)
+
+[node name="Grey" parent="." instance=ExtResource("grey")]
+position = Vector3(378.2, 14.3, 292.2)
+rotation = Vector3(0, -2.099, 0)
+
+[node name="Beige" parent="." instance=ExtResource("beige")]
+position = Vector3(372, 14.3, 285)
+rotation = Vector3(0, -1.900, 0)
+
+[node name="Suit" parent="." instance=ExtResource("suit")]
+position = Vector3(383, 14.3, 296)
+rotation = Vector3(0, -1.250, 0)
+
+[node name="Tank" parent="." instance=ExtResource("tank")]
+position = Vector3(456.4, 13.05, 309.4)
+rotation = Vector3(0, 2.034, 0)
+
+[node name="Chubby" parent="." instance=ExtResource("chubby")]
+position = Vector3(457.6, 13.05, 308.8)
+rotation = Vector3(0, -1.107, 0)
+
+[node name="Turquoise" parent="." instance=ExtResource("turquoise")]
+position = Vector3(386, 14.3, 241.5)
+rotation = Vector3(0, 1.176, 0)
+
+[node name="Red" parent="." instance=ExtResource("red")]
+position = Vector3(387.2, 14.3, 242)
+rotation = Vector3(0, -1.966, 0)
+
+[node name="Burgundy" parent="." instance=ExtResource("burgundy")]
+position = Vector3(385.2, 14.37, 245.5)
+rotation = Vector3(0, 2.622, 0)
+
+[node name="Beard" parent="." node_paths=PackedStringArray("route") instance=ExtResource("beard")]
+position = Vector3(356, 14.3, 277)
+route = NodePath("../Пути/ТротуарДлинный")
+start = 0.5
+
+[node name="Shirt" parent="." node_paths=PackedStringArray("route") instance=ExtResource("shirt")]
+position = Vector3(378, 13.5, 344)
+route = NodePath("../Пути/ТротуарДлинный")
+start = 0.85
+backwards = true
+
+[node name="Разговоры" type="Node" parent="."]
+
+[node name="МужикиУБеседки" type="Node" parent="Разговоры" node_paths=PackedStringArray("first", "second")]
+script = ExtResource("talk")
+first = NodePath("../../Uncle")
+second = NodePath("../../Vest")
+text = "{Ти кансь?|Как дела?}
+{Ена юрух.|Так себе.}
+А чего так?
+Картошку копать. {Ула-па безепса!|Всё надоело!}
+{На мі каньсь хасавєть!|Не переживай!} Помогу.
+{Назіс, уртаху-м!|Спасибо, друг мой!}"
+
+[node name="ЖенщиныВоДворе" type="Node" parent="Разговоры" node_paths=PackedStringArray("first", "second")]
+script = ExtResource("talk")
+first = NodePath("../../Blouse")
+second = NodePath("../../Grey")
+text = "Тётя Галя, а что у вас так вкусно пахнет?
+Чебуреки! {Орісте!|Пожалуйста!} Заходи вечером.
+{Омурфу!|Красиво!} То есть вкусно!
+Учись, пока я живая. {Галя-галя|Потихоньку}, и научишься."
+
+[node name="ПацаныНаТурниках" type="Node" parent="Разговоры" node_paths=PackedStringArray("first", "second")]
+script = ExtResource("talk")
+first = NodePath("../../Tank")
+second = NodePath("../../Chubby")
+text = "Давай, теперь ты. Пять раз!
+{Йок, пусубу!|Нет, ни в коем случае!}
+Ну хоть один!
+Я в прошлом году один раз сделал. Хватит."
+
+[node name="ДетиНаПлощадке" type="Node" parent="Разговоры" node_paths=PackedStringArray("first", "second")]
+script = ExtResource("talk")
+first = NodePath("../../Turquoise")
+second = NodePath("../../Red")
+text = "Давай в догонялки!
+Мне нельзя, я в платье.
+А мне нельзя, я в рубашке.
+Оф, мана!"

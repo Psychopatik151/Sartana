@@ -124,6 +124,28 @@ class Body:
         al = np.arctan2(v[:, 0], v[:, 2] + .01); t, V, al = clip(t, f, V, al[:, None])
         s.add('hair', t, V, s.one(len(V), 'DEF-head'), np.stack([al[:, 0] * 1.2, V[:, 1] * 3], 1), s.p['hair'])
 
+    def beardline(s, v):
+        """>0 там, где растёт борода: челюсть, подбородок и усы, без губ"""
+        x, y = np.abs(v[:, 0]), v[:, 1] - s.dy; top = np.interp(x, [0, .018, .030, .045, .058, .070], [1.580, 1.583, 1.600, 1.612, 1.632, 1.668]); low = np.interp(x, [0, .04, .07], [1.520, 1.530, 1.560])
+        jaw = np.minimum(top - y, y - low); lip = np.minimum.reduce([.030 - x, 1.6165 - .10 * x - y, y - 1.6035 + .25 * np.maximum(x - .018, 0)]); return np.where(v[:, 2] > -.005, np.maximum(np.minimum(jaw, v[:, 2] - .016 + .4 * np.clip(1.57 - y, 0, .05)), lip), -.01)
+
+    def beard(s, thick, moustache=None, chin=True):
+        """борода или одни усы: оболочка над кожей лица"""
+        t, v, w, N = s.scalp; f = s.beardline(v); y = v[:, 1] - s.dy
+        if not chin: f = np.where((y > 1.590) & (np.abs(v[:, 0]) < .034), f, -.01)
+        f = np.where(w[:, s.head] > .3, f, -.01); h = thick * smooth(0, .010, f) * (1 + .5 * smooth(1.57, 1.54, y))
+        if moustache: h = np.where((y > 1.598) & (np.abs(v[:, 0]) < .034), moustache * smooth(0, .004, f), h)
+        V = v + N * (h + .0006)[:, None] * np.array([1, 1, 1]); r = V * 140; V = V + N * (.0006 * np.sin(r[:, 0] + 2 * np.sin(r[:, 1])) * smooth(0, .006, f))[:, None]
+        t, V, a = clip(t, f, V, np.arctan2(v[:, 0], v[:, 2] + .01)[:, None]); s.add('hair', t, V, s.one(len(V), 'DEF-head'), np.stack([a[:, 0] * 1.2, V[:, 1] * 3], 1), s.p.get('beard_col', s.p['hair']))
+
+    def strap(s, off, col, w=.019, y=1.235, k=1.0):
+        """ремень сумки через плечо: полоса в наклонной плоскости вокруг торса. Ставить после top"""
+        v = s.tv; t = tri(s.tq); N = normals(v, t); d = (v[:, 1] - y - k * v[:, 0]) / np.hypot(1, k); f = np.minimum.reduce([w - np.abs(d), 1.47 - v[:, 1], .20 - np.abs(v[:, 0]), v[:, 1] - .99])
+        V = s.hang(v + N * (off * (1 + .7 * smooth(1.28, 1.05, v[:, 1])))[:, None], v, smooth(.19, .25, np.abs(v[:, 0])), 1); V = relax(t, V, 6) + N * .004; t, P, w_, n = clip(t, f, V, s.tw, N, snap=.02); s.add('misc', both(t), np.concatenate([P, P]), np.clip(np.concatenate([w_, w_]), 0, None), col=col)
+
+    def pouch(s, at, size, col):
+        V, t = ball(np.zeros(3), np.ones(3), 9, 16); V = np.sign(V) * np.abs(V) ** .45 * size + at; s.add('misc', t, V, near(s.tv, s.tw, V), col=col)
+
     def locks(s, L, seg=4):
         """L: (ph0, th0, ph1, th1, h0, h1, ширина, толщина) в градусах и метрах"""
         r = np.random.default_rng(7); D = np.radians
@@ -153,14 +175,14 @@ class Body:
         s.add(mat, np.concatenate(T_), np.concatenate(V_), np.concatenate(W_), np.concatenate(U_), col); return t, V, w, N
 
     def top(s, mat, hem, sleeve, col=(1, 1, 1), loose=.010, sr=.058, neck=(.078, .105), vneck=0, collar=None, buttons=None, trims=()):
-        v = s.tv; t = tri(s.tq); N = normals(v, t); ax = np.abs(v[:, 0]); arm = smooth(.19, .25, ax); off = loose * (1 + .8 * smooth(1.2, .95, v[:, 1]) * (1 - arm)); V = v + N * off[:, None]
+        v = s.tv; t = tri(s.tq); N = normals(v, t); ax = np.abs(v[:, 0]) * (v[:, 1] > 1.25); arm = smooth(.19, .25, ax); off = loose * (1 + .8 * smooth(1.2, .95, v[:, 1]) * (1 - arm)); V = v + N * off[:, None]
         c = np.stack([v[:, 1] - 1.441, v[:, 2] + .067], 1); r = np.linalg.norm(c, axis=1); R = np.maximum(r + off, sr); q = c / r[:, None] * R[:, None]
         V[:, 1] = V[:, 1] * (1 - arm) + (1.441 + q[:, 0]) * arm; V[:, 2] = V[:, 2] * (1 - arm) + (-.067 + q[:, 1]) * arm
         V = s.hang(V, v, arm, 1); V = relax(t, V, 5, .5, keep=.55 + .45 * smooth(.25, .2, ax) * smooth(1.25, 1.4, v[:, 1]) * 0); V += normals(V, t) * .004
         wr = .0035 * np.sin(v[:, 1] * 48 + 9 * v[:, 0] + 2 * np.sin(v[:, 0] * 22)) * smooth(1.28, 1.05, v[:, 1]) + .0035 * np.sin(ax * 62 + 14 * v[:, 2]) * arm; V += normals(V, t) * wr[:, None]
         nk = np.hypot(v[:, 0] / (neck[0]), (v[:, 1] - 1.545) / neck[1]) - 1
         if vneck: nk = np.minimum(nk, (np.abs(v[:, 0]) * 1.5 - (v[:, 1] - 1.445 + vneck)) * 9 + 20 * (v[:, 2] < -.02))
-        f = np.minimum.reduce([(v[:, 1] - hem) * (1 - arm) + arm, sleeve - ax, nk * .08]); m = v[ax < .02]; m = m[np.argsort(m[:, 1])]; zf, zb = [np.interp(v[:, 1], q[:, 1], np.abs(q[:, 2])) for q in (m[m[:, 2] > 0], m[m[:, 2] < 0])]
+        f = np.minimum.reduce([(v[:, 1] - hem) * (1 - arm) + arm, sleeve - ax, nk * .08]); m = v[np.abs(v[:, 0]) < .02]; m = m[np.argsort(m[:, 1])]; zf, zb = [np.interp(v[:, 1], q[:, 1], np.abs(q[:, 2])) for q in (m[m[:, 2] > 0], m[m[:, 2] < 0])]
         wrap = .8 * np.clip(np.where(v[:, 2] > 0, zf, zb) - np.abs(v[:, 2]), 0, .2) * (1 - arm); uv = np.stack([v[:, 0] + np.sign(v[:, 0]) * wrap, v[:, 1] + .8 * v[:, 2] * smooth(1.34, 1.42, v[:, 1])], 1)
         T2, V2, W2, N2 = s.cloth(mat, f, V, uv, col); s.trim(mat, f, V, uv, trims)
         if collar:
@@ -201,7 +223,7 @@ class Body:
         d = np.stack([v[:, 0] - cx, v[:, 2] - cz], 1); foot = v[:, 1] < .11; r = np.linalg.norm(d, axis=1) + 1e-9; R = np.interp(v[:, 1], [.04, .5, .8], [cuff, knee, .1]); R = np.where(foot, R, np.maximum(r + loose, R)); q = d / r[:, None] * R[:, None]
         q[:, 1] = np.where(foot, np.minimum(q[:, 1], R), q[:, 1]); V[:, 0] = V[:, 0] * (1 - leg) + (cx + q[:, 0]) * leg; V[:, 2] = V[:, 2] * (1 - leg) + (cz + q[:, 1]) * leg
         V = relax(t, V, 4, .5); V += normals(V, t) * (.004 + .004 * np.sin(v[:, 1] * 60 + 8 * v[:, 2]) * smooth(.3, .08, v[:, 1]))[:, None]
-        f = np.minimum(waist - v[:, 1], np.where(v[:, 1] > .3, 1, v[:, 1] - ankle - .035 * smooth(.02, -.06, v[:, 2]) * 0)); uv = np.stack([np.arctan2(d[:, 0], d[:, 1]) * .1, v[:, 1]], 1); f = np.where(np.abs(v[:, 0]) > .3, -1, f)
+        f = np.minimum(waist - v[:, 1], np.where(v[:, 1] > max(.3, ankle + .1), 1, v[:, 1] - ankle - .035 * smooth(.02, -.06, v[:, 2]) * 0)); uv = np.stack([np.arctan2(d[:, 0], d[:, 1]) * .1, v[:, 1]], 1); f = np.where(np.abs(v[:, 0]) > .3, -1, f)
         s.cloth(mat, f, V, uv, col); s.trim(mat, f, V, uv, trims)
 
     def skirt(s, mat, top, hem, col=(1, 1, 1), flare=.05, off=.012, folds=9):
@@ -257,6 +279,44 @@ class Body:
         e = P.reshape(n, K + 1, 3)[-1]; k = np.where(np.abs(a) < 66)[0]; A = e[k] + [0, .006, 0]; q = np.linspace(-1, 1, len(k)); rows = [A - [0, 0, .01]] + [A + np.stack([0 * q, -.020 * f ** 1.2 - .010 * f * q ** 2, .062 * f * np.sqrt(np.clip(1 - q ** 2, 0, 1)) + .002], 1) for f in (.5, 1)]
         V = np.concatenate(rows); t = grid(3, len(k)); m = len(V); N = normals(V, t); N *= np.sign(N[:, 1].mean()); t = t if normals(V, t)[:, 1].mean() > 0 else t[:, ::-1]; Ei = np.arange(2 * len(k), 3 * len(k)); w = s.one(2 * m, 'DEF-head'); s.add('cap', np.concatenate([t, t[:, ::-1] + m, rim(Ei, Ei + m)]), np.concatenate([V, V - [0, .006, 0]]), w, np.tile(V[:, [0, 2]], (2, 1)), np.array(col) * .9, np.concatenate([N, -N]))
 
+    def ballcap(s, col, brim=None):
+        """бейсболка с козырьком"""
+        D = np.radians; K, n = 40, 10; a = np.linspace(-180, 180, K + 1); u = np.linspace(0, 1, n)[:, None]; end = np.interp(np.abs(a), [0, 60, 110, 180], [77, 84, 97, 106]); th = u * end
+        puff = .016 + .010 * np.sin(np.pi * u) - .004 * smooth(.9, 1, u) - .0010 * (np.abs((a / 60 + .5) % 1 - .5) < .03); P = s.H.pt(D(th.ravel()), D(np.broadcast_to(a, th.shape)).ravel(), np.broadcast_to(puff, th.shape).ravel())
+        t = grid(n, K + 1); t = t if ((P[t[:, 0]] - s.H.c) * np.cross(P[t[:, 1]] - P[t[:, 0]], P[t[:, 2]] - P[t[:, 0]])).sum() > 0 else t[:, ::-1]
+        N = normals(P, t).reshape(n, K + 1, 3); N[:, 0] = N[:, -1] = unit(N[:, 0] + N[:, -1]); N[0] = [0, 1, 0]; N = N.reshape(-1, 3); m = len(P); w = s.one(m, 'DEF-head'); uv = np.stack([P[:, 0], P[:, 2] - P[:, 1]], 1); E_ = np.arange((n - 1) * (K + 1), n * (K + 1))
+        s.add('cap', np.concatenate([t, t[:, ::-1] + m, rim(E_, E_ + m)]), np.concatenate([P, P - N * .006]), np.concatenate([w, w]), np.concatenate([uv, uv]), col, np.concatenate([N, -N]))
+        e = P.reshape(n, K + 1, 3)[-1]; k = np.where(np.abs(a) < 64)[0]; A = e[k] + [0, .004, 0]; q = np.linspace(-1, 1, len(k)); rows = [A - [0, 0, .008]] + [A + np.stack([0 * q, -.012 * f - .016 * f * q ** 2, .078 * f * np.clip(1 - np.abs(q) ** 2.6, 0, 1) ** .6 + .002], 1) for f in (.33, .66, 1)]
+        V = np.concatenate(rows); t = grid(4, len(k)); m = len(V); t = t if normals(V, t)[:, 1].mean() > 0 else t[:, ::-1]; N = normals(V, t); Ei = np.arange(3 * len(k), 4 * len(k)); w = s.one(2 * m, 'DEF-head')
+        s.add('cap', np.concatenate([t, t[:, ::-1] + m, rim(Ei, Ei + m)]), np.concatenate([V, V - [0, .004, 0]]), w, np.tile(V[:, [0, 2]], (2, 1)), np.array(brim or col) * .95, np.concatenate([N, -N]))
+
+    def long_hair(s, back, front, h=.012, fringe=None):
+        """длинные волосы или каре: над кожей головы, по бокам и сзади свисают. back, front: до какой высоты"""
+        D = np.radians; K, n, m = 56, 12, 11; a = np.linspace(-180, 180, K + 1); aa = np.abs(a); end = np.interp(aa, [0, 22, 40, 54, 66, 80, 180], [67, 68, 73, 80, 88, 92, 92]); end = np.maximum(end, np.interp(aa, [0, 30, 46, 54], [fringe, fringe, fringe - 2, 0])) if fringe else end
+        u = np.linspace(0, 1, n)[:, None]; th = u * end; q = (aa / 360 + .5) * 0; puff = h * (1 - .45 * smooth(.75, 1, u) * smooth(66, 50, aa)) + .0016 * np.sin(D(a) * 23) * smooth(.1, .6, u) + .004 * smooth(.02, .2, aa / 180) * smooth(.1, .4, u)
+        P = s.H.pt(D(th.ravel()), D(np.broadcast_to(a, th.shape)).ravel(), puff.ravel()).reshape(n, K + 1, 3); fall = smooth(60, 74, aa); low = np.interp(aa, [70, 100, 130, 180], [front, front, back, back]); E = P[-1]; rows = []
+        b = s.tv[np.abs(s.tv[:, 0]) < .17]; dn = np.stack([np.sin(D(a)), np.cos(D(a))], 1)
+        for k in range(1, m + 1):
+            f = k / m; y = E[:, 1] + (low + s.dy * .0 - E[:, 1]) * f * fall; X = E.copy(); X[:, 1] = y; X[:, [0, 2]] += dn * (.006 * np.sin(np.pi * f) - .010 * f ** 2)[None, None] * fall[:, None]
+            for i in np.where(fall > 0)[0]:  # не заходит в шею, плечи и спину
+                near_ = b[np.abs(b[:, 1] - y[i]) < .025]
+                if len(near_):
+                    g = near_[np.abs(near_[:, 0] - X[i, 0]) < .03]
+                    if len(g):
+                        if aa[i] > 95: X[i, 2] = min(X[i, 2], g[:, 2].min() - .020)
+                        elif y[i] < 1.50: X[i, 2] = max(X[i, 2], g[:, 2].max() + .018)
+            rows.append(X)
+        P = np.concatenate([P, np.array(rows)]); P[n:] = gaussian_filter(P[n:], (1, 1, 0), mode='nearest') * fall[None, :, None] + P[n:] * (1 - fall[None, :, None]); R = n + m; P = P.reshape(-1, 3)
+        t = grid(R, K + 1); t = t if ((P[t[:, 0]] - s.H.c) * np.cross(P[t[:, 1]] - P[t[:, 0]], P[t[:, 2]] - P[t[:, 0]])).sum() > 0 else t[:, ::-1]; ar = np.linalg.norm(np.cross(P[t[:, 1]] - P[t[:, 0]], P[t[:, 2]] - P[t[:, 0]]), axis=1); t = t[ar > 1e-8]
+        N = normals(P, t).reshape(R, K + 1, 3); N[:, 0] = N[:, -1] = unit(N[:, 0] + N[:, -1]); N[0] = [0, 1, 0]; N = N.reshape(-1, 3); bad = np.linalg.norm(N, axis=1) < .5; N[bad] = [0, 0, 1]
+        y = P[:, 1] - s.dy; c = smooth(1.56, 1.44, y)[:, None]; w = s.one(len(P), 'DEF-head') * (1 - c) + s.one(len(P), 'DEF-spine.003') * c; uv = np.stack([np.tile(a / 180 * 3.77, R), np.repeat(np.linspace(0, 2, R), K + 1)], 1); M_ = len(P)
+        col = np.array(s.p['hair']) * (1 + .10 * np.sin(np.tile(a, R) * .7) * np.sin(np.tile(a, R) * .23))[:, None]
+        s.add('hair', np.concatenate([t, t[:, ::-1] + M_]), np.concatenate([P, P - N * .004]), np.concatenate([w, w]), np.concatenate([uv, uv]), np.concatenate([col, col]), np.concatenate([N, -N]))
+
+    def bow(s, at, col, k=1.0):
+        for sg in (-1, 1): V, t = ball(np.zeros(3), np.ones(3)); V = V * [.022, .016, .009] * np.array([k] * 3) + at + [sg * .020 * k, 0, 0]; s.add('misc', t, V, s.one(len(V), 'DEF-head'), col=col)
+        V, t = ball(np.array(at, float), (.008 * k,) * 3); s.add('misc', t, V, s.one(len(V), 'DEF-head'), col=col)
+
     # ---------- затенение и запись
     def bake(s):
         import trimesh
@@ -301,6 +361,8 @@ def prints():
         im.save(OUT + name)
     flowers('print_blue.png', (62, 84, 130), [(226, 226, 232), (196, 120, 138), (150, 178, 214)], (78, 116, 92), 34, 24)
     flowers('print_scarf.png', (232, 226, 212), [(186, 58, 62), (66, 92, 148), (206, 134, 64)], (92, 126, 84), 16, 34)
+    u = np.arange(n) / n; band = lambda c, w: (np.abs((u * 4 - c + .5) % 1 - .5) < w).astype(float); k = np.stack([band(.25, .15) + .5 * band(.75, .03)] * 2)  # рубашка в клетку
+    a = (k[0][:, None] + k[1][None]) / 2; save(np.array([.80, .79, .74]) * (1 - a[..., None]) + np.array([.24, .33, .45]) * a[..., None], OUT + 'print_check.png')
     g = np.zeros((256, 256))
     for sg, k in ((.7, 1), (2, 1.5)): q = gaussian_filter(r.normal(size=(256, 256)), (40, sg), mode='wrap'); g += q / q.std() * k
     save(np.repeat((.80 + .07 * g / g.std())[..., None], 3, 2), OUT + 'npc_hair.png')
@@ -310,6 +372,7 @@ def prints():
 HN = '../hero/'
 MAT = {'skin': ('*_skin.png', None, 1, None, .58), 'eye': (HN + 'hero_eye.png', None, 1, None, .12), 'hair': ('npc_hair.png', HN + 'hero_hair_n.png', .3, None, .75), 'misc': (None, None, 1, None, .75),
        'dress_blue': ('print_blue.png', HN + 'hero_weave_n.png', .25, .34, .9),  'scarf': ('print_scarf.png', None, 1, .30, .85),
+       'check': ('print_check.png', HN + 'hero_weave_n.png', .25, .20, .9),
        'knit': (None, HN + 'hero_knit_n.png', .3, .06, .9), 'weave': (None, HN + 'hero_weave_n.png', .4, .05, .9), 'cap': (None, HN + 'hero_weave_n.png', .8, .04, .95)}
 
 

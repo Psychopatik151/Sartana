@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/npc/tank.glb" id="2"]
+[ext_resource type="Script" path="res://scripts/npc/npc_dialogue.gd" id="dialogue"]
+
+[sub_resource type="Resource" id="dialogue"]
+script = ExtResource("dialogue")
+title = "Тимка"
+text = "Здорова! Ты с какого района?
+Я подтягиваюсь десять раз. Ну, семь. Но честных!
+Дед меня учит: «{Кала!|Хорошо!}» А когда двойка, то «{Пусурка!|Плохо!}»
+Пошли потом на футбол, нам вратаря не хватает.
+{Галя-галя.|Потихоньку.} Так дед говорит, когда я на велике гоню.
+Ну давай!"
+
+[node name="Tank" instance=ExtResource("1")]
+height = 1.6
+dialogue = SubResource("dialogue")
+walk_stride = 1.41
+head_scale = 1.06
+hit_speed = inf
+
+[node name="Model" parent="Visual" index="0" instance=ExtResource("2")]

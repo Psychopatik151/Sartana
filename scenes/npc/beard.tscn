@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/npc/beard.glb" id="2"]
+[ext_resource type="Script" path="res://scripts/npc/npc_dialogue.gd" id="dialogue"]
+
+[sub_resource type="Resource" id="dialogue"]
+script = ExtResource("dialogue")
+title = "Костя"
+text = "Привет, {уртаху-м|друг мой}!
+Иду за чебуреками. Будешь? Ну смотри, два раза не предлагаю.
+{Омурфу!|Красиво!} Это я про погоду.
+{Йок, пусубу!|Нет, ни в коем случае!} Это я про работу в выходной.
+Вечером на Кальмиус, рыба сама себя не поймает.
+{Кала!|Хорошо!} Вот и весь мой румейский, считай.
+Ладно, побежал, а то остынут."
+
+[node name="Beard" instance=ExtResource("1")]
+height = 1.82
+dialogue = SubResource("dialogue")
+walk_stride = 1.41
+walk_between = Vector2(40, 80)
+busy_time = Vector2(4, 8)
+speed = 1.35
+
+[node name="Model" parent="Visual" index="0" instance=ExtResource("2")]

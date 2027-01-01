@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/npc/uncle.glb" id="2"]
+[ext_resource type="Script" path="res://scripts/npc/npc_dialogue.gd" id="dialogue"]
+
+[sub_resource type="Resource" id="dialogue"]
+script = ExtResource("dialogue")
+title = "Дядя Стёпа"
+text = "{Калімера! Ти кансь?|Доброе утро! Как дела?}
+Я в Сартане всю жизнь прожил, каждый забор знаю.
+Дома у нас ещё бабушка по-румейски говорила. И я понемногу.
+{Ту матьіму ен плушия.|Знания это богатство.}
+Школа у нас хорошая. Я сам тут за партой сидел, только давно.
+{На мі каньсь хасавєть!|Не переживай!}
+{Галя-галя.|Потихоньку.}
+Оф, мана! Жара-то какая сегодня.
+{Ола кала кі панда кала!|Пусть всегда будет хорошо!}"
+
+[node name="Uncle" instance=ExtResource("1")]
+height = 1.72
+dialogue = SubResource("dialogue")
+walk_stride = 1.35
+busy_clips = Array[StringName]([&"Stand"])
+
+[node name="Model" parent="Visual" index="0" instance=ExtResource("2")]

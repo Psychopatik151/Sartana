@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/npc/chubby.glb" id="2"]
+[ext_resource type="Script" path="res://scripts/npc/npc_dialogue.gd" id="dialogue"]
+
+[sub_resource type="CapsuleShape3D" id="capsule"]
+radius = 0.28
+height = 1.41
+
+[sub_resource type="Resource" id="dialogue"]
+script = ExtResource("dialogue")
+title = "Димон"
+text = "Привет! У тебя есть что-нибудь поесть?
+Я не толстый, у меня кость широкая.
+{Зіяфетя!|Вкусности!} Это моё любимое слово по-румейски.
+Тимка хвастается, а сам с турника вчера свалился.
+Оф, мана! Домой ещё не пора?
+Пока!"
+
+[node name="Chubby" instance=ExtResource("1")]
+height = 1.48
+dialogue = SubResource("dialogue")
+walk_stride = 1.41
+head_scale = 1.10
+hit_speed = inf
+
+[node name="CollisionShape3D" parent="." index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.70, 0)
+shape = SubResource("capsule")
+
+[node name="Model" parent="Visual" index="0" instance=ExtResource("2")]
