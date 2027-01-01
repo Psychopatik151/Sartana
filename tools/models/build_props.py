@@ -237,7 +237,7 @@ def material(name):
         s.inputs["Base Color"].default_value = (*COLORS.get(name, (.2, .35, .1)), 1)
         s.inputs["Roughness"].default_value = .5 if name.startswith(("metal", "paint")) else .9
         s.inputs["Metallic"].default_value = .6 if name in ("metal_grey", "metal_dark") else 0
-        m.use_backface_culling = not name.startswith(("leaves", "grass", "weeds", "flowers", "chainlink"))
+        m.use_backface_culling = not name.startswith(("leaves", "grass", "weeds", "flowers", "iris", "chainlink"))
     return m
 
 
@@ -991,6 +991,17 @@ def flowers_bed(b):
     for row, z in enumerate((-.17, 0, .17)):
         for i in range(5):
             tuft(b, .5, .5, "flowers", 2, (-.8 + i * .4 + rng.uniform(-.05, .05), -.03, z + rng.uniform(-.03, .03)), .04, rng.uniform(-.5, .5))
+
+
+@item("vegetation", "flowers_clump")
+def flowers_clump(b):
+    tuft(b, .55, .52, "flowers", 3, (0, -.03, 0), .05)
+
+
+@item("vegetation", "iris_clump")
+def iris_clump(b):
+    tuft(b, .75, .72, "iris", 3, (0, -.03, 0), .06)
+    tuft(b, .5, .5, "iris", 2, (.16, -.03, .12), .16, .5)
 
 
 def main():
