@@ -23,6 +23,7 @@
 [ext_resource type="PackedScene" path="res://world/school_gate.tscn" id="13_gate"]
 [ext_resource type="PackedScene" path="res://world/school_toilet.tscn" id="12_toilet"]
 [ext_resource type="PackedScene" path="res://world/school_sport.tscn" id="14_sport"]
+[ext_resource type="PackedScene" path="res://world/stadium_strip.tscn" id="14_strip"]
 
 [ext_resource type="PackedScene" path="res://world/school_plaque.tscn" id="15_plaque"]
 
@@ -95,6 +96,8 @@ rotation = Vector3(0, -1.2501, 0)
 time = NodePath("../DayCycle")
 
 [node name="SchoolToilet" parent="." instance=ExtResource("12_toilet")]
+
+[node name="StadiumStrip" parent="." instance=ExtResource("14_strip")]
 
 [node name="FootballPitch" parent="." instance=ExtResource("10_pitch")]
 
