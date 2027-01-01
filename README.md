@@ -38,6 +38,7 @@
 | `world/main.tscn` | карта посёлка |
 | `world/terrain/` | рельеф, 64 куска по 512 × 512 м |
 | `world/street_kurkchi.tscn` | улица у школы: дома, заборы, деревья, столбы |
+| `world/school_playground.tscn` | турники, детская площадка и скамейки у школы |
 | `world/entrance_sign.tscn` | въездной знак «Сартана 1780» с деревьями |
 | `scenes/player.tscn` | персонаж |
 | `assets/models/` | модели `.glb` |
@@ -99,6 +100,16 @@ python tools/models/build_school.py
 python tools/models/build_props.py
 godot --headless --import
 godot --script res://tools/build_street.gd     # без --headless, иначе заборы и деревья будут пустыми
+```
+
+## Турники, детская площадка и скамейки
+
+Турники стоят у беговой дорожки, детская площадка у северного забора школы, семь зелёных потёртых скамеек вокруг школы. Сцена `world/school_playground.tscn`: предметы можно двигать прямо в редакторе, за узлы `Турники` и `ДетскаяПлощадка` площадка двигается целиком. Вид типовой, по фото похожих дворов. Команды ниже пересоздают модели и сцену, ручные правки в ней пропадут.
+
+```
+python tools/models/build_playground.py
+godot --headless --import
+godot --headless --script res://tools/build_playground.gd
 ```
 
 ## Въездной знак

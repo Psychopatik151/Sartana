@@ -111,6 +111,7 @@ SOLID = {
     "brick_cream": ("brick", 1, "#cfc1a3", .95, 0),
     "flag_blue": ("plain", 2, "#2c62b5", .8, 0), "flag_yellow": ("plain", 2, "#f0c52e", .8, 0),
     "gravel": ("asphalt", 1.5, "#9b9180", 1, 0), "bark": ("bark", 1, "#6e5b49", 1, 0),
+    "paint_teal": ("plain", 2, "#2f9489", .55, 0), "sand": ("asphalt", 1.5, "#d3bb8a", 1, 0),
 }
 CUTOUT = ["leaves_apricot", "leaves_walnut", "leaves_acacia", "leaves_poplar", "leaves_cherry", "leaves_spruce",
           "leaves_bush", "leaves_lilac", "leaves_grape", "grass_clump", "weeds", "flowers", "chainlink"]
@@ -143,3 +144,25 @@ material("facade_school", "facade_school", 1, ["roughness = 0.95"])
 material("leaves_spruce_blue", "leaves_spruce", 1, [
     "transparency = 2", "alpha_scissor_threshold = 0.4", "cull_mode = 2", "albedo_color = Color(1, 1.12, 1.4, 1)",
     "roughness = 0.95", "metallic_specular = 0.1"])
+# Вытоптанная земля: прозрачность краёв задана в цвете вершин, см. tools/build_playground.gd
+material("dirt_worn", "asphalt", 1 / 1.5, [
+    "transparency = 1", "vertex_color_use_as_albedo = true", "albedo_color = Color(0.57, 0.47, 0.35, 1)",
+    "roughness = 1.0", "metallic_specular = 0.1"], True)
+
+# Потёртые скамейки: зелёная краска слезла до серого дерева, чёрная рама ржавеет. Свой генератор, чтобы не сдвинуть остальные текстуры.
+rng = np.random.default_rng(21)
+grain = np.fft.ifft2(np.fft.fft2(rng.standard_normal((N, N))) * np.exp(-(np.fft.fftfreq(N, 1 / N)[:, None] / 4) ** 2)).real
+grain /= grain.std()
+peel = .75 * noise(5, 60, 1.0) + .55 * grain + .5 * noise(1, 4)
+peel = (peel - peel.mean()) / peel.std()
+flake = np.clip((peel - .55) * 5, 0, 1)[..., None]
+rim = np.clip(1 - np.abs(peel - .5) * 9, 0, 1)[..., None]
+paint = np.array([.2, .41, .25]) * (1 + .05 * noise(2, 12) + .05 * grain)[..., None]
+bare = np.array([.5, .44, .36]) * (1 + .13 * grain + .05 * noise(40, 200, .3))[..., None]
+rgb = (paint * (1 - flake) + bare * flake) * (1 - .3 * rim)
+Image.fromarray((np.clip(rgb, 0, 1) * 255).astype("uint8")).save(TEX / "wood_worn_green.png", optimize=True)
+rust = np.clip((noise(3, 50, .9) - .6) * 3, 0, 1)[..., None]
+rgb = np.array([.13, .13, .135]) * (1 - rust) + np.array([.4, .22, .13]) * (1 + .12 * noise(30, 150, .3))[..., None] * rust
+Image.fromarray((np.clip(rgb, 0, 1) * 255).astype("uint8")).save(TEX / "metal_worn.png", optimize=True)
+material("wood_worn_green", "wood_worn_green", 1, ["roughness = 0.9", "metallic_specular = 0.25"])
+material("metal_worn", "metal_worn", 2, ["roughness = 0.8", "metallic_specular = 0.3"])
