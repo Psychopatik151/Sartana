@@ -56,20 +56,21 @@ board = np.minimum(U * 8 % 1, 1 - U * 8 % 1) < 0.03
 save("wood", np.where(board, 0.45, 0.85 + 0.06 * grain), np.where(board, 0, 1) + 0.05 * grain, 0.8)
 tile = (np.minimum(U * 4 % 1, 1 - U * 4 % 1) < 0.02) | (np.minimum(V * 4 % 1, 1 - V * 4 % 1) < 0.02)
 save("tiles", np.where(tile, 0.55, 0.88) + 0.03 * soft, np.where(tile, 0.0, 1.0), 0.6)
-# Двор школы: шестигранная плитка с розоватым узором по фото, плитка текстуры 2 x 2 м
-gx, gy = U * 6, V * 7
+# Двор школы: шестигранная плитка с розоватым узором по фото, текстура 2 x 2.286 м.
+# Рядов чётное число: соседние сдвинуты на полплитки, и при нечётном узор рвётся на стыке.
+gx, gy = U * 6, V * 8
 best = np.full((N, N), 9.0); second = best.copy(); idx = np.zeros((N, N), int)
-for r_ in range(-1, 8):
+for r_ in range(-1, 9):
     for c_ in range(-1, 7):
         dist = np.hypot(gx - c_ - .5 * (r_ % 2), (gy - r_) * .857)
-        k_ = (r_ % 7) * 6 + c_ % 6
+        k_ = (r_ % 8) * 6 + c_ % 6
         closer = dist < best
         second = np.where(closer, best, np.minimum(second, dist))
         idx = np.where(closer, k_, idx)
         best = np.minimum(best, dist)
 joint = second - best < .05
 pink = np.isin(idx, [0, 1, 6, 7, 21, 22, 27, 28, 33, 34]) * 1.0
-tone = np.random.default_rng(4).uniform(.9, 1.03, 42)[idx] + .025 * fine
+tone = np.random.default_rng(4).uniform(.9, 1.03, 48)[idx] + .025 * fine
 rgb = np.stack([tone * (.78 + .02 * pink), tone * (.72 - .07 * pink), tone * (.66 - .07 * pink)], 2)
 rgb[joint] = (.5, .46, .42)
 Image.fromarray((np.clip(rgb, 0, 1) * 255).astype("uint8")).save(TEX / "paving_hex.png", optimize=True)
@@ -134,6 +135,8 @@ for name, (texture, size, color, rough, metal) in SOLID.items():
     material(name, texture, 1 / size, [
         "albedo_color = Color(%.3f, %.3f, %.3f, 1)" % tuple(rgb), f"roughness = {rough}", f"metallic = {metal}"],
         (TEX / f"{texture}_n.png").exists())
+paving = MAT / "paving.tres"  # 8 рядов вместо 7: плитка текстуры длиннее по V, шестиугольники остаются правильными
+paving.write_text(paving.read_text(encoding="utf-8").replace("Vector3(0.5, 0.5, 0.5)", "Vector3(0.5, 0.4375, 0.5)"), encoding="utf-8")
 for name in CUTOUT:
     body = ["transparency = 2", "alpha_scissor_threshold = 0.4", "cull_mode = 2", "roughness = 0.95",
             "metallic_specular = 0.1"]

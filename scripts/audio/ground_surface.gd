@@ -1,12 +1,13 @@
 class_name GroundSurface
 ## Узнаёт, что под ногами или под колёсами: asphalt, gravel, grass или soil.
 ##
-## У дорог и тротуаров поверхность видна по имени сетки: в нём есть asphalt, paving или gravel.
+## Поверхность видна по материалу сетки под ногами, например asphalt_worn или gravel, а если по нему
+## не понять, то по имени узла. Новые дороги с такими материалами зазвучат сами.
 ## На рельефе смотрим на раскраску: серая полоса это асфальт дороги, зелёная земля трава, остальная грунт.
 ## Любая другая опора твёрдая.
 
 const NAMES := {"asphalt": &"asphalt", "paving": &"asphalt", "gravel": &"gravel", "grass": &"grass", "soil": &"soil",
-		"sand": &"soil"}
+		"sand": &"soil", "turf": &"grass", "dirt": &"soil"}
 const ROAD_BRIGHTNESS := 0.45  # дороги на карте цвета тёмно-серые
 
 
@@ -22,12 +23,23 @@ static func under(body: CollisionObject3D, height := 0.5, depth := 1.0) -> Strin
 			return &"asphalt"
 		return &"grass" if color.g > color.r else &"soil"
 	var node := hit.collider as Node
-	for i in 3:
-		if node == null:
-			break
-		var title := String(node.name).to_lower()
-		for key: String in NAMES:
-			if key in title:
-				return NAMES[key]
+	var titles := [_material_name(node)]
+	while node and titles.size() < 4:
+		titles.append(String(node.name))
 		node = node.get_parent()
+	for title: String in titles:
+		for key: String in NAMES:
+			if key in title.to_lower():
+				return NAMES[key]
 	return &"asphalt"
+
+
+## Имя материала сетки, к которой относится опора: сетка это родитель или единственная соседка опоры.
+static func _material_name(support: Node) -> String:
+	var parent := support.get_parent()
+	var meshes := [parent] if parent is MeshInstance3D else parent.get_children().filter(
+			func(child: Node) -> bool: return child is MeshInstance3D)
+	if meshes.size() != 1 or meshes[0].mesh == null or meshes[0].mesh.get_surface_count() != 1:
+		return ""
+	var material: Material = meshes[0].get_active_material(0)
+	return material.resource_path.get_file() if material else ""

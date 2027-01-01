@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/school_gate.gd" id="1_lc7pk"]
+[ext_resource type="PackedScene" path="res://assets/models/props/pillar_school.glb" id="2_5413i"]
+[ext_resource type="ArrayMesh" path="res://world/school_gate/leaf.res" id="3_mpsj6"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_n32vk"]
+size = Vector3(2.2260246, 1.85, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rudid"]
+size = Vector3(2.2260246, 1.85, 0.1)
+
+[node name="SchoolGate" type="Node3D" unique_id=1855706251 node_paths=PackedStringArray("left", "right")]
+transform = Transform3D(0.966252, 0, 0.25759858, 0, 1, 0, -0.25759858, 0, 0.966252, 424.1914, 14.534558, 216.741)
+script = ExtResource("1_lc7pk")
+left = NodePath("СтворкаЛевая")
+right = NodePath("СтворкаПравая")
+
+[node name="Столб" parent="." unique_id=135661448 instance=ExtResource("2_5413i")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5310247, -0.031094551, 0)
+
+[node name="СтворкаЛевая" type="AnimatableBody3D" parent="." unique_id=1753801238]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2410247, 0, 0)
+
+[node name="Ковка" type="MeshInstance3D" parent="СтворкаЛевая" unique_id=807252602]
+transform = Transform3D(1.1415511, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = ExtResource("3_mpsj6")
+
+[node name="Форма" type="CollisionShape3D" parent="СтворкаЛевая" unique_id=2120336901]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1130123, 1.025, 0)
+shape = SubResource("BoxShape3D_n32vk")
+
+[node name="СтворкаПравая" type="AnimatableBody3D" parent="." unique_id=304302335]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 2.2410247, 0, 0)
+
+[node name="Ковка" type="MeshInstance3D" parent="СтворкаПравая" unique_id=886855603]
+transform = Transform3D(1.1415511, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = ExtResource("3_mpsj6")
+
+[node name="Форма" type="CollisionShape3D" parent="СтворкаПравая" unique_id=742673651]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1130123, 1.025, 0)
+shape = SubResource("BoxShape3D_rudid")

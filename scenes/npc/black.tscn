@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/npc/black.glb" id="2"]
+[ext_resource type="Script" path="res://scripts/npc/npc_dialogue.gd" id="dialogue"]
+
+[sub_resource type="Resource" id="dialogue"]
+script = ExtResource("dialogue")
+title = "Руслан"
+text = "Здорово, братан.
+Чё, как сам? {Ти кансь?|Как дела?}
+Да нормально всё, хожу, дышу.
+{На мі каньсь хасавєть.|Не переживай.} Батя так всегда говорит.
+Ладно, давай, бывай."
+
+[node name="Black" instance=ExtResource("1")]
+dialogue = SubResource("dialogue")
+height = 1.86
+speed = 1.4
+walk_stride = 1.41
+walk_between = Vector2(50, 110)
+busy_time = Vector2(3, 6)
+
+[node name="Model" parent="Visual" index="0" instance=ExtResource("2")]

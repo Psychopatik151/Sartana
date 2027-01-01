@@ -1,6 +1,6 @@
 class_name Footsteps
 extends Node3D
-## Шаги персонажа. Положите сцену внутрь CharacterBody3D со скелетом: звук совпадёт с касанием стоп.
+## Шаги персонажа. Положите сцену внутрь тела со скелетом, игрока или прохожего: звук совпадёт с касанием стоп.
 
 @export_range(0.0, 2.0) var volume := 1.0
 
@@ -23,8 +23,11 @@ var _lifted: Array[bool] = []
 var _lowest: Array[float] = []
 var _pause := 0.0
 var _fall := 0.0
+var _speed := 0.0
 
-@onready var _body: CharacterBody3D = get_parent()
+@onready var _body: PhysicsBody3D = get_parent()
+@onready var _walker := _body as CharacterBody3D  # у прохожих пусто: они не падают и не прыгают
+@onready var _last_place := _body.global_position
 @onready var _player: AudioStreamPlayer3D = $Player
 
 
@@ -61,14 +64,14 @@ func _process(delta: float) -> void:
 			or camera.global_position.distance_to(global_position) > HEARING:
 		_fall = 0.0
 		return
-	if not _body.is_on_floor() and not is_zero_approx(_body.velocity.y):  # при подъёме на ступень скорость ноль
-		_fall = maxf(_fall, -_body.velocity.y)
+	if _walker and not _walker.is_on_floor() and not is_zero_approx(_walker.velocity.y):  # при подъёме на ступень скорость ноль
+		_fall = maxf(_fall, -_walker.velocity.y)
 		return
 	if _fall > FALL_SPEED:
 		_play(clampf(_fall / 5.0, 0.5, 1.0), 0.82)
 		_lifted.fill(false)
 	_fall = 0.0
-	var speed := Vector2(_body.velocity.x, _body.velocity.z).length()
+	var speed := Vector2(_walker.velocity.x, _walker.velocity.z).length() if _walker else _speed
 	for i in _feet.size():
 		var height := _skeleton.get_bone_global_pose(_feet[i]).origin.y
 		if speed > 0.4:
@@ -82,6 +85,14 @@ func _process(delta: float) -> void:
 			if speed > 0.4 and _pause <= 0.0:
 				_play(clampf(remap(speed, 1.0, 7.5, 0.35, 1.0), 0.3, 1.0), 1.0)
 		_heights[i] = height
+
+
+func _physics_process(delta: float) -> void:
+	if _walker:
+		set_physics_process(false)
+		return
+	_speed = lerpf(_speed, _last_place.distance_to(_body.global_position) / delta, 1.0 - exp(-10.0 * delta))
+	_last_place = _body.global_position
 
 
 func _play(loudness: float, pitch: float) -> void:

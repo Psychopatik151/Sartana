@@ -11,7 +11,7 @@ const CONTROL_POINTS := {
 	"Въездной знак": Vector2(-1951, 664),
 }
 const LABEL_HEIGHT := 25.0
-const PLAYER_HELP := "WASD бег, Shift быстрее, Ctrl шагом, пробел прыжок, колесо камера\nE сесть в машину, F2 полёт над картой, Esc отпустить мышь"
+const PLAYER_HELP := "WASD бег, Shift быстрее, Ctrl шагом, пробел прыжок, колесо камера\nE сесть в машину, F говорить с жителями, F2 полёт над картой, Esc отпустить мышь"
 const CAR_HELP := "WASD ехать, пробел ручник, V вид из салона, R поставить на колёса\nE выйти, F2 полёт над картой, Esc отпустить мышь"
 const FLY_HELP := "WASD движение, Q/E ниже и выше, Shift быстрее\nF2 вернуться на землю, Esc отпустить мышь"
 
@@ -22,6 +22,7 @@ var _labels := Node3D.new()
 @onready var _player: Player = $Player
 @onready var _car: Car = $Car2103
 @onready var _fly: Camera3D = $FlyCamera
+@onready var _day: DayCycle = $DayCycle
 @onready var _info: Label = $HUD/Info
 
 
@@ -51,7 +52,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	var p := _fly.global_position if _flying else _walker().global_position
 	var help := FLY_HELP if _flying else (CAR_HELP if _car.occupied else PLAYER_HELP)
-	_info.text = "X %.0f   Z %.0f   %d кадров/с\n%s" % [p.x, p.z, Engine.get_frames_per_second(), help]
+	_info.text = "%s   X %.0f   Z %.0f   %d кадров/с\n%s" % [_day.clock(), p.x, p.z, Engine.get_frames_per_second(), help]
 	if _car.occupied and not _flying:
 		_info.text += "\n%d км/ч" % roundi(absf(_car.forward_speed()) * 3.6)
 

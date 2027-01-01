@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/npc/senior_tee.glb" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/npc/cigarette.tscn" id="3"]
+[ext_resource type="Script" path="res://scripts/npc/npc_dialogue.gd" id="dialogue"]
+
+[sub_resource type="CapsuleShape3D" id="capsule"]
+radius = 0.28
+height = 1.3
+
+[sub_resource type="Resource" id="dialogue"]
+script = ExtResource("dialogue")
+title = "Кирюха"
+text = "Садись, место есть. Блок большой.
+Я вообще только постоять вышел. Ну, посидеть.
+Если дед унюхает, скажет: «{Пусурка!|Плохо!}» И будет прав.
+Летом тут самая тень, под орехом.
+Ну бывай!"
+
+[node name="SeniorTee" instance=ExtResource("1")]
+dialogue = SubResource("dialogue")
+height = 1.72
+walk_stride = 1.41
+hit_speed = inf
+seated = true
+busy_time = Vector2(28, 42)
+listen_clip = &"Sit_Smoke"
+busy_clips = Array[StringName]([&"Sit_Smoke"])
+
+[node name="Model" parent="Visual" index="0" instance=ExtResource("2")]
+
+[node name="CollisionShape3D" parent="." index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.66, 0)
+shape = SubResource("capsule")
+
+[node name="Hand" type="BoneAttachment3D" parent="Visual/Model/Rig/Skeleton3D" index="1"]
+bone_name = "DEF-hand.R"
+
+[node name="Cigarette" parent="Visual/Model/Rig/Skeleton3D/Hand" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0298, 0.1706, 0.0169)

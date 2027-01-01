@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/toilet/toilet_old.glb" id="1_yhywu"]
+[ext_resource type="PackedScene" path="res://assets/models/toilet/concrete_block.glb" id="2_6vkh8"]
+[ext_resource type="PackedScene" path="res://assets/models/toilet/school_bag_blue.glb" id="3_hhw83"]
+[ext_resource type="PackedScene" path="res://assets/models/toilet/school_bag_black.glb" id="4_fnhri"]
+
+[node name="SchoolToilet" type="Node3D" unique_id=475378575]
+
+[node name="Туалет" parent="." unique_id=1902942935 instance=ExtResource("1_yhywu")]
+transform = Transform3D(0.96664655, 0, 0.25611404, 0, 1, 0, -0.25611404, 0, 0.96664655, 438.491, 14.737, 229.132)
+
+[node name="БетонныйБлок" parent="." unique_id=766014188 instance=ExtResource("2_6vkh8")]
+transform = Transform3D(0.95202804, 0, 0.3060108, 0, 1, 0, -0.3060108, 0, 0.95202804, 436.945, 14.708, 224.472)
+
+[node name="Рюкзак" parent="." unique_id=92009641 instance=ExtResource("3_hhw83")]
+transform = Transform3D(0.8920207, 0, 0.4519945, 0, 1, 0, -0.4519945, 0, 0.8920207, 435.949, 14.707, 225.202)
+
+[node name="Рюкзак2" parent="." unique_id=915754841 instance=ExtResource("4_fnhri")]
+transform = Transform3D(-0.8205594, 0, -0.57156134, 0, 1, 0, 0.57156134, 0, -0.8205594, 437.986, 14.711, 224.3)

@@ -10,7 +10,7 @@ const SCENE := "res://world/street_kurkchi.tscn"
 const MULTI := "res://world/street/"
 const REGION := 512
 const CELL := 48.0  # ячейка MultiMesh в метрах, чтобы не рисовать всё сразу
-const SIGHT := {"grass_clump": 55.0, "weeds_tall": 80.0}
+const SIGHT := {"grass_clump": 55.0, "weeds_tall": 80.0, "flowers_clump": 70.0, "iris_clump": 70.0}
 
 
 func _initialize() -> void:

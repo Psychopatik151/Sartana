@@ -109,7 +109,7 @@ func _update_tires(delta: float) -> void:
 	var hard := 1.0 if _surface == &"asphalt" else 0.0
 	_ease($Skid, 0.85 * hard * _skid, delta)
 	$Skid.pitch_scale = lerpf(0.86, 1.08, _skid) * lerpf(0.94, 1.04, rolling)
-	_ease($Road, rolling * lerpf(0.5, 1.0, hard), delta)
+	_ease($Road, 0.35 * rolling * lerpf(0.5, 1.0, hard), delta)
 	$Road.pitch_scale = lerpf(0.7, 1.3, rolling)
 	_ease($Gravel, 0.7 * (1.0 - hard) * clampf(rolling * 0.9 + _skid * 0.8, 0.0, 1.0), delta)
 	$Gravel.pitch_scale = lerpf(0.75, 1.15, rolling)
