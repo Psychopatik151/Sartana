@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://world/school_playground.tscn" id="8_playground"]
 [ext_resource type="PackedScene" path="res://world/school_road.tscn" id="10_road"]
 [ext_resource type="PackedScene" path="res://world/football_pitch.tscn" id="10_pitch"]
+[ext_resource type="PackedScene" path="res://world/stadium.tscn" id="14_stadium"]
 [ext_resource type="PackedScene" path="res://world/school_green.tscn" id="11_green"]
 [ext_resource type="Script" path="res://scripts/day_cycle.gd" id="12_day"]
 [ext_resource type="PackedScene" path="res://world/school_gate.tscn" id="13_gate"]
@@ -83,6 +84,8 @@ time = NodePath("../DayCycle")
 [node name="SchoolToilet" parent="." instance=ExtResource("12_toilet")]
 
 [node name="FootballPitch" parent="." instance=ExtResource("10_pitch")]
+
+[node name="Stadium" parent="." instance=ExtResource("14_stadium")]
 
 [node name="Player" parent="." node_paths=PackedStringArray("terrain") instance=ExtResource("5_player")]
 position = Vector3(360.3, 14.8, 293.3)
