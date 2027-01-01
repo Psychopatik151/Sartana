@@ -14,3 +14,12 @@ export_credentials.cfg
 .mono/
 data_*/
 mono_crash.*.json
+
+# Временные файлы Godot и Blender
+*.tmp
+~*.dll
+*.blend1
+
+# Сборки игры и исходные геоданные (большие, в Git не нужны)
+/build/
+/raw_data/

@@ -1,2 +1,8 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Двоичные файлы: Git не пытается сравнивать и менять их построчно
+*.res binary
+*.dll binary
+*.so binary
+libterrain.macos.* binary
