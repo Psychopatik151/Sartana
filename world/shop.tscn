@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/shop.gd" id="1_br06v"]
+[ext_resource type="Material" path="res://assets/materials/shop_window.tres" id="2_udtbe"]
+[ext_resource type="PackedScene" path="res://assets/models/shop/shop.glb" id="3_8tttl"]
+[ext_resource type="Material" path="res://assets/materials/metal_dark.tres" id="4_ylw00"]
+
+[sub_resource type="TextMesh" id="TextMesh_ep8r2"]
+material = ExtResource("4_ylw00")
+text = "Продукти"
+font_size = 64
+pixel_size = 0.005652174
+depth = 0.0
+
+[sub_resource type="TextMesh" id="TextMesh_5qmkn"]
+material = ExtResource("4_ylw00")
+text = "магазин"
+font_size = 64
+pixel_size = 0.0023913044
+depth = 0.0
+
+[node name="Shop" type="Node3D" unique_id=1619296482]
+transform = Transform3D(-0.31570888, 0, 0.9488561, 0, 1, 0, -0.9488561, 0, -0.31570888, 338.51, 13.906, 300.16)
+script = ExtResource("1_br06v")
+window = ExtResource("2_udtbe")
+
+[node name="Здание" parent="." unique_id=1278355948 instance=ExtResource("3_8tttl")]
+
+[node name="Название" type="MeshInstance3D" parent="." unique_id=1434919383]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.76, 4.03, 0.066)
+cast_shadow = 0
+visibility_range_end = 90.0
+mesh = SubResource("TextMesh_ep8r2")
+
+[node name="Подпись" type="MeshInstance3D" parent="." unique_id=1457558454]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.76, 3.77, 0.066)
+cast_shadow = 0
+visibility_range_end = 90.0
+mesh = SubResource("TextMesh_5qmkn")
+
+[node name="СветВитрины" type="OmniLight3D" parent="." unique_id=899084918]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 2.3, 1.1)
+visible = false
+light_color = Color(0.88, 0.95, 1, 1)
+light_energy = 1.6
+distance_fade_enabled = true
+distance_fade_begin = 70.0
+omni_range = 6.5

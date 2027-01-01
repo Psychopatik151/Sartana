@@ -48,6 +48,7 @@
 | `world/school_road.tscn` | щебёночная дорога с травой вокруг школы и дорожки из плитки у музея. Сколько травы, задаёт `grass` в `assets/materials/gravel_grass.tres` |
 | `world/school_green.tscn` | деревья, кусты и трава за школой и деревья у скамеек возле беговой дорожки. Дерево или куст можно двигать в редакторе, пересобрать всё: `godot --script res://tools/build_school_green.gd` |
 | `world/school_gate.tscn` | ворота на щебёночной дороге у школы, с 6:00 до 21:00 открыты. Пересобрать: `godot --headless --script res://tools/build_school_gate.gd` |
+| `world/shop.tscn` | магазин через дорогу от ворот школы. Текст вывески меняется у узлов `Название` и `Подпись`: **Mesh → Text** |
 | `world/school_toilet.tscn` | старый туалет на замке за школой, за ним бетонный блок и рюкзаки. Школьники стоят в `world/npc_kurkchi.tscn`, деревья в `world/school_green.tscn` |
 | `world/football_pitch.tscn` | футбольная площадка с искусственным газоном у беговой дорожки, асфальт с бордюром вокруг неё, два дерева и трава рядом |
 | `world/entrance_sign.tscn` | въездной знак «Сартана 1780» с деревьями |
@@ -211,6 +212,17 @@ python tools/models/make_whitewash.py
 python tools/models/build_toilet.py
 godot --headless --import
 godot --script res://tools/build_school_toilet.gd
+```
+
+## Магазин напротив школы
+
+Кирпичный магазин стоит напротив перехода у главных ворот, фасад сделан по ночному фото. Бока, зад и глубина условные, надпись на фото не читается, поэтому на вывеске пока «Продукти». Войти внутрь нельзя. Витрины горят с 19:30 до 6:00: часы и яркость меняются у узла `Shop` (`lights_on`, `lights_off`, `night_glow`). Место под магазин в сцене улицы освобождает `tools/build_street.py`. Команды ниже пересоздают модель и сцену, ручные правки в ней и текст вывески пропадут.
+
+```
+python tools/models/make_shop_window.py
+python tools/models/build_shop.py
+godot --headless --import
+godot --headless --script res://tools/build_shop.gd
 ```
 
 ## Футбольная площадка

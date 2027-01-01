@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://scripts/day_cycle.gd" id="12_day"]
 [ext_resource type="PackedScene" path="res://world/school_gate.tscn" id="13_gate"]
 [ext_resource type="PackedScene" path="res://world/school_toilet.tscn" id="12_toilet"]
+[ext_resource type="PackedScene" path="res://world/shop.tscn" id="14_shop"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.29, 0.5, 0.78, 1)
@@ -78,6 +79,9 @@ assets = ExtResource("3_assets")
 [node name="SchoolGreen" parent="." instance=ExtResource("11_green")]
 
 [node name="SchoolGate" parent="." node_paths=PackedStringArray("time") instance=ExtResource("13_gate")]
+time = NodePath("../DayCycle")
+
+[node name="Shop" parent="." node_paths=PackedStringArray("time") instance=ExtResource("14_shop")]
 time = NodePath("../DayCycle")
 
 [node name="SchoolToilet" parent="." instance=ExtResource("12_toilet")]
