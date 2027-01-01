@@ -1,0 +1,173 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://world/school_road/surface.res" id="1_j4ghr"]
+[ext_resource type="Shape3D" path="res://world/school_road/surface_shape.res" id="2_bfr5t"]
+[ext_resource type="MultiMesh" path="res://world/school_road/grass_13_6.res" id="3_eanyq"]
+[ext_resource type="MultiMesh" path="res://world/school_road/grass_13_7.res" id="4_2h1fw"]
+[ext_resource type="MultiMesh" path="res://world/school_road/grass_13_8.res" id="5_n07rd"]
+[ext_resource type="MultiMesh" path="res://world/school_road/grass_14_8.res" id="6_tjyns"]
+[ext_resource type="MultiMesh" path="res://world/school_road/grass_13_9.res" id="7_t4gl3"]
+[ext_resource type="MultiMesh" path="res://world/school_road/grass_14_9.res" id="8_va5gg"]
+[ext_resource type="MultiMesh" path="res://world/school_road/grass_13_10.res" id="9_skw63"]
+[ext_resource type="MultiMesh" path="res://world/school_road/grass_12_9.res" id="10_5mf6u"]
+[ext_resource type="MultiMesh" path="res://world/school_road/grass_12_10.res" id="11_1vpd8"]
+[ext_resource type="MultiMesh" path="res://world/school_road/grass_12_7.res" id="12_tib86"]
+[ext_resource type="MultiMesh" path="res://world/school_road/grass_11_7.res" id="13_i1afm"]
+[ext_resource type="MultiMesh" path="res://world/school_road/stones_13_6.res" id="14_8j7ps"]
+[ext_resource type="MultiMesh" path="res://world/school_road/stones_13_7.res" id="15_tqwfc"]
+[ext_resource type="MultiMesh" path="res://world/school_road/stones_13_8.res" id="16_70p41"]
+[ext_resource type="MultiMesh" path="res://world/school_road/stones_14_8.res" id="17_83u0h"]
+[ext_resource type="MultiMesh" path="res://world/school_road/stones_13_9.res" id="18_gsyib"]
+[ext_resource type="MultiMesh" path="res://world/school_road/stones_14_9.res" id="19_p4ll6"]
+[ext_resource type="MultiMesh" path="res://world/school_road/stones_13_10.res" id="20_woxah"]
+[ext_resource type="MultiMesh" path="res://world/school_road/stones_12_10.res" id="21_upyxq"]
+[ext_resource type="MultiMesh" path="res://world/school_road/stones_12_9.res" id="22_ulpsg"]
+[ext_resource type="MultiMesh" path="res://world/school_road/stones_12_7.res" id="23_lq182"]
+[ext_resource type="MultiMesh" path="res://world/school_road/stones_11_7.res" id="24_vtk7b"]
+
+[node name="SchoolRoad" type="Node3D" unique_id=1497038001]
+
+[node name="Щебень" type="MeshInstance3D" parent="." unique_id=465120393]
+cast_shadow = 0
+mesh = ExtResource("1_j4ghr")
+
+[node name="Опора" type="StaticBody3D" parent="." unique_id=990216683]
+
+[node name="Форма" type="CollisionShape3D" parent="Опора" unique_id=737401278]
+shape = ExtResource("2_bfr5t")
+
+[node name="Трава" type="Node3D" parent="." unique_id=510429863]
+
+[node name="Трава_13_6" type="MultiMeshInstance3D" parent="Трава" unique_id=1327756178]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 432, 14.607495, 208)
+cast_shadow = 0
+visibility_range_end = 60.0
+multimesh = ExtResource("3_eanyq")
+
+[node name="Трава_13_7" type="MultiMeshInstance3D" parent="Трава" unique_id=64733444]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 432, 14.611075, 240)
+cast_shadow = 0
+visibility_range_end = 60.0
+multimesh = ExtResource("4_2h1fw")
+
+[node name="Трава_13_8" type="MultiMeshInstance3D" parent="Трава" unique_id=337937627]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 432, 14.275659, 272)
+cast_shadow = 0
+visibility_range_end = 60.0
+multimesh = ExtResource("5_n07rd")
+
+[node name="Трава_14_8" type="MultiMeshInstance3D" parent="Трава" unique_id=1000908576]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 464, 13.804653, 272)
+cast_shadow = 0
+visibility_range_end = 60.0
+multimesh = ExtResource("6_tjyns")
+
+[node name="Трава_13_9" type="MultiMeshInstance3D" parent="Трава" unique_id=1294660856]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 432, 14.19468, 304)
+cast_shadow = 0
+visibility_range_end = 60.0
+multimesh = ExtResource("7_t4gl3")
+
+[node name="Трава_14_9" type="MultiMeshInstance3D" parent="Трава" unique_id=2112489725]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 464, 13.834116, 304)
+cast_shadow = 0
+visibility_range_end = 60.0
+multimesh = ExtResource("8_va5gg")
+
+[node name="Трава_13_10" type="MultiMeshInstance3D" parent="Трава" unique_id=947790824]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 432, 13.209867, 336)
+cast_shadow = 0
+visibility_range_end = 60.0
+multimesh = ExtResource("9_skw63")
+
+[node name="Трава_12_9" type="MultiMeshInstance3D" parent="Трава" unique_id=2128910325]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 400, 14.277933, 304)
+cast_shadow = 0
+visibility_range_end = 60.0
+multimesh = ExtResource("10_5mf6u")
+
+[node name="Трава_12_10" type="MultiMeshInstance3D" parent="Трава" unique_id=2048175584]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 400, 13.6505165, 336)
+cast_shadow = 0
+visibility_range_end = 60.0
+multimesh = ExtResource("11_1vpd8")
+
+[node name="Трава_12_7" type="MultiMeshInstance3D" parent="Трава" unique_id=1223052049]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 400, 14.307101, 240)
+cast_shadow = 0
+visibility_range_end = 60.0
+multimesh = ExtResource("12_tib86")
+
+[node name="Трава_11_7" type="MultiMeshInstance3D" parent="Трава" unique_id=1005018438]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 368, 14.304578, 240)
+cast_shadow = 0
+visibility_range_end = 60.0
+multimesh = ExtResource("13_i1afm")
+
+[node name="Камни" type="Node3D" parent="." unique_id=1009607228]
+
+[node name="Камни_13_6" type="MultiMeshInstance3D" parent="Камни" unique_id=1774461616]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 432, 14.52037, 208)
+cast_shadow = 0
+visibility_range_end = 35.0
+multimesh = ExtResource("14_8j7ps")
+
+[node name="Камни_13_7" type="MultiMeshInstance3D" parent="Камни" unique_id=1425378345]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 432, 14.619583, 240)
+cast_shadow = 0
+visibility_range_end = 35.0
+multimesh = ExtResource("15_tqwfc")
+
+[node name="Камни_13_8" type="MultiMeshInstance3D" parent="Камни" unique_id=1008783932]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 432, 14.270884, 272)
+cast_shadow = 0
+visibility_range_end = 35.0
+multimesh = ExtResource("16_70p41")
+
+[node name="Камни_14_8" type="MultiMeshInstance3D" parent="Камни" unique_id=1012134932]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 464, 13.747009, 272)
+cast_shadow = 0
+visibility_range_end = 35.0
+multimesh = ExtResource("17_83u0h")
+
+[node name="Камни_13_9" type="MultiMeshInstance3D" parent="Камни" unique_id=2048847829]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 432, 14.240858, 304)
+cast_shadow = 0
+visibility_range_end = 35.0
+multimesh = ExtResource("18_gsyib")
+
+[node name="Камни_14_9" type="MultiMeshInstance3D" parent="Камни" unique_id=444397093]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 464, 13.75795, 304)
+cast_shadow = 0
+visibility_range_end = 35.0
+multimesh = ExtResource("19_p4ll6")
+
+[node name="Камни_13_10" type="MultiMeshInstance3D" parent="Камни" unique_id=250412020]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 432, 13.115946, 336)
+cast_shadow = 0
+visibility_range_end = 35.0
+multimesh = ExtResource("20_woxah")
+
+[node name="Камни_12_10" type="MultiMeshInstance3D" parent="Камни" unique_id=538996020]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 400, 14.246439, 336)
+cast_shadow = 0
+visibility_range_end = 35.0
+multimesh = ExtResource("21_upyxq")
+
+[node name="Камни_12_9" type="MultiMeshInstance3D" parent="Камни" unique_id=190033138]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 400, 14.284578, 304)
+cast_shadow = 0
+visibility_range_end = 35.0
+multimesh = ExtResource("22_ulpsg")
+
+[node name="Камни_12_7" type="MultiMeshInstance3D" parent="Камни" unique_id=1991761614]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 400, 14.2879505, 240)
+cast_shadow = 0
+visibility_range_end = 35.0
+multimesh = ExtResource("23_lq182")
+
+[node name="Камни_11_7" type="MultiMeshInstance3D" parent="Камни" unique_id=1078907565]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 368, 14.284578, 240)
+cast_shadow = 0
+visibility_range_end = 35.0
+multimesh = ExtResource("24_vtk7b")
