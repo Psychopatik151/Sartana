@@ -38,6 +38,8 @@ NAMES = list(MATS)
 # Уровни
 DEEP, GRADE, PLINTH, FLOOR = -2.5, 0.0, .75, 1.5  # низ фундамента, земля, верх цоколя, пол 1-го этажа
 ST, ROOF, TOP = 3.3, 11.3, 11.9               # этаж, низ стен спортзала, верх стен корпусов
+RISE, TREAD, STEPS = .15, .32, 4              # крыльца восточного корпуса: ступень, проступь, число ступеней
+PORCH = RISE * STEPS                          # площадка и порог двух дверей на длинном фасаде
 HTOP = 14.1                                   # карниз спортзала, конёк выше на 3,4 м
 # Объёмы: x0, x1, z0, z1
 W = (-30.70, 29.98, 11.09, 22.83)
@@ -271,6 +273,13 @@ def slopes(x0, x1, z0, z1, y, rise, mat, along="x", over=.25, ends=True):
             face(q, "school_beige", n)
 
 
+def porch(x):
+    """Крыльцо у двери восточного корпуса: площадка и ступени на три стороны, снизу вверх."""
+    for i in range(STEPS):
+        out = TREAD * (STEPS - 1 - i)
+        yield x - 1.2 - out, x + 1.2 + out, RISE * i if i else -1, RISE * (i + 1), E[2] - 1.3 - out, E[2]
+
+
 def building():
     # --- Западный корпус, главный фасад по фото: симметричные ленточные окна, узор, вход-портал
     mid = (W[1] - W[0]) / 2
@@ -351,7 +360,7 @@ def building():
     d = E[3] - E[2]
     e3 = [d * k for k in (.18, .5, .82)]
     back = [(E[1] - E[0]) / 21 * (i + .5) for i in range(21)]
-    dr = [(u - .8, u + .8, .15, 2.85, "door") for u in (back[3], back[17])]
+    dr = [(u - .8, u + .8, PORCH, 3.1, "door") for u in (back[3], back[17])]
     eh = storeys([u for i, u in enumerate(back) if i not in (3, 17)], 2.1, (0,)) + storeys(back, 2.1, (1, 2)) + dr
     we = build_wall((E[1], E[2]), (E[0], E[2]), eh, TOP)
     for k in (1, 7, 14, 20):
@@ -399,7 +408,8 @@ def building():
     for u in (back[3], back[17]):
         x = E[1] - u
         box(x - 1.3, x + 1.3, 3.2, 3.36, E[2] - 1.3, E[2], "concrete", "Z")
-        box(x - 1.2, x + 1.2, -1, .15, E[2] - 1.3, E[2], "concrete", "yZ")
+        for v in porch(x):
+            box(*v, "concrete", "yZ")
 
     # --- кровли из шифера, металлический отлив, трубы
     slopes(*W, TOP, .9, "school_slate")
@@ -490,7 +500,8 @@ def colliders(cx):
     st = (E[1] - E[0]) / 21
     for i, q in enumerate((3.5, 17.5)):
         x = E[1] - st * q
-        cbox(f"step_e{i}", x - 1.6, x + 1.6, -1, .15, E[2] - 1.7, E[2], (.5, .5, .5, 0))
+        for k, v in enumerate(porch(x)):
+            cbox(f"step_e{i}_{k}", *v)
 
 
 if __name__ == "__main__":
