@@ -85,12 +85,12 @@ time = NodePath("../DayCycle")
 [node name="FootballPitch" parent="." instance=ExtResource("10_pitch")]
 
 [node name="Player" parent="." node_paths=PackedStringArray("terrain") instance=ExtResource("5_player")]
-position = Vector3(352, 15, 296)
+position = Vector3(360.3, 14.8, 293.3)
 rotation = Vector3(0, -1.25, 0)
 terrain = NodePath("../Terrain3D")
 
 [node name="Car2103" parent="." node_paths=PackedStringArray("terrain", "player") instance=ExtResource("7_car")]
-position = Vector3(354, 13.9, 306.7)
+position = Vector3(359.5, 13.9, 304.9)
 rotation = Vector3(0, -2.806, 0)
 terrain = NodePath("../Terrain3D")
 player = NodePath("../Player")

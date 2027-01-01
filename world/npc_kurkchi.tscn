@@ -79,7 +79,7 @@ curve = SubResource("walk_near")
 curve = SubResource("sweep")
 
 [node name="НаОстановке" type="Path3D" parent="Пути"]
-position = Vector3(341, 14.5, 254.7)
+position = Vector3(346.1, 14.6, 253.2)
 curve = SubResource("stop")
 
 [node name="Лавочка" parent="." instance=ExtResource("2")]
@@ -107,7 +107,7 @@ route = NodePath("../Пути/ТротуарДлинный")
 start = 0.12
 
 [node name="Polo" parent="." node_paths=PackedStringArray("route") instance=ExtResource("7")]
-position = Vector3(341, 14.6, 254.7)
+position = Vector3(346.1, 14.7, 253.2)
 route = NodePath("../Пути/НаОстановке")
 
 [node name="Uncle" parent="." instance=ExtResource("uncle")]

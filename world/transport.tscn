@@ -50,7 +50,7 @@ position = Vector3(363.3, 0, 286.05)
 rotation = Vector3(0, -1.2305, 0)
 
 [node name="Мой" parent="Велосипеды" instance=ExtResource("road")]
-position = Vector3(356.50, 0, 295.50)
+position = Vector3(359.6, 0, 297.6)
 rotation = Vector3(0, -0.3491, 0)
 own = true
 
