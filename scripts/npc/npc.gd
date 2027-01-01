@@ -650,7 +650,7 @@ func school_schedule(open: bool, leaving: bool, delta: float) -> void:
 		elif route:
 			school_exit.append(Vector2(356,273))
 		else:
-			school_exit.append_array(PackedVector2Array([Vector2(369,287),Vector2(362.4,288.2),Vector2(360,289),Vector2(355,273)]))
+			school_exit.append_array(PackedVector2Array([Vector2(368,292.4),Vector2(365.75,292.4),Vector2(363.77,292.22),Vector2(361,293.14),Vector2(355,273)]))
 		for k in school_exit.size():
 			school_exit[k] += Vector2(lane_offset,lane_offset)
 	if open:

@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Material" path="res://assets/materials/asphalt_walk.tres" id="walk"]
+
 [ext_resource type="PackedScene" path="res://world/notice_board.tscn" id="board"]
 
 [ext_resource type="Material" path="res://assets/materials/concrete_old.tres" id="concrete_old"]
@@ -187,6 +189,13 @@ size = Vector3(0.04,0.56,0.022)
 
 [sub_resource type="BoxShape3D" id="C168"]
 size = Vector3(0.4,0.6,0.4)
+
+[sub_resource type="BoxMesh" id="BoardPad"]
+material = ExtResource("walk")
+size = Vector3(1.94, 0.22, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoardPadShape"]
+size = Vector3(1.94, 0.22, 2.8)
 
 [node name="BusStop" type="Node3D"]
 
@@ -1095,3 +1104,14 @@ shape = SubResource("C168")
 
 [node name="ДошкаОголошень" parent="." instance=ExtResource("board")]
 position = Vector3(-3.52, 0, 0.66)
+
+[node name="АсфальтУДоски" type="MeshInstance3D" parent="."]
+position = Vector3(-4.08, -0.011, 0.06)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("BoardPad")
+cast_shadow = 0
+
+[node name="АсфальтУДоски" type="CollisionShape3D" parent="Body"]
+position = Vector3(-4.08, -0.011, 0.06)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("BoardPadShape")

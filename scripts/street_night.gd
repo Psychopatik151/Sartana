@@ -111,23 +111,19 @@ func _update_lights() -> void:
 func _gates() -> void:
 	var fence := street.get_node("Школьная ограда")
 	var left: Node3D = fence.get_node("gate_school")
-	var right: Node3D = fence.get_node("gate_school2")
-	_hinge(left,left.rotation.y,1.45)
-	_hinge(right,right.rotation.y,-1.45,3.0)
+	# Обе створки главных ворот остаются в закрытом положении из сцены.
 	_hinge(fence.get_node("wicket_school"),left.rotation.y,1.25)
 	for suffix in ["","2"]:
 		var frame: Node3D = pitch.get_node("Забор/Калитка"+suffix)
 		_hinge(pitch.get_node("Забор/Створка"+suffix),frame.rotation.y,deg_to_rad(172.0))
 
-func _hinge(leaf: Node3D, closed: float, swing: float, pivot := 0.0) -> void:
-	hinges.append({"leaf":leaf, "closed":closed, "swing":swing, "pivot":pivot,
-			"origin":leaf.position + leaf.basis.x * pivot})
+func _hinge(leaf: Node3D, closed: float, swing: float) -> void:
+	hinges.append({"leaf":leaf, "closed":closed, "swing":swing})
 
 func _move_gates() -> void:
 	for h in hinges:
 		var leaf: Node3D = h.leaf
 		leaf.rotation.y = h.closed + h.swing * _open
-		leaf.position = h.origin - leaf.basis.x * float(h.pivot)
 
 func _physics_process(delta: float) -> void:
 	_delay -= delta

@@ -46,7 +46,7 @@ outline_size = 10
 [node name="Предметы" type="Node3D" parent="."]
 
 [node name="Стойка" parent="Предметы" instance=ExtResource("stand")]
-position = Vector3(363.3, 0, 286.05)
+position = Vector3(362.57, 0, 279.44)
 rotation = Vector3(0, -1.2305, 0)
 
 [node name="Мой" parent="Велосипеды" instance=ExtResource("road")]
@@ -55,12 +55,12 @@ rotation = Vector3(0, -0.3491, 0)
 own = true
 
 [node name="ШколаСтойка1" parent="Велосипеды" instance=ExtResource("road")]
-position = Vector3(363.31, 0, 285.09)
+position = Vector3(362.58, 0, 278.48)
 rotation = Vector3(0, -1.2305, 0)
 paint = ExtResource("blue")
 
 [node name="ШколаСтойка2" parent="Велосипеды" instance=ExtResource("step")]
-position = Vector3(363.72, 0, 286.26)
+position = Vector3(362.99, 0, 279.65)
 rotation = Vector3(0, -1.2305, 0)
 paint = ExtResource("sky")
 
