@@ -93,3 +93,6 @@ save("paint_worn", np.dstack([rgb, wear]))
 material("paint_worn", ["transparency = 1", "albedo_color = Color(1, 1, 0.97, 0.88)", "roughness = 0.85", tiled(2)], ["paint_worn"])
 material("iris", ["transparency = 2", "alpha_scissor_threshold = 0.4", "cull_mode = 2", "roughness = 0.95", "metallic_specular = 0.1",
                   "backlight_enabled = true", "backlight = Color(0.25, 0.28, 0.12, 1)"], ["iris"])
+# Лежачий полицейский: потёртая резина
+material("bump_yellow", ["albedo_color = Color(0.95, 0.72, 0.1, 1)", "roughness = 0.85", tiled(1.3)], ["kerb_white"])
+material("bump_black", ["albedo_color = Color(0.2, 0.2, 0.2, 1)", "roughness = 0.9", tiled(1)], ["asphalt"])

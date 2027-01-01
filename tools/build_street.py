@@ -224,14 +224,7 @@ for at in crossings:
     dx, dz = q.x - p.x, q.y - p.y
     for k in range(-4, 5):
         cx, cz = (p.x + q.x) / 2 - dz * k, (p.y + q.y) / 2 + dx * k
-        paint.append(LineString([(cx - dx * 2, cz - dz * 2), (cx + dx * 2, cz + dz * 2)]).buffer(.22, cap_style="flat"))
-d = main_line.project(Point(287, 122))
-knots = [main_line.project(Point(l.coords[i])) for n, l, _ in roads for i in (0, -1)
-         if "Куркчі" not in (n or "") and main_line.distance(Point(l.coords[i])) < 2]
-while d < main_line.length - 110:
-    if all(abs(d + 1 - c) > 6 for c in crossings) and all(abs(d + 1 - k) > 7 for k in knots):
-        paint.append(strip(main_line, d, d + 2, .12))
-    d += 6
+        paint.append(LineString([(cx - dx * 2, cz - dz * 2), (cx + dx * 2, cz + dz * 2)]).buffer(.22, cap_style="flat"))  # осевой линии нет, только переходы
 
 # ---------- предметы ----------
 items, pieces, walls = [], {}, []
@@ -860,6 +853,33 @@ counts = [drape("road_asphalt-col", road, "asphalt_worn"), drape("walk_asphalt-c
 for name, data in kerbs.items():
     finish(name, *data, name)
     counts.append(len(data[1]))
+
+# лежачие полицейские по обе стороны перехода у ворот школы: резиновые секции по полметра, чёрные и жёлтые
+BUMP_AT, BUMP_LONG, BUMP_TALL, SECTION = 5.0, .9, .06, .5
+bumps_ = {"bump_black": ([], [], []), "bump_yellow": ([], [], [])}
+for shift in (-BUMP_AT, BUMP_AT):
+    x, z, dx, dz = at_line(main_line, crossings[0] + shift)
+    for k in range(-8, 8):
+        verts, faces, uvs = bumps_["bump_yellow" if k % 2 else "bump_black"]
+        rows = []
+        for o in (k * SECTION + .006, (k + 1) * SECTION - .006):
+            row = []
+            for t in np.linspace(-1, 1, 9):
+                px, pz = x + dx * t * BUMP_LONG / 2 - dz * o, z + dz * t * BUMP_LONG / 2 + dx * o
+                row.append((px, height(px, pz) + .022 + (BUMP_TALL + .008) * math.cos(t * math.pi / 2) ** .8, pz))
+            rows.append(row)
+        for i in range(8):
+            n = len(verts)
+            verts += [rows[0][i], rows[0][i + 1], rows[1][i + 1], rows[1][i]]
+            uvs += [(q[0], -q[2]) for q in verts[-4:]]
+            faces.append([n, n + 1, n + 2, n + 3][::-1])
+        for row, turn_ in ((rows[0], False), (rows[1], True)):  # торцы
+            n = len(verts)
+            verts += row
+            uvs += [(q[0], -q[2]) for q in row]
+            faces.append([n + i for i in (reversed(range(9)) if turn_ else range(9))])
+for name, data in bumps_.items():
+    finish("speed_" + name + "-col", *data, name)
 
 # что стояло на месте нового асфальта и тротуаров
 solid = unary_union([road, walk, drives, paving, gravel, asphalt_yard])
