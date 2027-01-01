@@ -223,11 +223,10 @@ func _shop() -> void:
 	var rear := Transform3D(Basis(Vector3.UP,-0.098),Vector3(-4.75,-0.18,46.1))
 	_wing(front.translated_local(Vector3(0,0,7)),9.6,14,6.1,2.12)
 	_wing(rear,7.05,21.5,3.48,1.18)
-	for z in [-7.4,-3.6,0.2,4.0,7.8]:
+	for z in [4.0,7.8]:
 		_window(rear,z,2.36,3.54,1.92)
+	_lot_side(front,rear)
 	for z in [2.05,5.35,8.65,11.95]:
-		_window(front,z,2.25,4.82,2.50)
-		_window(front,z,1.38,4.82,4.92)
 		_window(front.rotated_local(Vector3.UP,PI),-z,1.38,4.82,4.92)
 		_window(front.rotated_local(Vector3.UP,PI),-z,2.25,4.82,2.50)
 	var raised := front.translated_local(Vector3(0,.56,0))
@@ -276,6 +275,94 @@ func _shop() -> void:
 	_sign("ПРОДУКТИ",raised,Vector3(2.92,3.38,-.18),PI,.0056)
 	_box(Vector3(1.1,4.52,8),Vector3(.65,1.87,.59),WALL,false,rear)
 	_box(Vector3(1.1,5.46,8),Vector3(.76,.11,.73),BASE,false,rear)
+
+## Стена со стороны площадки, как на снимке 2019 года. X вдоль стены слева направо, Z наружу от кирпича.
+func _lot_side(front: Transform3D,rear: Transform3D) -> void:
+	const STONE := preload("res://assets/materials/concrete.tres")
+	const DARK := preload("res://assets/materials/paint_black.tres")
+	const GREEN := preload("res://assets/materials/paint_green.tres")
+	var turn := Basis(Vector3.UP,PI/2)
+	var wall := front*Transform3D(turn,Vector3(4.8,0,14))
+	# Узкие окна под крышей.
+	for x in [1.7,4.4,7.0,9.7,12.1]:
+		_box(Vector3(x,5.5,.02),Vector3(1.25,.44,.08),STONE,false,wall)
+		_box(Vector3(x,5.5,.05),Vector3(1.11,.3,.05),GLASS,false,wall)
+		_box(Vector3(x,5.5,.07),Vector3(.045,.3,.05),STONE,false,wall)
+	# Три окна с решётками под вывеской.
+	for x in [1.35,2.8,4.25]:
+		_box(Vector3(x,2.45,.02),Vector3(1.12,1.9,.08),TRIM,false,wall)
+		_box(Vector3(x,2.45,.05),Vector3(.98,1.76,.05),GLASS,false,wall)
+		_box(Vector3(x,1.46,.1),Vector3(1.24,.07,.24),TRIM,false,wall)
+		for k in 6:
+			_box(Vector3(x-.45+k*.18,2.45,.12),Vector3(.02,1.84,.02),DARK,false,wall)
+		for y in [1.85,2.45,3.05]:
+			_box(Vector3(x,y,.12),Vector3(1.0,.025,.02),DARK,false,wall)
+	_box(Vector3(2.5,4.3,.1),Vector3(4.1,1.2,.06),FRAME,false,wall)
+	_sign("БУТИК",wall,Vector3(2.4,4.58,.14),0,.0066,Color("c8203c"))
+	_sign("АССОРТИ",wall,Vector3(2.4,4.1,.14),0,.0066,Color("c8203c"))
+	# Водосточные трубы и спутниковые тарелки.
+	for x in [.12,5.25,13.75]:
+		_box(Vector3(x,3.05,.1),Vector3(.1,5.9,.1),DARK,false,wall)
+	for dish in [Vector3(5.75,4.75,.42),Vector3(6.85,4.85,.45)]:
+		_box(dish-Vector3(0,.05,.21),Vector3(.05,.05,.42),TRIM,false,wall)
+		_dish(wall*Transform3D(Basis.from_euler(Vector3(-.35,.5 if dish.x < 6 else .95,0)),dish))
+	# Крытый вход: площадка, две стенки и шатровый козырёк.
+	var middle := 7.25
+	_box(Vector3(middle,.24,.68),Vector3(3.1,.5,1.36),STONE,true,wall)
+	_box(Vector3(middle+.15,.17,1.5),Vector3(2.3,.36,.34),STONE,true,wall)
+	var ramp := wall*Transform3D(Basis(Vector3.RIGHT,.42),Vector3(middle+.15,.25,1.5))
+	_collision(ramp,Vector3(2.3,.1,.8))
+	_box(Vector3(middle-1.2,1.95,.62),Vector3(.56,2.95,1.24),STONE,true,wall)
+	_box(Vector3(middle+1.3,1.95,.62),Vector3(.2,2.95,1.24),STONE,true,wall)
+	_box(Vector3(middle+.14,1.72,.03),Vector3(2.12,2.5,.08),DARK,true,wall)
+	_box(Vector3(middle-.38,1.62,.09),Vector3(.98,2.22,.06),TRIM,false,wall)
+	# Белая створка распахнута и прижата к правой стенке.
+	_box(Vector3(middle+1.12,1.62,.62),Vector3(.06,2.22,1.02),FRAME,false,wall)
+	_box(Vector3(middle+1.07,1.55,1.0),Vector3(.05,.16,.05),STEEL,false,wall)
+	_box(Vector3(middle+.05,3.44,.78),Vector3(3.5,.14,1.74),GREEN,false,wall)
+	var a := Vector3(middle-1.78,3.5,1.72)
+	var b := Vector3(middle+1.88,3.5,1.72)
+	var c := Vector3(middle+1.88,3.5,.02)
+	var d := Vector3(middle-1.78,3.5,.02)
+	var tip := Vector3(middle+.05,4.42,.3)
+	_slope(FRAME,wall,a,b,tip)
+	_slope(FRAME,wall,b,c,tip)
+	_slope(FRAME,wall,d,a,tip)
+	# Бежевая труба на коньке.
+	_box(Vector3(0,8.5,7.6),Vector3(.8,1.1,.62),STONE,false,front)
+	_box(Vector3(0,9.08,7.6),Vector3(.94,.1,.76),BASE,false,front)
+	# Пристройка: боковая дверь с жестяным козырьком, узкое окно и тёмная дверь склада.
+	var low := rear*Transform3D(turn,Vector3(3.525,0,10.75))
+	_box(Vector3(20.05,1.5,.02),Vector3(1.16,2.3,.09),TRIM,false,low)
+	_box(Vector3(20.12,1.48,.06),Vector3(.9,2.14,.06),FRAME,false,low)
+	_box(Vector3(20.12,1.66,.1),Vector3(.42,.95,.02),preload("res://assets/materials/paint_red.tres"),false,low)
+	_box(Vector3(20.05,.22,.42),Vector3(1.5,.34,.84),STONE,true,low)
+	_box(Vector3.ZERO,Vector3(1.55,.05,1.0),FRAME,false,low*Transform3D(Basis(Vector3.RIGHT,.5),Vector3(20.05,2.86,.44)))
+	_box(Vector3(18.1,2.05,.02),Vector3(.56,1.62,.09),FRAME,false,low)
+	_box(Vector3(18.1,2.05,.06),Vector3(.32,1.38,.05),GLASS,false,low)
+	_box(Vector3(14.6,1.3,.02),Vector3(1.3,2.2,.09),TRIM,false,low)
+	_box(Vector3(19.2,1.75,.09),Vector3(.09,3.4,.09),DARK,false,low)
+
+## Скат козырька, виден сверху и снизу.
+func _slope(mat: Material,t: Transform3D,a: Vector3,b: Vector3,c: Vector3) -> void:
+	var tool := _surface(mat)
+	var normal := (b-a).cross(c-a).normalized()
+	if normal.y < 0: normal = -normal
+	for order in [[a,b,c],[a,c,b]]:
+		for v: Vector3 in order:
+			tool.set_normal(t.basis*normal)
+			tool.set_uv(Vector2(v.x,v.z))
+			tool.add_vertex(t*v)
+
+## Тарелка: неглубокая чаша из треугольников и облучатель на ножке.
+func _dish(t: Transform3D) -> void:
+	const SIDES := 14
+	for i in SIDES:
+		var a := TAU*i/SIDES
+		var b := TAU*(i+1)/SIDES
+		_slope(FRAME,t,Vector3(cos(a),sin(a),0)*.52,Vector3(cos(b),sin(b),0)*.52,Vector3(0,0,-.14))
+	_box(Vector3(0,-.2,.2),Vector3(.025,.025,.46),TRIM,false,t)
+	_box(Vector3(0,-.2,.44),Vector3(.08,.08,.1),FRAME,false,t)
 
 func _yard_fence() -> void:
 	const PANEL := preload("res://assets/models/yard/fence_concrete.glb")
@@ -353,7 +440,7 @@ func _window(t: Transform3D,z: float,width: float,x: float,y: float) -> void:
 	_box(Vector3(x+.08,y+.5,z),Vector3(.045,.054,width),FRAME,false,t)
 	_box(Vector3(x+.08,y-.9,z),Vector3(.22,.08,width+.11),BASE,false,t)
 
-func _sign(title: String,t: Transform3D,p: Vector3,yaw: float,pixel: float) -> void:
+func _sign(title: String,t: Transform3D,p: Vector3,yaw: float,pixel: float,colour := Color("54251d")) -> void:
 	var label := Label3D.new()
 	label.transform = t*Transform3D(Basis(Vector3.UP,yaw),p)
 	label.text = title
@@ -361,7 +448,7 @@ func _sign(title: String,t: Transform3D,p: Vector3,yaw: float,pixel: float) -> v
 	label.pixel_size = pixel
 	label.outline_size = 0
 	label.double_sided = false
-	label.modulate = Color("54251d")
+	label.modulate = colour
 	label.visibility_range_end = 115
 	add_child(label)
 
