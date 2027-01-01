@@ -1,15 +1,17 @@
 [gd_resource type="ShaderMaterial" format=3]
 
 [ext_resource type="Shader" path="res://assets/materials/museum_wall.gdshader" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/brick.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/textures/brick_n.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/plaster.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/plaster_n.png" id="3"]
 
 [resource]
 shader = ExtResource("1")
-shader_parameter/brick = ExtResource("2")
-shader_parameter/brick_normal = ExtResource("3")
-shader_parameter/tint = Color(0.67, 0.56, 0.4, 1)
-shader_parameter/bare_tint = Color(0.78, 0.74, 0.66, 1)
+shader_parameter/plaster = ExtResource("2")
+shader_parameter/plaster_normal = ExtResource("3")
+shader_parameter/tint = Color(0.6, 0.51, 0.385, 1)
+shader_parameter/bare_tint = Color(0.68, 0.64, 0.57, 1)
 shader_parameter/dirt_tint = Color(0.3, 0.25, 0.18, 1)
 shader_parameter/wear = 0.43
-shader_parameter/eaves = 7.5
+shader_parameter/eaves = 6.5
+shader_parameter/eaves_low = 4.3
+shader_parameter/wing = -0.45

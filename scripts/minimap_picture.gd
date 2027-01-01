@@ -39,6 +39,7 @@ const RULES := [
 	["school_slate", Layer.BUILDING, Color("a06a50")],
 	["school_roof", Layer.BUILDING, Color("a06a50")],
 	["museum_roof", Layer.BUILDING, Color("6e3034")],
+	["museum_metal", Layer.BUILDING, Color("6e3034")],
 	["whitewash", Layer.BUILDING, Color("a9a294")],
 	["leaves", Layer.TREE, TREE],
 ]
