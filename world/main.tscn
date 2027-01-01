@@ -8,6 +8,8 @@
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="5_player"]
 [ext_resource type="PackedScene" path="res://world/entrance_sign.tscn" id="6_sign"]
 [ext_resource type="PackedScene" path="res://world/npc_kurkchi.tscn" id="8_npc"]
+[ext_resource type="PackedScene" path="res://world/tractor_yard.tscn" id="9_yard"]
+[ext_resource type="PackedScene" path="res://world/school_playground.tscn" id="8_playground"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.29, 0.5, 0.78, 1)
@@ -55,6 +57,8 @@ assets = ExtResource("3_assets")
 
 [node name="StreetKurkchi" parent="." instance=ExtResource("4_street")]
 
+[node name="SchoolPlayground" parent="." instance=ExtResource("8_playground")]
+
 [node name="Player" parent="." node_paths=PackedStringArray("terrain") instance=ExtResource("5_player")]
 position = Vector3(352, 15, 296)
 rotation = Vector3(0, -1.25, 0)
@@ -78,6 +82,8 @@ terrain = NodePath("../Terrain3D")
 position = Vector3(-1951.5, 43.92, 664.0)
 
 [node name="NpcKurkchi" parent="." instance=ExtResource("8_npc")]
+
+[node name="TractorYard" parent="." instance=ExtResource("9_yard")]
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
