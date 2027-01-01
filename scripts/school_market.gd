@@ -36,6 +36,9 @@ func _ready() -> void:
 func _clear_frontage(street: Node3D) -> void:
 	var pillar: Node3D = street.get_node("Школьная ограда/pillar_school62")
 	_gate_tiles(pillar)
+	# Оставляем крыльцо соседнего дома внутри его двора.
+	var neighbor: Node3D = street.get_node("Дома/w775752656")
+	neighbor.global_position -= global_basis.x * 2.5
 	# Этот контур карты был заполнен типовым домом и частным двором.
 	for path in ["Дома/w775752655","Заборы/gate_green","Заборы/wicket_green","Деревья/tree_cherry18","Деревья/tree_cherry50"]:
 		var old := street.get_node_or_null(path)
@@ -174,9 +177,11 @@ func _lot() -> void:
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var noise := FastNoiseLite.new()
 	noise.frequency = .19
-	for i in range(-14,32):
+	for i in range(-15,32):
 		for j in range(9,72):
-			if i < -12 and j > 22: continue
+			if i < -14 and (j < 17 or j > 30): continue
+			if i < -13 and j > 41: continue
+			if i < -12 and j > 43: continue
 			if i < -5 and j > 54: continue
 			for corner in [Vector2(0,0),Vector2(1,0),Vector2(1,1),Vector2(0,0),Vector2(1,1),Vector2(0,1)]:
 				var p: Vector2 = (Vector2(i,j)+corner)*0.5
@@ -197,7 +202,7 @@ func _lot() -> void:
 	hit.shape = asphalt.mesh.create_trimesh_shape()
 	_body.add_child(hit)
 	# Закрываем торцы покрытия там, где газон ниже парковки.
-	var rim := [Vector2(-7,4.5),Vector2(-7,11.5),Vector2(-6,11.5),Vector2(-6,27.5),
+	var rim := [Vector2(-7,4.5),Vector2(-7,8.5),Vector2(-7.5,8.5),Vector2(-7.5,15.5),Vector2(-7,15.5),Vector2(-7,21),Vector2(-6.5,21),Vector2(-6.5,22),Vector2(-6,22),Vector2(-6,27.5),
 		Vector2(-2.5,27.5),Vector2(-2.5,36),Vector2(16,36),Vector2(16,4.5)]
 	for k in range(1,rim.size()):
 		var start: Vector2 = rim[k-1]
@@ -218,10 +223,11 @@ func _shop() -> void:
 	for z in [-7.4,-3.6,0.2,4.0,7.8]:
 		_window(rear,z,2.36,3.54,1.92)
 	for z in [2.05,5.35,8.65,11.95]:
-		_window(front,z,2.25,4.82,1.94)
+		_window(front,z,2.25,4.82,2.50)
 		_window(front,z,1.38,4.82,4.92)
 		_window(front.rotated_local(Vector3.UP,PI),-z,1.38,4.82,4.92)
-		_window(front.rotated_local(Vector3.UP,PI),-z,2.25,4.82,1.94)
+		_window(front.rotated_local(Vector3.UP,PI),-z,2.25,4.82,2.50)
+	var raised := front.translated_local(Vector3(0,.56,0))
 	var board := FRAME.duplicate() as StandardMaterial3D
 	board.albedo_color = Color("e6cc98")
 	for side in [-1,1]:
@@ -234,39 +240,91 @@ func _shop() -> void:
 			_box(Vector3(x,5.18,-.14),Vector3(.61,.052,.04),BASE,false,front)
 			_box(Vector3(x,4.26,-.12),Vector3(.76,.064,.24),BASE,false,front)
 		var center: float = side*2.85
-		_box(Vector3(center,1.96,-.065),Vector3(2.42,1.88,.15),TRIM,false,front)
+		_box(Vector3(center,1.96,-.065),Vector3(2.42,1.88,.15),TRIM,false,raised)
 		var pane := GLASS.duplicate() as StandardMaterial3D
 		pane.emission_enabled = true
 		pane.emission = Color("ffebc5") if side > 0 else Color("fff3dc")
 		pane.emission_energy_multiplier = .19 if side > 0 else .44
 		for j in [-1,0,1]:
-			_box(Vector3(center+j*.774,1.96,-.15),Vector3(.71,1.74,.048),pane,false,front)
+			_box(Vector3(center+j*.774,1.96,-.15),Vector3(.71,1.74,.048),pane,false,raised)
 		# В нижней части витрин видны полки с товарами.
 		for row in 2:
 			var y := 1.18+row*.43
-			_box(Vector3(center,y,-.185),Vector3(2.27,.046,.026),TRIM,false,front)
+			_box(Vector3(center,y,-.185),Vector3(2.27,.046,.026),TRIM,false,raised)
 			for k in 12:
 				if (k+row)%5==0: continue
 				var h := .12+.035*((k*3+row)%5)
 				var item: Material = [WALL,BASE,TRIM][(k+row)%3]
-				_box(Vector3(center-.99+k*.18,y+h*.5,-.183),Vector3(.134,h,.018),item,false,front)
-		_box(Vector3(center,1.01,-.16),Vector3(2.52,.092,.31),BASE,false,front)
-		_box(Vector3(center,3.04,-.43),Vector3(3.14,.14,.95),TRIM,false,front)
+				_box(Vector3(center-.99+k*.18,y+h*.5,-.183),Vector3(.134,h,.018),item,false,raised)
+		_box(Vector3(center,1.01,-.16),Vector3(2.52,.092,.31),BASE,false,raised)
+		_box(Vector3(center,3.04,-.43),Vector3(3.14,.14,.95),TRIM,false,raised)
 		# Единственная входная группа, под металлическим козырьком.
-		_box(Vector3(side*.63,1.75,-.13),Vector3(1.25,2.5,.25),TRIM,false,front)
-		_box(Vector3(side*.63,1.88,-.27),Vector3(1.09,2.03,.04),GLASS,false,front)
-		_box(Vector3(side*.15,1.62,-.34),Vector3(.045,.5,.08),STEEL,false,front)
-		var slope := front.translated_local(Vector3(side*.84,3.35,-1.03)).rotated_local(Vector3.BACK,-side*.39)
+		_box(Vector3(side*.63,1.75,-.13),Vector3(1.25,2.5,.25),TRIM,false,raised)
+		_box(Vector3(side*.63,1.88,-.27),Vector3(1.09,2.03,.04),GLASS,false,raised)
+		_box(Vector3(side*.15,1.62,-.34),Vector3(.045,.5,.08),STEEL,false,raised)
+		var slope := raised.translated_local(Vector3(side*.84,3.35,-1.03)).rotated_local(Vector3.BACK,-side*.39)
 		_box(Vector3.ZERO,Vector3(1.84,.12,2.2),TRIM,false,slope)
 		_box(Vector3(0,0,-1.11),Vector3(1.84,.084,.06),BASE,false,slope)
-		_box(Vector3(side*1.48,1.8,-1.81),Vector3(.085,2.61,.085),TRIM,true,front)
-	_box(Vector3(0,3,-2.12),Vector3(3.36,.068,.07),BASE,false,front)
-	_box(Vector3(0,.39,-1.03),Vector3(3.28,.34,2.1),BASE,true,front)
-	_box(Vector3(0,.31,-2.28),Vector3(3.53,.22,.42),BASE,true,front)
-	_box(Vector3(2.92,3.7,-.09),Vector3(2.68,.56,.14),board,false,front)
-	_sign("ПРОДУКТИ",front,Vector3(2.92,3.7,-.18),PI,.0056)
+		_box(Vector3(side*1.48,1.8,-1.81),Vector3(.085,2.61,.085),TRIM,true,raised)
+	_box(Vector3(0,3,-2.12),Vector3(3.36,.068,.07),BASE,false,raised)
+	_porch(front)
+	_yard_fence()
+	_box(Vector3(2.92,3.38,-.09),Vector3(2.68,.47,.14),board,false,raised)
+	_sign("ПРОДУКТИ",raised,Vector3(2.92,3.38,-.18),PI,.0056)
 	_box(Vector3(1.1,4.52,8),Vector3(.65,1.87,.59),WALL,false,rear)
 	_box(Vector3(1.1,5.46,8),Vector3(.76,.11,.73),BASE,false,rear)
+
+func _yard_fence() -> void:
+	const PANEL := preload("res://assets/models/yard/fence_concrete.glb")
+	const WHITE := preload("res://assets/materials/whitewash_old.tres")
+	var start := Vector3(-7.54,.43,8.54)
+	var end := Vector3(-6.34,.43,21.56)
+	var span := end-start
+	var tr := Transform3D(Basis(Vector3.UP,-atan2(span.z,span.x)),start)
+	var width := span.length()/5
+	for i in 5:
+		var panel := PANEL.instantiate() as Node3D
+		add_child(panel)
+		panel.transform = tr.translated_local(Vector3(width*i,0,0)).scaled_local(Vector3(width/4,.76,1))
+		for piece in panel.find_children("*","MeshInstance3D",true,false):
+			piece.material_override = WHITE
+	for i in 6:
+		_box(Vector3(width*i,.77,0),Vector3(.19,2.34,.29),WHITE,false,tr)
+		_box(Vector3(width*i,1.96,0),Vector3(.24,.07,.34),WHITE,false,tr)
+	_collision(tr.translated_local(Vector3(span.length()/2,.81,0)),Vector3(span.length(),2.22,.25))
+
+func _porch(front: Transform3D) -> void:
+	const BLACK := preload("res://assets/materials/paint_black.tres")
+	const STONE := preload("res://assets/materials/concrete.tres")
+	const RISE := .15
+	const RUN := .34
+	const TOP := 1.06
+	const DEPTH := 2.04
+	# Пятая ступень переходит в площадку у дверей.
+	_box(Vector3(0,TOP*.5,-DEPTH*.5),Vector3(3.28,TOP,DEPTH),BASE,true,front)
+	for i in 5:
+		var y := TOP-i*RISE
+		var z := -DEPTH+(0.5-i)*RUN
+		if i > 0:
+			_box(Vector3(0,y*.5,z),Vector3(3.28,y,RUN),BASE,false,front)
+		_box(Vector3(0,y-.022,z-.014),Vector3(3.31,.048,RUN+.03),STONE,false,front)
+	# Непрерывный уклон для капсулы игрока, без вертикальных зацепов.
+	var length := Vector2(RUN,RISE).length()*5
+	var mid := Vector3(0,TOP-2.5*RISE,-DEPTH-2.5*RUN)
+	var ramp := front.translated_local(mid).rotated_local(Vector3.RIGHT,-atan2(RISE,RUN))
+	_collision(ramp.translated_local(Vector3(0,-.08,0)),Vector3(3.26,.16,length))
+	for side in [-1,1]:
+		var x: float = side*1.52
+		for i in 5:
+			_box(Vector3(x,TOP-i*RISE+.46,-DEPTH-i*RUN+.055),Vector3(.048,.94,.048),BLACK,false,front)
+		for height in [.37,.94]:
+			var bar := ramp.translated(Vector3(x,height,0))
+			_box(Vector3.ZERO,Vector3(.058,.055,length),BLACK,false,bar)
+			_box(Vector3(x,TOP+height,-DEPTH*.5),Vector3(.058,.055,DEPTH),BLACK,false,front)
+		for i in 5:
+			_box(Vector3(x,TOP+.46,-.24-i*.35),Vector3(.04,.94,.04),BLACK,false,front)
+		_collision(front.translated_local(Vector3(x,TOP+.46,-DEPTH*.5)),Vector3(.07,.94,DEPTH))
+		_collision(ramp.translated(Vector3(x,.46,0)),Vector3(.07,.89,length))
 
 func _wing(t: Transform3D,w: float,d: float,eave: float,rise: float) -> void:
 	_box(Vector3(0,eave/2,0),Vector3(w,eave,d),WALL,true,t)
