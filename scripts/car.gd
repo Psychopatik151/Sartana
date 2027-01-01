@@ -66,6 +66,8 @@ var _steering_rest := Basis.IDENTITY
 func _ready() -> void:
 	_safe = global_transform
 	mass = specs.mass
+	continuous_cd = true  # на скорости иначе проскакивает низкие стенки
+	physics_material_override = PhysicsMaterial.new()
 	rpm = specs.idle_rpm
 	_steering_rest = _steering_wheel.basis
 	_arm.add_excluded_object(get_rid())
@@ -148,19 +150,21 @@ func _physics_process(delta: float) -> void:
 		turn = _axis(KEY_D, KEY_A) + _axis(KEY_RIGHT, KEY_LEFT)
 		handbrake = Input.is_physical_key_pressed(KEY_SPACE)
 	_drive(clampf(gas, -1.0, 1.0), clampf(turn, -1.0, 1.0), handbrake, speed, delta)
+	# севшая на брюхо машина должна суметь съехать сама
+	physics_material_override.friction = 0.3 if occupied and linear_velocity.length() < 4.0 else 1.0
 	_park(delta)
 	if occupied:
 		_guard_map()
 
 
 func _drive(gas: float, turn: float, handbrake: bool, speed: float, delta: float) -> void:
-	var braking := gas * speed < 0.0 and absf(speed) > 0.6
+	var braking := gas * speed < 0.0 and absf(speed) > 0.1
 	var force := 0.0
 	throttle = 0.0 if braking else absf(gas)
 	if not braking:
 		force = gas * minf(specs.drive_force, specs.power / maxf(absf(speed), 1.0))
 		if gas < 0.0:
-			force *= clampf(1.0 - absf(speed) * 3.6 / specs.reverse_speed, 0.0, 1.0) * 0.7
+			force *= clampf((1.0 - absf(speed) * 3.6 / specs.reverse_speed) * 4.0, 0.0, 1.0)
 	var top := specs.max_speed / 3.6
 	apply_central_force(-linear_velocity * linear_velocity.length() * specs.power / pow(top, 3.0))
 
@@ -182,6 +186,9 @@ func _drive(gas: float, turn: float, handbrake: bool, speed: float, delta: float
 		var share := (specs.rear_drive if rear else 1.0 - specs.rear_drive) * 0.5
 		var locked := handbrake and rear
 		worst = maxf(worst, _tyre(_wheels[i], rear, 0.0 if locked else force * share, stop, locked, delta))
+	if not _on_ground() and linear_velocity.length() < 1.5 and global_basis.y.y > 0.3:
+		# все колёса висят, машина лежит на днище: помогаем ей сползти
+		apply_central_force(global_basis.z * gas * mass * GRAVITY * 0.5)
 	_balance(turn, drifting, delta)
 	skid = move_toward(skid, worst, delta * 6.0)
 	_update_rpm(speed, delta)
@@ -193,7 +200,9 @@ func _update_slide(gas: float, turn: float, handbrake: bool, speed: float, drift
 	if speed < DRIFT_SPEED:
 		_slide = 0.0
 	elif handbrake:
-		_slide = 1.0
+		# прямо ручник только тормозит, срывает он в повороте
+		if not is_zero_approx(turn) or absf(drifting) > deg_to_rad(specs.slip_angle):
+			_slide = 1.0
 	else:
 		var sideways := clampf(absf(drifting) / deg_to_rad(specs.drift_angle * 0.4), 0.0, 1.0)
 		var into := drifting * turn < 0.0  # руль повёрнут туда же, куда идёт занос
@@ -205,8 +214,10 @@ func _update_slide(gas: float, turn: float, handbrake: bool, speed: float, drift
 ## Нажатая клавиша добавляет угол, при котором шины держат лучше всего, и не больше.
 func _turn_wheels(turn: float, speed: float, drifting: float, delta: float) -> void:
 	var lock := deg_to_rad(specs.steer_angle)
-	var needed := atan(_wheelbase * specs.front_grip * GRAVITY / maxf(speed * speed, 1.0))
-	var limit := minf(lock, needed + deg_to_rad(specs.slip_angle))
+	var back := speed < 0.0  # задом рулят колёса, которые сзади по ходу: без запаса машину закрутит
+	var pull := specs.front_grip * GRAVITY * (0.4 if back else 1.0)
+	var needed := atan(_wheelbase * pull / maxf(speed * speed, 1.0))
+	var limit := minf(lock, needed + (0.0 if back else deg_to_rad(specs.slip_angle)))
 	_steer = move_toward(_steer, clampf(drifting + turn * limit, -lock, lock), specs.steer_rate * delta)
 	steering = _steer
 	_steering_wheel.basis = _steering_rest * Basis(Vector3.UP, _steer * STEERING_RATIO)
@@ -267,6 +278,9 @@ func _balance(turn: float, drifting: float, delta: float) -> void:
 	var path := clampf(wrapf(course - _course, -PI, PI) / delta, -3.0, 3.0)
 	_course = course
 	_path = lerpf(_path, path, 1.0 - exp(-12.0 * delta))
+	if not _on_ground() and global_basis.y.y > 0.3:  # в воздухе выравнивается, чтобы сесть на колёса
+		var level := global_basis.y.cross(Vector3.UP) * 8.0 - angular_velocity * 3.0
+		apply_torque((level - global_basis.y * level.dot(global_basis.y)) * mass * 1.6)
 	if absf(linear_velocity.dot(global_basis.z)) < DRIFT_SPEED or not _on_ground(2):
 		return
 	var spin := angular_velocity.dot(global_basis.y)
@@ -308,7 +322,9 @@ func _process(delta: float) -> void:
 	_hint.visible = near or (active and _hint.text != "")
 	if near:
 		_hint.text = "E  сесть в машину"
-	elif active and absf(forward_speed()) < EXIT_SPEED:
+	elif active and global_basis.y.y < 0.3:
+		_hint.text = "R  поставить на колёса"
+	elif active and (absf(forward_speed()) < EXIT_SPEED or _hint.text.begins_with("R")):
 		_hint.text = ""
 	for i in 2:
 		_smoke[i].emitting = skid > 0.3 and _wheels[i + 2].is_in_contact()
