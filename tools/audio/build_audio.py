@@ -161,12 +161,21 @@ def steps(name, number, low, count=6, lead=0.03, length=0.3, rms=-20):
 
 
 # Мотор. Рядом частота вспышек: обороты = частота * 30 (четыре цилиндра, четыре такта)
-save("car/engine_idle", level(loop(band(clip("162514"), 28, 9000), .25, True), -17), ["162514"])
-save("car/engine_load_low", level(loop(band(clip("162507"), 28), .2, True), -17), ["162507"])
-save("car/engine_load_mid", level(loop(band(clip("162510"), 28), .25, True), -17), ["162510"])
-save("car/engine_load_high", level(loop(band(clip("162513"), 28), .2, True), -17), ["162513"])
-save("car/engine_coast_mid", level(loop(band(clip("173062", 3.3, 6.8), 28), .25, True), -17), ["173062"])
-save("car/engine_coast_high", level(loop(band(clip("162520"), 28), .2, True), -17), ["162520"])
+def even(x, db=-19):
+    """Равняет петли мотора по громкости, на треть учитывая чувствительность уха (кривая A): иначе низкие обороты тихие."""
+    f = np.fft.rfftfreq(len(x), 1 / SR)
+    ear = 1.26 * 12194 ** 2 * f ** 4 / ((f ** 2 + 20.6 ** 2) * (f ** 2 + 12194 ** 2)
+                                        * np.sqrt((f ** 2 + 107.7 ** 2) * (f ** 2 + 737.9 ** 2)))
+    power = abs(np.fft.rfft(x - x.mean())) ** 2
+    return level(x, db - 3 * np.log10((power * ear ** 2).sum() / power.sum()))
+
+
+save("car/engine_idle", even(loop(band(clip("162514"), 28, 9000), .25, True)), ["162514"])
+save("car/engine_load_low", even(loop(band(clip("162507"), 28), .2, True)), ["162507"])
+save("car/engine_load_mid", even(loop(band(clip("162510"), 28), .25, True)), ["162510"])
+save("car/engine_load_high", even(loop(band(clip("162513"), 28), .2, True)), ["162513"])
+save("car/engine_coast_mid", even(loop(band(clip("173062", 3.3, 6.8), 28), .25, True)), ["173062"])
+save("car/engine_coast_high", even(loop(band(clip("162520"), 28), .2, True)), ["162520"])
 save("car/engine_start", level(fade(clip("173062", 0, 2.2), .01, .9), -18), ["173062"])
 save("car/engine_stop", level(fade(clip("387675", 2.7, 4.6), .03, .4), -20), ["387675"])
 save("car/door_open", level(fade(clip("387983", .36, 1.3), .01, .25), -20), ["387983"])
