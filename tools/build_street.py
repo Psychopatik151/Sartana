@@ -519,11 +519,13 @@ for k in (-1, 1):
 for k in range(3):
     put("props/horizontal_bars", 424 + k * 2.2, 352 + k * 5.5, 1.2, group="Спортплощадка")
 
-# газовая труба над западным забором
-west = main_line.offset_curve(7.9)
-pipe = west.intersection(region).difference(unary_union(
-    [l.buffer(w + 4) for n, l, w in roads if "Куркчі" not in (n or "")] + [publics, apron, gravel.buffer(1)]
-    + [Point(x, z).buffer(1) for x, z, *_ in poles] + [Point(x, z).buffer(4) for x, z in stops]))
+# газовая труба над западным забором: вся идёт высоко, не опускаясь у ворот, въездов и перекрёстков
+pipe = main_line.offset_curve(7.9).intersection(region)
+GAS_HIGH, GAS_STEP = 4.8, 8.0  # высота трубы и самый длинный обычный пролёт, м
+no_post = unary_union([l.buffer(w + 2) for n, l, w in roads if "Куркчі" not in (n or "")]
+                      + [l.buffer(3.3) for l in service] + [q.buffer(1.2) for q in gates] + [SHOP]
+                      + [Point(x, z).buffer(.6) for x, z, *_ in poles] + [Point(x, z).buffer(4) for x, z in stops])
+shop_posts = [Point(348 + .3163 * u - .9487 * 7.9, 297 + .9487 * u + .3163 * 7.9) for u in (1.2, 8.9)]  # две стойки на въезде к магазину
 
 
 def fillet(points, r=.14, n=4):
@@ -567,67 +569,32 @@ def tube(verts, faces, points, r, n=8):
 
 
 pipe_v, pipe_f = [], []
-over_gate, low = 4.1, 2.35
-tall_posts = []
 for g in segments(pipe):
     if g.length < 14:
         continue
     g = g.simplify(.15)
-    spans = []  # над воротами труба поднимается П-образно
-    over_shop = [g.project(Point(348 + .3163 * u - .9487 * 7.9, 297 + .9487 * u + .3163 * 7.9)) for u in (-7.6, 1.2, 8.9, 16.6)]
-    if over_shop[-1] - over_shop[0] > 20:  # арка над всем въездом к магазину, на двух высоких стойках
-        spans.append([over_shop[0], over_shop[-1]])
-        for v in over_shop[1:-1]:
-            q = g.interpolate(v)
-            tall_posts.append((q.x, q.y))
-    for q in gates:
-        c = q.centroid
-        if g.distance(c) < 2 and not SHOP.contains(c):
-            m = g.project(c)
-            spans.append([m - 2.9, m + 2.9])
-    spans.sort()
-    merged = []
-    for a, b_ in spans:
-        if merged and a - merged[-1][1] < 3:
-            merged[-1][1] = b_
-        else:
-            merged.append([a, b_])
-    merged = [[max(a, .8), min(b_, g.length - .8)] for a, b_ in merged if b_ > 2 and a < g.length - 2]
     samples = np.arange(0, g.length + 1, 1.0)
     levels = gaussian_filter(np.array([height(*g.interpolate(v).coords[0]) for v in samples]), 6, mode="nearest")
-    level = lambda v: float(np.interp(v, samples, levels))
-    bends = [g.project(Point(c)) for c in g.coords[1:-1]]
-    stations = [0.0]  # опоры: концы, колена и промежутки не длиннее 4 м
-    for a, b_ in zip([0.0, *[v for m in merged for v in m]], [*[v for m in merged for v in m], g.length]):
-        n = max(1, math.ceil((b_ - a) / 4))
-        stations += [a + (b_ - a) * k / n for k in range(1, n + 1)]
-    path = []
-    def at(v, h):
+
+    def at(v, h=GAS_HIGH):
         q = g.interpolate(v)
-        return q.x, level(v) + h, q.y
-    path.append(at(0, -.6))
-    for v in sorted({*stations, *bends}):
-        for m in merged:
-            if abs(v - m[0]) < 1e-6:
-                path += [at(v, low), at(v, over_gate)]
-                break
-            if abs(v - m[1]) < 1e-6:
-                path += [at(v, over_gate), at(v, low)]
-                break
-        else:
-            path.append(at(v, over_gate if any(a < v < b_ for a, b_ in merged) else low))
-    path.append(at(g.length, -.6))
-    tube(pipe_v, pipe_f, fillet(path), .045)
-    for x, z in tall_posts:
-        y = level(g.project(Point(x, z))) + over_gate
+        return q.x, float(np.interp(v, samples, levels)) + h, q.y
+
+    fixed = sorted(g.project(q) for q in shop_posts if g.distance(q) < 1)
+    stations = [0.0]  # стойки: не дальше GAS_STEP, если есть куда поставить
+    while stations[-1] < g.length:
+        v = stations[-1]
+        stop = min([q for q in fixed if q > v + .1] + [g.length])
+        n = max(1, math.ceil((stop - v) / GAS_STEP))
+        free = [q for q in np.arange(v + 2, stop, .25) if not no_post.contains(g.interpolate(q))]
+        close = [q for q in free if q <= v + (stop - v) / n + 1e-6]
+        stations.append(stop if n == 1 else max(close) if close else min([*free, stop]))
+    bends = [g.project(Point(c)) for c in g.coords[1:-1]]
+    tube(pipe_v, pipe_f, fillet([at(0, -.6), *[at(v) for v in sorted({*stations, *bends})], at(g.length, -.6)]), .045)
+    for v in stations[1:-1]:
+        x, y, z = at(v)
         tube(pipe_v, pipe_f, [(x, height(x, z) - .8, z), (x, y - .03, z)], .04, 8)
-        walls.append([round(q, 3) for q in (x, y - 2.0, z, 0, .1, 4.3)])
-    tall_posts.clear()
-    for v in stations:
-        if 0 < v < g.length and not any(a < v < b_ for a, b_ in merged):
-            x, y, z = at(v, low)
-            tube(pipe_v, pipe_f, [(x, height(x, z) - .8, z), (x, y - .03, z)], .03, 6)
-            walls.append([round(q, 3) for q in (x, y - 1.1, z, 0, .08, 2.6)])
+        walls.append([round(q, 3) for q in (x, y - 2.35, z, 0, .1, 5.0)])
 finish("gas_pipe", pipe_v, pipe_f, [(v[0], v[1]) for v in pipe_v], "paint_yellow")
 
 # проверка: заборы не должны пересекать друг друга, ворота и дома
@@ -740,6 +707,9 @@ plain = lambda rows: unary_union([l.buffer(WIDE[w * 2] / 2, cap_style="flat", jo
                                  + [Point(l.coords[i]).buffer(WIDE[w * 2] / 2) for l, w in rows for i in (0, -1)])
 wide = plain(kurkchi).difference(band(lambda v: 9, lambda v: 9, .01, 390)).union(band(reach_west, reach_east, 0, 390.5)).union(plain(others))
 wide = wide.buffer(4).buffer(-4)  # скруглённые углы перекрёстков
+# Жовтнева за школой, где школьный туалет: старая дорога без тротуаров, бордюров и клумб
+broken = max((l for n, l, w in roads if "Жовтнева" in (n or "") and l.distance(street) < 30 and l.centroid.x > 326), key=lambda l: l.length)
+quiet = broken.buffer(9, cap_style="flat").difference(band(lambda v: 9, lambda v: reach_east(v) + 3.2))
 fronts = [(l, w) for n, l, w in roads if "Куркчі" not in (n or "") and l.distance(street) < 30]
 west_side = main_line.buffer(8.4, single_sided=True, cap_style="flat")
 along = unary_union([west_side] + [l.buffer(w + .75 + FENCE, cap_style="flat") for l, w in fronts]).intersection(region)
@@ -758,7 +728,7 @@ for x, z in stops:
     stop_pads.append(Polygon([(px + side * dz * o + dx * t, pz - side * dx * o + dz * t) for o, t in ((near, -3.4), (far, -3.4), (far, 3.4), (near, 3.4))]))
 walls_near = unary_union([houses.buffer(.35), school_yard.buffer(.15)])
 west_walk = band(walk_west, lambda v: 0).intersection(region)
-walk = wide.buffer(BACK).intersection(along).union(west_walk).difference(unary_union([wide.buffer(WALK), service_cut]))
+walk = wide.buffer(BACK).intersection(along).difference(quiet).union(west_walk).difference(unary_union([wide.buffer(WALK), service_cut]))
 walk = unary_union([walk, paths, *links, *stop_pads]).difference(unary_union([wide.buffer(.02), walls_near, front_yard]))
 walk = unary_union([p for p in polys(walk) if p.area > 2])
 
@@ -795,7 +765,7 @@ def ragged(line, low, high, step=.9):
 edges = segments(wide.boundary.intersection(inside)) if wide.boundary.geom_type != "LineString" else [wide.boundary]
 shoulder = unary_union([ragged(e, .08, .5) for e in edges]).union(
     wide.buffer(WALK - .1).difference(wide).intersection(walk.buffer(1)))
-shoulder = shoulder.difference(SHOP.buffer(.05))
+shoulder = shoulder.difference(SHOP.buffer(.05)).difference(quiet).union(unary_union([ragged(e, .06, .38, .6) for e in segments(wide.boundary.intersection(quiet))]))
 knots_in = unary_union([drives.buffer(.1), shop_plot(-7.1, 16.1, 3.4, 5), *links, *stop_pads, front_yard.buffer(.1)])
 road = wide.intersection(inside).difference(unary_union([shoulder.difference(knots_in), houses.buffer(.3)]))
 shoulder = shoulder.difference(unary_union([road, walk, drives, paving, houses.buffer(.2)]))
@@ -836,6 +806,7 @@ for f in foot:
         plots_along(f, band.intersection(f.buffer(2.75, single_sided=True, cap_style="flat")), .6)
         plots_along(f, band.intersection(f.buffer(-2.08, single_sided=True, cap_style="flat")), .75)
 plots = [q for p in plots for q in polys(p.buffer(-.2, join_style="mitre").buffer(.2, join_style="mitre")) if q.area > 1.6]
+plots = [q for q in plots if not q.representative_point().within(quiet)]
 beds = unary_union(plots)
 
 # бордюры: белёный камень у дороги и вокруг клумб, серый старый у травы
@@ -909,7 +880,10 @@ paint = unary_union(paint).intersection(road)
 in_road = road.buffer(-.15).intersection(zone)
 patches = unary_union(patches).intersection(in_road).difference(paint.buffer(.03))
 
-counts = [drape("road_asphalt-col", road, "asphalt_worn"), drape("walk_asphalt-col", walk, "asphalt_walk", lift=.08, cell=1.5),
+bad_road = road.intersection(quiet)
+bad_road = max(polys(bad_road), key=lambda q: q.area)
+good_road = road.difference(bad_road)
+counts = [drape("road_asphalt-col", good_road, "asphalt_worn"), drape("road_broken-col", bad_road, "asphalt_street"), drape("walk_asphalt-col", walk, "asphalt_walk", lift=.08, cell=1.5),
           drape("yard_asphalt-col", asphalt_yard, "asphalt"), drape("path_paving-col", paving, "paving"),
           drape("drive_gravel-col", gravel, "gravel", lift=.024), drape("drive_concrete-col", drives, "concrete_old", lift=.07, cell=1.5),
           drape("bed_soil", beds, "soil", lift=.05, cell=1.5, skirt=False),
@@ -1029,6 +1003,14 @@ for q in tidy(stone_w) + tidy(back):
             o = q.interpolate(s)
             many("vegetation/grass_clump", o.x + bed_rnd.uniform(-.14, .14), o.y + bed_rnd.uniform(-.14, .14), bed_rnd.uniform(0, 6.28),
                  s=bed_rnd.uniform(.22, .5))
+# обочина Жовтневой заросла там, где раньше лежал тротуар
+verge = wide.buffer(2.6).difference(unary_union([wide.buffer(.1), solid, beds, *[g.buffer(.3) for g in fence_lines]])).intersection(quiet).intersection(region)
+ax, az, bx, bz = verge.bounds
+for _ in range(11000):
+    x, z = bed_rnd.uniform(ax, bx), bed_rnd.uniform(az, bz)
+    if verge.contains(Point(x, z)):
+        many("vegetation/" + ("weeds_tall" if bed_rnd.random() < .06 else "grass_clump"), x, z, bed_rnd.uniform(0, 6.28), s=bed_rnd.uniform(.35, .85))
+json.dump({"road": list(bad_road.exterior.coords), "line": list(broken.coords)}, open("tools/broken_street.json", "w"))  # для tools/models/make_street_wear.py
 asphalt, hard = unary_union([road, asphalt_yard]), unary_union([solid, beds])
 
 # ---------- дома ----------
