@@ -20,6 +20,7 @@ var _flying := false
 var _labels := Node3D.new()
 ## Велосипеды и доступ к машинам лежат отдельной сценой, чтобы не мешать правкам карты.
 var _transport: Transport = preload("res://world/transport.tscn").instantiate()
+var _minimap: Minimap = preload("res://scenes/minimap.tscn").instantiate()
 
 @onready var _terrain: Terrain3D = $Terrain3D
 @onready var _player: Player = $Player
@@ -32,6 +33,10 @@ func _ready() -> void:
 	_transport.terrain = _terrain
 	_transport.player = _player
 	add_child(_transport)
+	_minimap.terrain = _terrain
+	_minimap.day = _day
+	_minimap.places = CONTROL_POINTS
+	add_child(_minimap)
 	add_child(_labels)
 	for title: String in CONTROL_POINTS:
 		var point: Vector2 = CONTROL_POINTS[title]
@@ -55,9 +60,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
-	var p := _fly.global_position if _flying else _walker().global_position
+	var hero: Node3D = _fly if _flying else _walker()
+	_minimap.follow(hero, _flying)
+	var p := hero.global_position
 	var help := FLY_HELP if _flying else _ground_help()
-	_info.text = "%s   X %.0f   Z %.0f   %d кадров/с\n%s" % [_day.clock(), p.x, p.z, Engine.get_frames_per_second(), help]
+	_info.text = "X %.0f   Z %.0f   %d кадров/с\n%s" % [p.x, p.z, Engine.get_frames_per_second(), help]
 	var ridden := _transport.ridden()
 	if ridden and not _flying:
 		_info.text += "\n%d км/ч" % roundi(absf(ridden.forward_speed()) * 3.6)
