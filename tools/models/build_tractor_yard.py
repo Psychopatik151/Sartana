@@ -369,6 +369,36 @@ def high_panel(b):
     panel(b, 2.95, 5)
 
 
+def buttress(b):
+    """Бетонный упор у стыка высоких плит, выступает в сторону +Z, сверху шапка и кронштейн под проволоку."""
+    b.side([(.06, -.5), (.75, -.5), (.75, .35), (.3, 2.2), (.3, 3.0), (.06, 3.0)], -.2, .2, "concrete_old")
+    b.box(-.27, .27, 3.0, 3.15, -.3, .38, "concrete_old")
+
+
+def coping(b):
+    """Карниз по верху плиты, 4 м."""
+    b.box(0, 4, 2.94, 3.04, -.15, .15, "concrete_old", skip="xX")
+
+
+def bracket(b):
+    """Наклонный уголок под колючую проволоку."""
+    b.tube([(0, 2.9, 0), (0, 3.38, .03), (0, 3.9, .52)], .025, "worn_metal", 4)
+
+
+def barbed_wire(b):
+    """Четыре нитки колючей проволоки на один пролёт, 4 м; висят между кронштейнами."""
+    for k in range(4):
+        y, z = 3.4 + k * .15, .07 + k * .14
+        at = lambda x: y - .05 * math.sin(math.pi * x / 4)   # noqa: E731
+        b.tube([(x, at(x), z) for x in (0, 1, 2, 3, 4)], .007, "worn_metal", 3)
+        for i in range(16):
+            x = (i + .5 + b.rng.uniform(-.15, .15)) / 4
+            for s in (-1, 1):   # шип: узкая пластинка наискось, видна с двух сторон
+                q = [(x - .035, at(x) - .035, z - .02 * s), (x - .022, at(x) - .045, z - .02 * s),
+                     (x + .035, at(x) + .035, z + .02 * s), (x + .022, at(x) + .045, z + .02 * s)]
+                b.quad(q, "worn_metal", (0, 0, s))
+
+
 def wall_post(b):
     """Столб на углу высокого забора."""
     b.box(-.15, .15, -.6, 3.02, -.15, .15, "concrete_old", skip="y")
@@ -407,6 +437,7 @@ ITEMS = {
     "mtz80_rusty": lambda b: tractor(b, "worn_blue_rusty", glass=False, label=False),
     "fence_concrete": panel, "fence_concrete_foot": foot, "gate_yard_post": gate_post, "gate_yard_leaf": gate_leaf,
     "fence_concrete_high": high_panel, "fence_concrete_post": wall_post,
+    "fence_buttress": buttress, "fence_coping": coping, "fence_bracket": bracket, "fence_barbed_wire": barbed_wire,
 }
 
 
