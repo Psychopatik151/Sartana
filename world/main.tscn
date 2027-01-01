@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/fly_camera.gd" id="2_cam"]
+[ext_resource type="Terrain3DAssets" path="res://world/terrain_assets.tres" id="3_assets"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
+sky_top_color = Color(0.29, 0.5, 0.78, 1)
+sky_horizon_color = Color(0.74, 0.81, 0.87, 1)
+ground_horizon_color = Color(0.74, 0.81, 0.87, 1)
+ground_bottom_color = Color(0.45, 0.45, 0.38, 1)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMat")
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 2
+sky = SubResource("Sky")
+tonemap_mode = 2
+
+[sub_resource type="Terrain3DMaterial" id="TerrainMat"]
+world_background = 0
+show_colormap = true
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-48, 150, 0)
+light_color = Color(1, 0.96, 0.88, 1)
+shadow_enabled = true
+directional_shadow_max_distance = 150.0
+
+[node name="Terrain3D" type="Terrain3D" parent="."]
+region_size = 512
+data_directory = "res://world/terrain"
+material = SubResource("TerrainMat")
+assets = ExtResource("3_assets")
+
+[node name="FlyCamera" type="Camera3D" parent="." node_paths=PackedStringArray("terrain")]
+position = Vector3(480, 230, 1500)
+rotation_degrees = Vector3(-18, 0, 0)
+far = 8000.0
+script = ExtResource("2_cam")
+terrain = NodePath("../Terrain3D")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Info" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 20.0
+theme_override_constants/outline_size = 6
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 22
