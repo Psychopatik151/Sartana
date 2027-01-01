@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://world/street_kurkchi.tscn" id="4_street"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="5_player"]
 [ext_resource type="PackedScene" path="res://world/entrance_sign.tscn" id="6_sign"]
+[ext_resource type="PackedScene" path="res://scenes/audio/ambience.tscn" id="ambience"]
 [ext_resource type="PackedScene" path="res://world/npc_kurkchi.tscn" id="8_npc"]
 [ext_resource type="PackedScene" path="res://world/tractor_yard.tscn" id="9_yard"]
 [ext_resource type="PackedScene" path="res://world/school_playground.tscn" id="8_playground"]
@@ -104,6 +105,10 @@ terrain = NodePath("../Terrain3D")
 
 [node name="EntranceSign" parent="." instance=ExtResource("6_sign")]
 position = Vector3(-1951.5, 43.92, 664.0)
+
+[node name="Ambience" parent="." node_paths=PackedStringArray("time", "terrain") instance=ExtResource("ambience")]
+time = NodePath("../DayCycle")
+terrain = NodePath("../Terrain3D")
 
 [node name="NpcKurkchi" parent="." instance=ExtResource("8_npc")]
 

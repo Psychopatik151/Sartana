@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/audio/footsteps.tscn" id="footsteps"]
 [ext_resource type="Script" path="res://scripts/npc/npc.gd" id="1"]
 
 [sub_resource type="CapsuleShape3D" id="capsule"]
@@ -21,3 +22,6 @@ callback_mode_process = 2
 
 [node name="Screen" type="VisibleOnScreenNotifier3D" parent="."]
 aabb = AABB(-0.9, -0.2, -0.9, 1.8, 2.3, 1.8)
+
+[node name="Footsteps" parent="." instance=ExtResource("footsteps")]
+volume = 0.7
