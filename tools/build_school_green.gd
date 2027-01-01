@@ -28,10 +28,10 @@ const TREES := [
 	["tree_cherry", 69.0, 9.0, 1.15], ["tree_acacia", 75.5, 16.0, 0.85],
 ]
 ## Большие деревья у бетонного блока за туалетом: вместе с первой акацией накрывают его тенью.
-const SMOKE_TREES := [["tree_walnut", 8.9, 21.3, 0.95]]
+const SMOKE_TREES := [["tree_walnut", 6.8, 14.3, 0.95]]
 ## Туалет и блок из tools/build_school_toilet.gd: там трава вытоптана. Середина S, U и половина размера.
-const TOILET := [Vector2(16.0, 17.0), Vector2(1.8, 2.0)]
-const BLOCK := Vector2(11.4, 17.3)
+const TOILET := [Vector2(10.7, 22.0), Vector2(5.6, 2.1)]
+const BLOCK := Vector2(10.8, 17.6)
 ## Группы кустов: S, U, сколько.
 const BUSHES := [[16.0, 13.0, 3], [27.0, 7.0, 4], [35.5, 18.0, 3], [38.0, 7.0, 3], [47.0, 18.0, 3], [51.0, 7.0, 4], [57.0, 15.5, 3], [64.5, 7.0, 3], [70.0, 17.0, 3], [75.0, 7.0, 3]]
 ## Деревья у скамеек: модель, X, Z, размер.
@@ -116,7 +116,7 @@ func _lush(p: Vector2) -> float:
 	var off: Vector2 = ((spot - TOILET[0]).abs() - TOILET[1]).max(Vector2.ZERO)
 	var worn := smoothstep(0.1, 0.9, off.length())
 	worn *= smoothstep(2.1, 3.6, spot.distance_to(BLOCK) + _noise.get_noise_2dv(p) * 0.8)
-	var round_corner := Geometry2D.get_closest_point_to_segment(spot, Vector2(12.0, 19.9), Vector2(20.0, 20.1))  # обходят туалет
+	var round_corner := Geometry2D.get_closest_point_to_segment(spot, Vector2(12.0, 18.9), Vector2(18.4, 19.6))  # обходят туалет
 	worn *= smoothstep(0.25, 0.9, spot.distance_to(round_corner) + _noise.get_noise_2dv(p) * 0.4)
 	return smoothstep(0.0, 2.5, edge + _noise.get_noise_2dv(p) * 1.5) * smoothstep(0.5, 1.5, path) * worn
 

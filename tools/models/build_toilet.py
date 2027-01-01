@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_props import COLORS, ROOT, Mesh  # noqa: E402
 
 COLORS.update(whitewash_old=(.8, .78, .7), concrete_old=(.5, .49, .45), wood_worn_green=(.12, .25, .14), metal_worn=(.08, .07, .06))
-W, D, H = 3.6, 2.6, 2.5  # ширина, глубина, высота стен
+W, D, H = 11.0, 3.2, 2.5  # ширина, глубина, высота стен
 ITEMS = {}
 
 
@@ -53,31 +53,44 @@ def vent(b, x0, x1, y0, y1):
 
 @item
 def toilet_old(b):
-    """Побеленная кирпичная коробка с плоской крышей. Дверь заперта на навесной замок."""
-    d0, d1, top = -.43, .43, 1.98
-    win = (-.45, .45, 1.95, 2.2)
+    """Побеленная кирпичная коробка с плоской крышей, М и Ж. Обе двери заперты на навесные замки."""
+    d, top, low, bay = .43, 1.98, .06, W / 3  # пролёты делят пилястры: на них сходится рисунок побелки
+    vy = (1.95, 2.2)
     with b.at(z=D / 2):
-        wall(b, W, .1, [(d0, d1, .06, top)])
-        door(b, d0, d1, .06, top)
-        b.text("ТУАЛЕТ", 0, 2.2, .004, .17, "metal_blue")
+        for k, sign in ((-1, "М"), (1, "Ж")):
+            with b.at(x=k * bay):
+                wall(b, bay, .1 + .37 * k, [(-d, d, low, top)])
+                door(b, -d, d, low, top)
+                b.text(sign, 0, 2.2, .004, .24, "metal_blue")
+            b.box(k * bay - .75, k * bay + .75, -.6, low, .05, .6, "concrete_old", skip="yz", solid=True)  # порог
+        holes = [(-1.3, -.7, *vy), (.7, 1.3, *vy)]
+        wall(b, bay, .62, holes)
+        for h in holes:
+            vent(b, *h)
+        b.text("ТУАЛЕТ", 0, 1.55, .004, .26, "metal_blue")
     with b.at(z=-D / 2, ry=180):
-        wall(b, W, .55, [(-1.3, -.7, *win[2:]), (.7, 1.3, *win[2:])])
-        vent(b, -1.3, -.7, *win[2:])
-        vent(b, .7, 1.3, *win[2:])
+        for k in (-1, 0, 1):
+            with b.at(x=k * bay):
+                wall(b, bay, .55 + .29 * k, holes)
+                for h in holes:
+                    vent(b, *h)
         for s, x, y, size, turn, mat in (("9-Б", -.95, 1.42, .2, 5, "metal_blue"), ("тут был Дэн", .75, 1.3, .1, -3, "metal_dark"), ("8 ШКОЛА", .1, 1.66, .13, 2, "metal_dark")):
             with b.at(x, y, 0, rz=turn):
                 b.text(s, 0, 0, .004, size, mat)
+    for z in (-D / 2, D / 2):
+        for x in (-bay / 2, bay / 2):
+            b.box(x - .16, x + .16, -.6, H, *sorted((z, z + math.copysign(.05, z))), "whitewash_old", skip="yY")
     for s in (-1, 1):
         with b.at(x=s * W / 2, ry=s * 90):
-            wall(b, D, .3 + .4 * s, [win])
-            vent(b, *win)
+            wall(b, D, .3 + .4 * s, [(-.45, .45, *vy)])
+            vent(b, -.45, .45, *vy)
     b.box(-W / 2 - .05, W / 2 + .05, -.6, .09, -D / 2 - .05, D / 2 + .05, "concrete_old", skip="y")  # цоколь
-    b.box(d0 - .15, d1 + .15, -.6, .06, D / 2 + .05, D / 2 + .55, "concrete_old", skip="yz", solid=True)  # порог
     x, z = W / 2 + .24, D / 2 + .26
     b.box(-x, x, H, H + .16, -z, z, "concrete_old", solid=True)  # плита крыши
     b.box(-x + .03, x - .03, H + .16, H + .18, -z + .03, z - .03, "roof_bitumen", skip="y")
-    b.tube([(1.2, H + .1, -.7), (1.2, H + .85, -.7)], .06, "metal_worn", 10)
-    b.tube([(1.2, H + .8, -.7), (1.2, H + .92, -.7)], [.13, .01], "metal_worn", 10)
+    for x in (-bay, bay):
+        b.tube([(x, H + .1, -.9), (x, H + .85, -.9)], .06, "metal_worn", 10)
+        b.tube([(x, H + .8, -.9), (x, H + .92, -.9)], [.13, .01], "metal_worn", 10)
     b.solid(-W / 2, W / 2, -.5, H, -D / 2, D / 2)
 
 
