@@ -2,42 +2,52 @@ class_name Car
 extends VehicleBody3D
 ## Машина, в которую можно сесть: E сесть и выйти, W газ, S тормоз и задний ход, A/D руль,
 ## пробел ручник, V вид из салона, R поставить на колёса. Нос смотрит по +Z.
+##
+## Подвеску считает VehicleBody3D, а сцепление шин эта программа: так машина поворачивает
+## на любой скорости и управляемо идёт боком. Числа каждой модели лежат в specs.
 
 @export var terrain: Terrain3D  # рельеф: коллизия земли следует за машиной, пока в ней едут
 @export var player: Player
-@export_group("Ход")
-@export var engine_power := 62000.0  # Вт на колёсах, у настоящей 2103 около 55000
-@export var max_drive_force := 3800.0  # Н, предел тяги с места
-@export var reverse_speed := 8.0  # м/с
-@export var drag := 0.75  # сопротивление воздуха, от него зависит максимальная скорость
-@export var brake_strength := 32.0
-@export var handbrake_strength := 45.0
-@export_group("Руль")
-@export var max_steer := 0.56  # рад на малой скорости
-@export var max_side_pull := 6.5  # м/с², предельное ускорение в повороте
-@export var steer_rate := 2.2
+@export var specs: CarSpecs  # характеристики этой модели, файл в assets/cars
 @export var mouse_sensitivity := 0.002
 
 const REACH := 1.6  # м от кузова, с которых можно сесть
-const HALF_SIZE := Vector3(0.85, 0.7, 2.05)
-const MIDDLE_Z := -0.2  # кузов сдвинут назад от середины колёсной базы
 const EXIT_SPEED := 2.0
-const WHEELBASE := 2.424
 const MAP_EDGE := 2030.0
 const MAX_SINK := 3.0
 const MAX_FALL := 40.0
 const WHEELS := ["FL", "FR", "RL", "RR"]
 const STEERING_RATIO := 4.0  # во сколько раз руль крутится больше колёс
 const LOOK_RETURN := 1.5  # через столько секунд без мыши камера встаёт за машиной
+const FOV := 60.0
+const FOV_SPEED := 10.0  # на скорости обзор шире, так она лучше чувствуется
+const GRAVITY := 9.8
+const SLIDING_GRIP := 0.85  # доля сцепления у шины, которая уже скользит
+const ROLLING := 0.25  # м/с², накат без газа
+const STICK_SPEED := 3.0  # м/с, медленнее шины просто держат машину на месте
+const DRIFT_SPEED := 4.0  # м/с, медленнее заноса нет
 
 var occupied := false
 var active := false  # машина слушает клавиши и показывает свою камеру
 
+# для звука и дыма
+var rpm := 0.0
+var throttle := 0.0
+var skid := 0.0  # 0 шины держат, 1 полный занос
+
 var _steer := 0.0
+var _slide := 0.0  # 0 задние шины держат, 1 сорваны ручником
+var _course := 0.0  # куда едет машина
+var _path := 0.0  # рад/с, как быстро это направление меняется
+var _gear := 0
+var _box: AABB  # габариты кузова
+var _wheelbase := 2.4
+var _wheels: Array[VehicleWheel3D] = []
+var _smoke: Array[GPUParticles3D] = []
 var _still := 0.0
 var _look_idle := 10.0
 var _inside := false
-var _zoom := 5.2
+var _zoom := 6.3
 var _cabin_look := Vector2.ZERO
 var _safe := Transform3D.IDENTITY
 var _brake_light: StandardMaterial3D
@@ -55,6 +65,8 @@ var _steering_rest := Basis.IDENTITY
 
 func _ready() -> void:
 	_safe = global_transform
+	mass = specs.mass
+	rpm = specs.idle_rpm
 	_steering_rest = _steering_wheel.basis
 	_arm.add_excluded_object(get_rid())
 	_rig.top_level = true
@@ -64,6 +76,14 @@ func _ready() -> void:
 		var wheel: Node3D = _model.get_node("Wheel" + title)
 		wheel.reparent(get_node(title), false)
 		wheel.transform = Transform3D.IDENTITY
+		var place: VehicleWheel3D = get_node(title)
+		place.wheel_friction_slip = 0.0  # сцепление считает _tyre
+		_wheels.append(place)
+	_wheelbase = _wheels[0].position.z - _wheels[2].position.z
+	for shape: CollisionShape3D in find_children("*", "CollisionShape3D", false):
+		var part := shape.transform * shape.shape.get_debug_mesh().get_aabb()
+		_box = _box.merge(part) if _box.has_volume() else part
+	_smoke.assign([$SmokeL, $SmokeR])
 	_prepare_brake_light()
 	_driver.visible = false
 	_driver.seat(load(player.get_node("Visual/Model").scene_file_path))
@@ -109,9 +129,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_rig.rotation.x = clampf(_rig.rotation.x + move.y, -1.2, 0.15)
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			_zoom = maxf(_zoom * 0.9, 3.5)
+			_zoom = maxf(_zoom * 0.9, 4.2)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			_zoom = minf(_zoom / 0.9, 12.0)
+			_zoom = minf(_zoom / 0.9, 14.0)
 		else:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event.is_action_pressed("ui_cancel"):
@@ -136,34 +156,151 @@ func _physics_process(delta: float) -> void:
 func _drive(gas: float, turn: float, handbrake: bool, speed: float, delta: float) -> void:
 	var braking := gas * speed < 0.0 and absf(speed) > 0.6
 	var force := 0.0
-	if not braking and not handbrake:
-		force = gas * minf(max_drive_force, engine_power / maxf(absf(speed), 1.0))
+	throttle = 0.0 if braking else absf(gas)
+	if not braking:
+		force = gas * minf(specs.drive_force, specs.power / maxf(absf(speed), 1.0))
 		if gas < 0.0:
-			force *= clampf(1.0 - absf(speed) / reverse_speed, 0.0, 1.0) * 0.7
-	# у VehicleBody3D сила задаётся на каждое ведущее колесо, их два
-	engine_force = force * 0.5
-	brake = brake_strength * absf(gas) if braking else (0.6 if is_zero_approx(gas) else 0.0)
-	for title: String in WHEELS:
-		var wheel: VehicleWheel3D = get_node(title)
-		wheel.brake = handbrake_strength if handbrake and title[0] == "R" else brake
-	apply_central_force(-linear_velocity * linear_velocity.length() * drag)
-	# на скорости руль поворачивается меньше, иначе машина переворачивается
-	var limit := minf(max_steer, WHEELBASE * max_side_pull / maxf(speed * speed, 1.0))
-	_steer = move_toward(_steer, turn * limit, steer_rate * delta * (0.4 + limit))
+			force *= clampf(1.0 - absf(speed) * 3.6 / specs.reverse_speed, 0.0, 1.0) * 0.7
+	var top := specs.max_speed / 3.6
+	apply_central_force(-linear_velocity * linear_velocity.length() * specs.power / pow(top, 3.0))
+
+	# угол между тем, куда смотрит нос, и тем, куда машина едет; в левом заносе он отрицательный
+	var drifting := 0.0
+	if speed > DRIFT_SPEED:
+		drifting = atan2(linear_velocity.dot(global_basis.x), speed)
+	_update_slide(gas, turn, handbrake, speed, drifting, delta)
+	_turn_wheels(turn, speed, drifting, delta)
+
+	var stop := 0.0
+	if braking or (is_zero_approx(gas) and absf(speed) < 1.0):  # на склоне без газа машина стоит
+		stop = specs.braking
+	elif is_zero_approx(gas):
+		stop = ROLLING
+	var worst := 0.0
+	for i in _wheels.size():
+		var rear := i > 1
+		var share := (specs.rear_drive if rear else 1.0 - specs.rear_drive) * 0.5
+		var locked := handbrake and rear
+		worst = maxf(worst, _tyre(_wheels[i], rear, 0.0 if locked else force * share, stop, locked, delta))
+	_balance(turn, drifting, delta)
+	skid = move_toward(skid, worst, delta * 6.0)
+	_update_rpm(speed, delta)
+	_brake_light.emission_energy_multiplier = 2.5 if occupied and (braking or handbrake) else 0.0
+
+
+## Ручник срывает заднюю ось. Дальше занос держится, пока нажаты газ и поворот.
+func _update_slide(gas: float, turn: float, handbrake: bool, speed: float, drifting: float, delta: float) -> void:
+	if speed < DRIFT_SPEED:
+		_slide = 0.0
+	elif handbrake:
+		_slide = 1.0
+	else:
+		var sideways := clampf(absf(drifting) / deg_to_rad(specs.drift_angle * 0.4), 0.0, 1.0)
+		var into := drifting * turn < 0.0  # руль повёрнут туда же, куда идёт занос
+		var held := specs.drift_hold * sideways if gas > 0.0 and into else 0.0
+		_slide = move_toward(_slide, minf(held, _slide), delta / specs.drift_recovery)
+
+
+## Колёса сами доворачивают в сторону движения, поэтому в заносе не нужно ловить машину рулём.
+## Нажатая клавиша добавляет угол, при котором шины держат лучше всего, и не больше.
+func _turn_wheels(turn: float, speed: float, drifting: float, delta: float) -> void:
+	var lock := deg_to_rad(specs.steer_angle)
+	var needed := atan(_wheelbase * specs.front_grip * GRAVITY / maxf(speed * speed, 1.0))
+	var limit := minf(lock, needed + deg_to_rad(specs.slip_angle))
+	_steer = move_toward(_steer, clampf(drifting + turn * limit, -lock, lock), specs.steer_rate * delta)
 	steering = _steer
 	_steering_wheel.basis = _steering_rest * Basis(Vector3.UP, _steer * STEERING_RATIO)
 	_driver.turn = _steer * STEERING_RATIO
-	_brake_light.emission_energy_multiplier = 2.5 if occupied and (braking or handbrake) else 0.0
+
+
+## Сила одной шины. Возвращает, насколько она скользит, от 0 до 1.
+func _tyre(wheel: VehicleWheel3D, rear: bool, force: float, stop: float, locked: bool, delta: float) -> float:
+	if not wheel.is_in_contact():
+		return 0.0
+	var up := wheel.get_contact_normal()
+	var ahead := global_basis.z if rear else global_basis.z.rotated(global_basis.y, _steer)
+	ahead = ahead.slide(up).normalized()
+	var left := up.cross(ahead)
+	var center := to_global(center_of_mass)
+	var arm := wheel.get_contact_point() - center
+	if arm.length() > 5.0:
+		return 0.0  # машину только что переставили, колесо помнит старую точку
+	var velocity := linear_velocity + angular_velocity.cross(arm)
+	var along := velocity.dot(ahead)
+	var across := velocity.dot(left)
+
+	var share := mass / _wheels.size()
+	var grip := specs.front_grip
+	if rear:
+		grip = specs.rear_grip * lerpf(1.0, specs.drift_grip, _slide)
+	var most := share * GRAVITY * grip
+
+	# вдоль: мотор или тормоз; тормоз не сильнее, чем нужно для остановки
+	var slope := Vector3.DOWN * GRAVITY * share
+	var to_stop := -along * share / delta * 0.5 - slope.dot(ahead)
+	var push := force
+	if locked:
+		push = clampf(to_stop, -most * 0.7, most * 0.7)
+	elif stop > 0.0:
+		push = clampf(to_stop, -stop * share, stop * share)
+
+	# поперёк: чем больше увод, тем сильнее держит шина, пока не сорвётся
+	var slip := atan2(absf(across), maxf(absf(along), 1.0)) / deg_to_rad(specs.slip_angle)
+	var curve := sin(slip * PI * 0.5) if slip < 1.0 else lerpf(1.0, SLIDING_GRIP, smoothstep(1.0, 4.0, slip))
+	var to_hold := -across * share / delta * 0.4 - slope.dot(left)
+	var hold := -signf(across) * minf(most * curve, absf(across) * share / delta * 0.4)
+	hold = lerpf(clampf(to_hold, -most, most), hold, smoothstep(STICK_SPEED * 0.5, STICK_SPEED, absf(along)))
+	# шина, занятая тормозом или тягой, вбок держит хуже
+	hold *= sqrt(1.0 - pow(minf(absf(push) / most, 0.8), 2.0))
+
+	# силу прикладываем почти на высоте центра масс, иначе машина опрокинется
+	arm -= global_basis.y * arm.dot(global_basis.y) * (1.0 - specs.body_roll)
+	apply_force(ahead * push + left * hold, center + arm - global_position)
+	var fast := smoothstep(2.0, 6.0, velocity.length())
+	return fast * maxf(smoothstep(1.3, 3.5, slip) * (1.0 if rear else 0.5), 1.0 if locked else 0.0)
+
+
+## Помогает держать угол. В заносе клавиша поворота разворачивает машину боком, отпущенная
+## выравнивает. Без ручника задняя часть далеко не уходит, даже если резко крутить руль на скорости.
+func _balance(turn: float, drifting: float, delta: float) -> void:
+	var course := atan2(linear_velocity.x, linear_velocity.z)
+	var path := clampf(wrapf(course - _course, -PI, PI) / delta, -3.0, 3.0)
+	_course = course
+	_path = lerpf(_path, path, 1.0 - exp(-12.0 * delta))
+	if absf(linear_velocity.dot(global_basis.z)) < DRIFT_SPEED or not _on_ground(2):
+		return
+	var spin := angular_velocity.dot(global_basis.y)
+	var calm := deg_to_rad(specs.slip_angle) * 0.6
+	var excess := drifting - clampf(drifting, -calm, calm)
+	var grip_help := excess * 30.0 + (_path - spin) * (4.0 if excess != 0.0 else 0.0)
+	var slide_help := (_path + (turn * deg_to_rad(specs.drift_angle) + drifting) * 3.0 - spin) * 9.0
+	var inertia := mass * 1.6  # кг·м², у легковых машин примерно столько
+	apply_torque(global_basis.y * clampf(lerpf(grip_help, slide_help, _slide), -14.0, 14.0) * inertia)
+
+
+func _update_rpm(speed: float, delta: float) -> void:
+	var shaft := absf(speed) / _wheels[2].wheel_radius * specs.final_drive * 60.0 / TAU
+	if shaft * specs.gears[_gear] > specs.shift_rpm and _gear < specs.gears.size() - 1 and speed > 0.0:
+		_gear += 1
+	elif _gear > 0 and shaft * specs.gears[_gear - 1] < specs.shift_rpm * 0.75:
+		_gear -= 1
+	var wanted := maxf(shaft * specs.gears[_gear], specs.idle_rpm * (1.0 + throttle * 0.8))
+	wanted = minf(wanted + _slide * throttle * 900.0, specs.shift_rpm * 1.1)
+	rpm = lerpf(rpm, wanted, 1.0 - exp(-9.0 * delta))
+
+
+func _on_ground(from := 0) -> bool:
+	return _wheels.slice(from).any(func(wheel: VehicleWheel3D) -> bool: return wheel.is_in_contact())
 
 
 ## Остановившуюся пустую машину закрепляет: без игрока рядом у земли под ней нет коллизии.
 func _park(delta: float) -> void:
 	if occupied or freeze:
 		return
-	var grounded := WHEELS.any(func(title: String) -> bool: return (get_node(title) as VehicleWheel3D).is_in_contact())
-	_still = _still + delta if grounded and linear_velocity.length() < 0.05 else 0.0
+	_still = _still + delta if _on_ground() and linear_velocity.length() < 0.05 else 0.0
 	if _still > 0.5:
 		freeze = true
+		skid = 0.0
 
 
 func _process(delta: float) -> void:
@@ -173,14 +310,19 @@ func _process(delta: float) -> void:
 		_hint.text = "E  сесть в машину"
 	elif active and absf(forward_speed()) < EXIT_SPEED:
 		_hint.text = ""
+	for i in 2:
+		_smoke[i].emitting = skid > 0.3 and _wheels[i + 2].is_in_contact()
+		_smoke[i].amount_ratio = clampf(skid, 0.1, 1.0)
 	if not active:
 		return
 	var body := get_global_transform_interpolated()
 	_rig.global_position = body.origin + Vector3.UP * 1.25
 	_arm.spring_length = lerpf(_arm.spring_length, _zoom, 1.0 - exp(-10.0 * delta))
+	var wide := FOV + FOV_SPEED * minf(linear_velocity.length() / 40.0, 1.0)
+	_chase.fov = lerpf(_chase.fov, wide, 1.0 - exp(-3.0 * delta))
 	_look_idle += delta
 	if _look_idle > LOOK_RETURN and absf(forward_speed()) > 2.0:
-		var ahead := body.basis.z * signf(forward_speed())
+		var ahead := linear_velocity  # в заносе видно, куда машина едет, а не куда смотрит нос
 		var ease_out := 1.0 - exp(-3.0 * delta)
 		_rig.rotation.y = lerp_angle(_rig.rotation.y, atan2(-ahead.x, -ahead.z), ease_out)
 		_rig.rotation.x = lerpf(_rig.rotation.x, -0.22, ease_out)
@@ -190,8 +332,8 @@ func _process(delta: float) -> void:
 func _can_enter() -> bool:
 	if occupied or not player or not player.active:
 		return false
-	var at := to_local(player.global_position + Vector3.UP * 0.9) - Vector3(0.0, HALF_SIZE.y, MIDDLE_Z)
-	return (at.abs() - HALF_SIZE).max(Vector3.ZERO).length() < REACH
+	var at := to_local(player.global_position + Vector3.UP * 0.9) - _box.get_center()
+	return (at.abs() - _box.size * 0.5).max(Vector3.ZERO).length() < REACH
 
 
 func _enter() -> void:
@@ -233,7 +375,9 @@ func _exit_place() -> Vector3:
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.3
 	capsule.height = 1.7
-	for side: Vector3 in [Vector3(1.35, 0, 0.1), Vector3(-1.35, 0, 0.1), Vector3(0, 0, -2.8), Vector3(0, 0, 2.4)]:
+	var door := _box.end.x + 0.55
+	for side: Vector3 in [Vector3(door, 0, 0.1), Vector3(-door, 0, 0.1),
+			Vector3(0, 0, _box.position.z - 0.65), Vector3(0, 0, _box.end.z + 0.65)]:
 		var from := to_global(side + Vector3.UP * 1.2)
 		var ray := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 3.0, 1, [get_rid()])
 		var hit := space.intersect_ray(ray)
