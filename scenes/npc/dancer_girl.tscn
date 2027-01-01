@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/npc/dancer_girl.glb" id="2"]
+[ext_resource type="Script" path="res://scripts/npc/npc_dialogue.gd" id="dialogue"]
+
+[sub_resource type="Resource" id="dialogue"]
+script = ExtResource("dialogue")
+title = "София"
+text = "Привет! {Ти кансь?|Как дела?}
+Нравится костюм? Бабушка помогала полосы на подол пришивать.
+{Омурфу!|Красиво!} Я тоже так думаю.
+Артём опять не с той ноги начал. Только ему не говори!
+{Назіс!|Благодарю тебя!} Это если похвалишь.
+{Ола кала кі панда кала!|Пусть всегда будет хорошо!}"
+
+[node name="DancerGirl" instance=ExtResource("1")]
+height = 1.69
+dialogue = SubResource("dialogue")
+walk_stride = 1.41
+
+[node name="Model" parent="Visual" index="0" instance=ExtResource("2")]
