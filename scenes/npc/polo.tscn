@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/npc/polo.glb" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="glass"]
+albedo_color = Color(0.03, 0.03, 0.04, 1)
+roughness = 0.2
+
+[sub_resource type="BoxMesh" id="phone"]
+material = SubResource("glass")
+size = Vector3(0.072, 0.15, 0.009)
+
+[node name="Polo" instance=ExtResource("1")]
+height = 1.76
+walk_stride = 1.41
+speed = 1.2
+lane = 0.0
+side_limit = 0.5
+stop_at_points = true
+busy_time = Vector2(10, 24)
+busy_clips = Array[StringName]([&"Phone", &"Phone", &"Stand"])
+
+[node name="Model" parent="Visual" index="0" instance=ExtResource("2")]
+
+[node name="Hand" type="BoneAttachment3D" parent="Visual/Model/Rig/Skeleton3D" index="1"]
+bone_name = "DEF-hand.R"
+
+[node name="Phone" type="MeshInstance3D" parent="Visual/Model/Rig/Skeleton3D/Hand"]
+transform = Transform3D(0, 0, -1, 0.6, 0.8, 0, 0.8, -0.6, 0, -0.03, 0.088, 0)
+mesh = SubResource("phone")

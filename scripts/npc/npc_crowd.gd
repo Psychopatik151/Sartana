@@ -1,0 +1,143 @@
+class_name NpcCrowd
+extends Node3D
+## Прохожие квартала: знает, где игрок, машины и остановка, и раз в четверть секунды решает,
+## кого обновлять каждый кадр, кого редко, а кого не показывать.
+
+@export var bus_stop_route: Path3D  # путь в координатах остановки, встаёт на ближайшую к нему
+
+const TIER_TIME := 0.25
+
+
+class Vehicle:
+	var body: VehicleBody3D
+	var centre := Vector3(0.0, 0.7, 0.0)
+	var half := Vector3(0.9, 0.8, 2.1)
+	var half_width := 0.9
+	var reach := 2.3
+
+	func _init(vehicle: VehicleBody3D) -> void:
+		body = vehicle
+		var box := AABB()
+		for node in vehicle.find_children("*", "CollisionShape3D", true, false):
+			var shape := node as CollisionShape3D
+			if shape.shape:
+				var part := vehicle.global_transform.affine_inverse() * shape.global_transform \
+						* shape.shape.get_debug_mesh().get_aabb()
+				box = part if box.size == Vector3.ZERO else box.merge(part)
+		if box.size != Vector3.ZERO:
+			centre = box.get_center()
+			half = box.size * 0.5
+			half_width = half.x
+			reach = half.z + absf(centre.z)
+
+	## Достаёт ли кузов до человека, стоящего в точке at.
+	func touches(at: Vector3, height: float, margin: float) -> bool:
+		var p := (body.to_local(at + Vector3.UP * height * 0.5) - centre).abs() - half
+		return p.x < margin and p.z < margin and p.y < height * 0.5
+
+
+var people: Array[Npc] = []
+var cars: Array[Vehicle] = []
+var bodies: Array[RID] = []
+var obstacles := PackedVector2Array()  # все, кого надо обходить: прохожие, игрок, стоящие машины
+var owners: Array[Node] = []
+var player_head := Vector3.INF
+
+var _player: Node3D
+var _terrain: Terrain3D
+var _tier_left := 0.0
+
+
+func _ready() -> void:
+	process_physics_priority = -1  # места людей нужны раньше, чем они пойдут
+	get_tree().node_added.connect(_on_node_added)
+	_start.call_deferred()
+
+
+func _start() -> void:
+	var scene := get_tree().current_scene if get_tree().current_scene else owner
+	_player = get_tree().get_first_node_in_group("player")
+	for node in scene.find_children("*", "Terrain3D", true, false):
+		_terrain = node
+	for node in scene.find_children("*", "VehicleBody3D", true, false):
+		_add_car(node)
+	if _player is CollisionObject3D:
+		bodies.append((_player as CollisionObject3D).get_rid())
+	for node in find_children("*", "AnimatableBody3D", true, false):
+		if node is Npc:
+			people.append(node)
+			bodies.append(node.get_rid())
+	_place_bus_stop(scene)
+	for npc in people:
+		npc.crowd = self
+		npc.setup()
+
+
+func _on_node_added(node: Node) -> void:
+	if node is VehicleBody3D:
+		_add_car.call_deferred(node)
+
+
+func _add_car(node: VehicleBody3D) -> void:
+	if not is_instance_valid(node) or cars.any(func(car: Vehicle) -> bool: return car.body == node):
+		return
+	cars.append(Vehicle.new(node))
+	node.tree_exiting.connect(func() -> void:
+		cars = cars.filter(func(car: Vehicle) -> bool: return car.body != node))
+
+
+## Остановки стоят там, где их поставила сборка улицы, поэтому путь подстраивается под ближайшую.
+func _place_bus_stop(scene: Node) -> void:
+	var stops := scene.find_child("Остановки", true, false)
+	if not stops or not bus_stop_route:
+		return
+	var best := INF
+	var place := bus_stop_route.global_transform
+	for stop: Node3D in stops.get_children():
+		var distance := stop.global_position.distance_to(bus_stop_route.global_position)
+		if distance < best:
+			best = distance
+			place = stop.global_transform
+	if best < 60.0:
+		bus_stop_route.global_transform = place.orthonormalized()
+
+
+func _physics_process(delta: float) -> void:
+	obstacles.clear()
+	owners.clear()
+	player_head = Vector3.INF
+	if _player and _player.visible:  # в машине игрок спрятан
+		player_head = _player.global_position + Vector3.UP * 1.65
+		_add_obstacle(_player, _player.global_position)
+	for npc in people:
+		if npc.tier < 2:
+			_add_obstacle(npc, npc.global_position)
+	for car in cars:
+		if car.body.linear_velocity.length_squared() < 4.0:
+			# стоящую машину обходят как ряд точек вдоль кузова
+			for k: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
+				_add_obstacle(car.body, car.body.to_global(car.centre + Vector3(0.0, 0.0, car.half.z * k)))
+	_tier_left -= delta
+	if _tier_left > 0.0:
+		return
+	_tier_left = TIER_TIME
+	var camera := get_viewport().get_camera_3d()
+	if camera:
+		for npc in people:
+			npc.set_tier(camera.global_position.distance_to(npc.global_position))
+
+
+func _add_obstacle(node: Node, at: Vector3) -> void:
+	obstacles.append(Vector2(at.x, at.z))
+	owners.append(node)
+
+
+func land_height(at: Vector3) -> float:
+	return _terrain.data.get_height(at) if _terrain and _terrain.data else NAN
+
+
+## Никого и никакой машины вплотную, можно вставать.
+func is_free(npc: Npc, margin: float) -> bool:
+	if player_head != Vector3.INF and player_head.distance_to(npc.global_position + Vector3.UP * 1.65) < 0.65:
+		return false
+	return not cars.any(func(car: Vehicle) -> bool: return car.touches(npc.global_position, npc.height, 0.4 + margin))

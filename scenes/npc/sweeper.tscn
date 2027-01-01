@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/npc/sweeper.glb" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.56, 0.42, 0.27, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="straw"]
+albedo_color = Color(0.5, 0.38, 0.2, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="wire"]
+albedo_color = Color(0.25, 0.2, 0.15, 1)
+
+[sub_resource type="CylinderMesh" id="handle"]
+material = SubResource("wood")
+top_radius = 0.013
+bottom_radius = 0.014
+height = 1.1
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="twigs"]
+material = SubResource("straw")
+top_radius = 0.035
+bottom_radius = 0.16
+height = 0.38
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="binding"]
+material = SubResource("wire")
+top_radius = 0.04
+bottom_radius = 0.058
+height = 0.05
+radial_segments = 12
+rings = 1
+
+[node name="Sweeper" node_paths=PackedStringArray("carried") instance=ExtResource("1")]
+height = 1.58
+speed = 0.7
+walk_stride = 0.87
+lane = 0.0
+side_limit = 0.5
+stop_at_points = true
+busy_time = Vector2(14, 26)
+busy_clips = Array[StringName]([&"Sweep"])
+walk_clip = &"Walk_Old"
+carried = NodePath("Visual/Model/Rig/Skeleton3D/Hand/Broom")
+
+[node name="Model" parent="Visual" index="0" instance=ExtResource("2")]
+
+[node name="Hand" type="BoneAttachment3D" parent="Visual/Model/Rig/Skeleton3D" index="1"]
+bone_name = "DEF-hand.R"
+
+[node name="Broom" type="Node3D" parent="Visual/Model/Rig/Skeleton3D/Hand"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.026, 0.088, 0.004)
+
+[node name="Handle" type="MeshInstance3D" parent="Visual/Model/Rig/Skeleton3D/Hand/Broom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.22, 0)
+mesh = SubResource("handle")
+
+[node name="Twigs" type="MeshInstance3D" parent="Visual/Model/Rig/Skeleton3D/Hand/Broom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.55, 0, -0.83, 0)
+mesh = SubResource("twigs")
+
+[node name="Binding" type="MeshInstance3D" parent="Visual/Model/Rig/Skeleton3D/Hand/Broom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.6, 0, -0.66, 0)
+mesh = SubResource("binding")
