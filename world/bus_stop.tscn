@@ -5,9 +5,8 @@
 [ext_resource type="PackedScene" path="res://world/notice_board.tscn" id="board"]
 
 [ext_resource type="Material" path="res://assets/materials/concrete_old.tres" id="concrete_old"]
-[ext_resource type="Material" path="res://assets/materials/worn_blue.tres" id="worn_blue"]
+[ext_resource type="Material" path="res://assets/materials/worn_blue_rusty.tres" id="worn_blue"]
 [ext_resource type="Material" path="res://assets/materials/worn_metal.tres" id="worn_metal"]
-[ext_resource type="Material" path="res://assets/materials/metal_grey.tres" id="metal_grey"]
 [ext_resource type="Material" path="res://assets/materials/metal_dark.tres" id="metal_dark"]
 [ext_resource type="Material" path="res://assets/materials/wood_light.tres" id="wood_light"]
 [ext_resource type="Material" path="res://assets/materials/concrete.tres" id="concrete"]
@@ -63,15 +62,15 @@ size = Vector3(3.91,1.79,0.038)
 size = Vector3(3.91,1.79,0.038)
 
 [sub_resource type="BoxMesh" id="Bmetal_grey_0038_179_0091"]
-material = ExtResource("metal_grey")
+material = ExtResource("worn_metal")
 size = Vector3(0.038,1.79,0.091)
 
 [sub_resource type="BoxMesh" id="Bmetal_grey_144_0032_227"]
-material = ExtResource("metal_grey")
+material = ExtResource("worn_metal")
 size = Vector3(1.44,0.032,2.27)
 
 [sub_resource type="BoxMesh" id="Bmetal_grey_0055_0048_227"]
-material = ExtResource("metal_grey")
+material = ExtResource("worn_metal")
 size = Vector3(0.055,0.048,2.27)
 
 [sub_resource type="BoxMesh" id="Bworn_blue_1395_0088_007"]
@@ -746,24 +745,12 @@ position = Vector3(-1.997, 2.032, 0.02)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("B21527a_0006_0396_149")
 
-[node name="Title110" type="Label3D" parent="."]
-position = Vector3(-2.004, 2.04, 0.02)
-rotation = Vector3(0, -1.5707963267948966, 0)
-text = "САРТАНА"
-font_size = 64
-pixel_size = 0.0029
-modulate = Color(0.98, 0.95, 0.81, 1)
-outline_size = 0
-double_sided = false
-visibility_range_end = 48.0
-cast_shadow = 0
-
 [node name="Notice111" type="Label3D" parent="."]
 position = Vector3(-2.005, 1.425, 0.02)
 rotation = Vector3(0, -1.5707963267948966, 0)
-text = "ЛІТО\n2021"
+text = "ЗУПИНКА\nАВТОБУСА"
 font_size = 64
-pixel_size = 0.0031
+pixel_size = 0.00285
 modulate = Color(0.105, 0.245, 0.36, 1)
 outline_size = 0
 double_sided = false
@@ -790,24 +777,12 @@ position = Vector3(-1.943, 2.032, 0.02)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("B21527a_0006_0396_149")
 
-[node name="Title116" type="Label3D" parent="."]
-position = Vector3(-1.936, 2.04, 0.02)
-rotation = Vector3(0, 1.5707963267948966, 0)
-text = "САРТАНА"
-font_size = 64
-pixel_size = 0.0029
-modulate = Color(0.98, 0.95, 0.81, 1)
-outline_size = 0
-double_sided = false
-visibility_range_end = 48.0
-cast_shadow = 0
-
 [node name="Notice117" type="Label3D" parent="."]
 position = Vector3(-1.935, 1.425, 0.02)
 rotation = Vector3(0, 1.5707963267948966, 0)
-text = "ЛІТО\n2021"
+text = "ЗУПИНКА\nАВТОБУСА"
 font_size = 64
-pixel_size = 0.0031
+pixel_size = 0.00285
 modulate = Color(0.105, 0.245, 0.36, 1)
 outline_size = 0
 double_sided = false
@@ -874,24 +849,12 @@ position = Vector3(1.943, 2.032, 0.02)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("B21527a_0006_0396_149")
 
-[node name="Title130" type="Label3D" parent="."]
-position = Vector3(1.936, 2.04, 0.02)
-rotation = Vector3(0, -1.5707963267948966, 0)
-text = "ШКОЛА № 8"
-font_size = 64
-pixel_size = 0.0029
-modulate = Color(0.98, 0.95, 0.81, 1)
-outline_size = 0
-double_sided = false
-visibility_range_end = 48.0
-cast_shadow = 0
-
 [node name="Notice131" type="Label3D" parent="."]
 position = Vector3(1.935, 1.425, 0.02)
 rotation = Vector3(0, -1.5707963267948966, 0)
 text = "ЗУПИНКА\nАВТОБУСА"
 font_size = 64
-pixel_size = 0.0031
+pixel_size = 0.00285
 modulate = Color(0.105, 0.245, 0.36, 1)
 outline_size = 0
 double_sided = false
@@ -918,24 +881,12 @@ position = Vector3(1.997, 2.032, 0.02)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("B21527a_0006_0396_149")
 
-[node name="Title136" type="Label3D" parent="."]
-position = Vector3(2.004, 2.04, 0.02)
-rotation = Vector3(0, 1.5707963267948966, 0)
-text = "ШКОЛА № 8"
-font_size = 64
-pixel_size = 0.0029
-modulate = Color(0.98, 0.95, 0.81, 1)
-outline_size = 0
-double_sided = false
-visibility_range_end = 48.0
-cast_shadow = 0
-
 [node name="Notice137" type="Label3D" parent="."]
 position = Vector3(2.005, 1.425, 0.02)
 rotation = Vector3(0, 1.5707963267948966, 0)
 text = "ЗУПИНКА\nАВТОБУСА"
 font_size = 64
-pixel_size = 0.0031
+pixel_size = 0.00285
 modulate = Color(0.105, 0.245, 0.36, 1)
 outline_size = 0
 double_sided = false
