@@ -4,7 +4,8 @@ extends EditorPlugin
 ## и перезапускает редактор, чтобы он прочитал новые файлы.
 ##
 ## Чужие правки не трогает: если обновление задевает изменённые на компьютере файлы,
-## Git ничего не меняет, а плагин показывает, какие файлы мешают.
+## Git ничего не меняет, а плагин показывает, какие файлы мешают. Исключение: файлы .uid и .import,
+## которые Godot создал сам. Их плагин переносит в .git/auto_update_backup и ставит версию из main.
 ## Работает только в Windows и только на ветке main. Для проверки в другой системе
 ## задайте переменную окружения SARTANA_UPDATE=1.
 
@@ -90,18 +91,56 @@ func _update() -> Dictionary:
 	if _call(["diff", "--name-only", "HEAD", "FETCH_HEAD", "--", PLUGIN_BIN]).text != "":
 		return {"problem": "Вышла новая версия с обновлением плагина рельефа. Пока Godot открыт, его файлы заняты.\n\nЗакройте Godot, в GitHub Desktop нажмите Pull origin и откройте проект снова."}
 	var merge := _call(["merge", "--ff-only", "FETCH_HEAD"])
+	var blocked := _blocked_files(merge.text)
+	if merge.code != 0 and _only_generated(blocked):
+		var backup := "%s/.git/auto_update_backup/%s" % [_folder, Time.get_datetime_string_from_system().replace(":", "-")]
+		if _move_files(blocked, _folder, backup):
+			merge = _call(["merge", "--ff-only", "FETCH_HEAD"])
+			if merge.code != 0:
+				_move_files(blocked, backup, _folder)
+				blocked = _blocked_files(merge.text)
 	if merge.code == 0:
 		return {"restart": true}
-	var blocked := PackedStringArray()
-	for line: String in merge.text.split("\n"):
-		if line.begins_with("\t"):
-			blocked.append(line.strip_edges())
 	if blocked.is_empty():
 		return {"problem": "Не получилось установить новую версию.\n\nЗакройте Godot, в GitHub Desktop нажмите Pull origin и откройте проект снова.\n\n" + merge.text}
 	var names := "\n".join(blocked.slice(0, 10))
 	if blocked.size() > 10:
 		names += "\nи ещё %d" % (blocked.size() - 10)
 	return {"problem": "Вышла новая версия, но она меняет файлы, которые вы тоже изменили. Ваши правки целы, я ничего не менял.\n\n%s\n\nЕсли правки нужны, сохраните их в GitHub Desktop кнопкой Commit to main и нажмите Pull origin.\nЕсли не нужны, там же щёлкните по файлу правой кнопкой и выберите Discard changes. Потом откройте проект снова." % names}
+
+
+## Файлы, из-за которых Git отказался обновляться: в его ответе они идут с отступом.
+func _blocked_files(text: String) -> PackedStringArray:
+	var files := PackedStringArray()
+	for line: String in text.split("\n"):
+		if line.begins_with("\t"):
+			files.append(line.strip_edges())
+	return files
+
+
+## Правда, если мешают только .uid и .import, которые Godot создал сам: в Git у пользователя
+## их нет, а в новой версии есть свои. Изменённые файлы из Git сюда не попадают.
+func _only_generated(files: PackedStringArray) -> bool:
+	for file in files:
+		if file.get_extension() not in ["uid", "import"] \
+				or _call(["ls-files", "--", file]).text != "" \
+				or _call(["cat-file", "-e", "FETCH_HEAD:" + file]).code != 0:
+			return false
+	return not files.is_empty()
+
+
+## Переносит файлы из папки в папку, ничего не перезаписывая. Если не вышло, возвращает всё назад.
+func _move_files(files: PackedStringArray, from: String, to: String) -> bool:
+	var moved := PackedStringArray()
+	for file in files:
+		var target := to.path_join(file)
+		DirAccess.make_dir_recursive_absolute(target.get_base_dir())
+		if FileAccess.file_exists(target) or DirAccess.rename_absolute(from.path_join(file), target) != OK:
+			for done in moved:
+				DirAccess.rename_absolute(to.path_join(done), from.path_join(done))
+			return false
+		moved.append(file)
+	return true
 
 
 func _find_git() -> String:
