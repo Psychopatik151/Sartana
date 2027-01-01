@@ -33,6 +33,7 @@
 | `world/main.tscn` | главная сцена |
 | `world/terrain/` | рельеф, 64 куска по 512 × 512 м |
 | `world/street_kurkchi.tscn` | улица у школы: дома, заборы, деревья, столбы |
+| `world/entrance_sign.tscn` | въездной знак «Сартана 1780» с деревьями |
 | `scenes/player.tscn` | персонаж |
 | `assets/models/` | модели `.glb` |
 | `assets/materials/` | общие материалы, цвет можно менять в редакторе |
@@ -73,5 +74,11 @@ python tools/models/build_props.py
 godot --headless --import
 godot --script res://tools/build_street.gd
 ```
+
+## Въездной знак
+
+Стоит на западном въезде, X −1951, Z 664, на обочине улицы Челюскінців. Это предположение: заправка в данных OpenStreetMap не подписана, но здесь у границы посёлка есть площадка с петлёй заезда. Чтобы передвинуть знак, переместите узел `EntranceSign` в `world/main.tscn`.
+
+Форма и цвета сделаны по фото, высота 7 м и оборотная сторона условные. Пересобрать модель: `python tools/models/build_entrance_sign.py`.
 
 Источники данных и лицензии: [CREDITS.md](CREDITS.md).
