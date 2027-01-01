@@ -988,6 +988,18 @@ color.tofile(out / "color.rgb")
 Image.fromarray(color).save(out / "color.png")
 full[Z0 + 2048:Z0 + 2048 + H, X0 + 2048:X0 + 2048 + W] = ground
 np.rint((full + 50) / 200 * 65535).astype("<u2").tofile("raw_data/height_street.r16")
+# выломанная дыра в ограде стадиона: две секции и проём в стене заменяет модель из world/stadium_strip.tscn
+HOLE, HOLE_WIDTH = (465.065, 370.5), 1.7
+pieces["props/fence_school"] = [r for r in pieces["props/fence_school"]
+                                if math.dist((r[0] + math.cos(r[3]), r[2] - math.sin(r[3])), HOLE) > 1.3]
+for w in walls:
+    for side in (-1, 1):
+        end = w[0] + side * math.cos(w[3]) * w[4] / 2, w[2] - side * math.sin(w[3]) * w[4] / 2
+        if math.dist(end, HOLE) < .3:
+            w[0] = round(w[0] - side * math.cos(w[3]) * HOLE_WIDTH / 4, 3)
+            w[2] = round(w[2] + side * math.sin(w[3]) * HOLE_WIDTH / 4, 3)
+            w[4] = round(w[4] - HOLE_WIDTH / 2, 3)
+
 json.dump({"rect": [X0, Z0, W, H], "items": items, "multi": pieces, "walls": walls},
           open("tools/street_layout.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 Path("assets/models/roads").mkdir(parents=True, exist_ok=True)
