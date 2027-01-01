@@ -54,6 +54,7 @@
 | `world/stadium_strip.tscn` | выломанная дыра в южной ограде стадиона (X 465, Z 370) и деревья с травой между оградой и тротуаром. Дерево или куст можно двигать в редакторе, пересобрать всё: `godot --script res://tools/build_stadium_strip.gd` |
 | `world/school_gate.tscn` | ворота на щебёночной дороге у школы, с 6:00 до 21:00 открыты. Пересобрать: `godot --headless --script res://tools/build_school_gate.gd` |
 | `world/school_toilet.tscn` | старый туалет на замке за школой, за ним бетонный блок и рюкзаки. Школьники стоят в `world/npc_kurkchi.tscn`, деревья в `world/school_green.tscn` |
+| `world/school_moped.tscn` | мопед трудовика и канистра у северной задней двери школы. Модель: `python3 tools/models/build_moped.py` |
 | `world/football_pitch.tscn` | футбольная площадка с искусственным газоном у беговой дорожки, асфальт с бордюром вокруг неё, два дерева и трава рядом |
 | `world/stadium.tscn` | старый асфальт с бордюром на беговой дорожке у школы и рваные сетки на её больших воротах |
 | `world/entrance_sign.tscn` | въездной знак «Сартана 1780» с деревьями |
@@ -67,6 +68,8 @@
 | `addons/auto_update/` | автообновление при открытии проекта |
 | `addons/safe_collisions/` | не даёт Godot вылетать при открытии карты: формы столкновений видны только у выбранного объекта |
 | `addons/terrain_3d/` | плагин, руками не менять |
+
+Насколько облезлые стены школы, задают `wear` и `front_wear` (доля износа у главного фасада) в `assets/materials/school_beige.tres` и `school_plinth.tres`. Подтёки, трещины и пятна кирпича это наклейки в модели: их число меняется в `tools/models/build_school.py` (`bricks`, `patches`, `old`), рисунок в `tools/models/make_school_wear.py`.
 
 ## День и ночь
 

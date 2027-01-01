@@ -27,6 +27,7 @@
 
 [ext_resource type="PackedScene" path="res://world/school_plaque.tscn" id="15_plaque"]
 [ext_resource type="PackedScene" path="res://world/open_lot.tscn" id="20_lot"]
+[ext_resource type="PackedScene" path="res://world/school_moped.tscn" id="16_moped"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.29, 0.5, 0.78, 1)
@@ -97,6 +98,8 @@ rotation = Vector3(0, -1.2501, 0)
 time = NodePath("../DayCycle")
 
 [node name="SchoolToilet" parent="." instance=ExtResource("12_toilet")]
+
+[node name="SchoolMoped" parent="." instance=ExtResource("16_moped")]
 
 [node name="StadiumStrip" parent="." instance=ExtResource("14_strip")]
 
