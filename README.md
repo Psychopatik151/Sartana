@@ -45,12 +45,13 @@
 | `world/street_kurkchi.tscn` | улица у школы: дома, заборы, деревья, столбы |
 | `world/tractor_yard.tscn` | двор за школой: тракторы МТЗ-80, бетонный забор и ворота. Забор со стороны школы слит в куски, его линия задана в `tools/build_tractor_yard.gd`. Створки можно повернуть в редакторе |
 | `world/school_playground.tscn` | турники, детская площадка и скамейки у школы |
-| `world/school_road.tscn` | щебёночная дорога с травой вокруг школы и дорожки из плитки у музея. Сколько травы, задаёт `grass` в `assets/materials/gravel_grass.tres` |
+| `world/school_road.tscn` | дороги у школы №8: асфальт с бордюром за школой, асфальтовая дорожка с бордюром вдоль стен, щебень с травой по бокам и дорожки из плитки у музея. Собирает `tools/build_gravel_road.gd`, размеры асфальта и бордюра в начале `tools/school_asphalt.gd`, сколько травы, задаёт `grass` в `assets/materials/gravel_grass.tres` |
 | `world/school_green.tscn` | деревья, кусты и трава за школой и деревья у скамеек возле беговой дорожки. Дерево или куст можно двигать в редакторе, пересобрать всё: `godot --script res://tools/build_school_green.gd` |
 | `world/school_gate.tscn` | ворота на щебёночной дороге у школы, с 6:00 до 21:00 открыты. Пересобрать: `godot --headless --script res://tools/build_school_gate.gd` |
 | `world/shop.tscn` | магазин через дорогу от ворот школы. Текст вывески меняется у узлов `Название` и `Подпись`: **Mesh → Text** |
 | `world/school_toilet.tscn` | старый туалет на замке за школой, за ним бетонный блок и рюкзаки. Школьники стоят в `world/npc_kurkchi.tscn`, деревья в `world/school_green.tscn` |
 | `world/football_pitch.tscn` | футбольная площадка с искусственным газоном у беговой дорожки, асфальт с бордюром вокруг неё, два дерева и трава рядом |
+| `world/stadium.tscn` | разбитый асфальт беговой дорожки у школы и рваные сетки на её больших воротах |
 | `world/entrance_sign.tscn` | въездной знак «Сартана 1780» с деревьями |
 | `world/npc_kurkchi.tscn` | жители у школы, их пути и разговоры |
 | `world/transport.tscn` | велосипеды, где они стоят, и доступ к транспорту. В `main.tscn` её нет, сцену добавляет `scripts/main.gd` |
@@ -234,6 +235,17 @@ python tools/models/make_pitch_textures.py
 python tools/models/build_football_pitch.py
 godot --headless --import
 godot --script res://tools/build_football_pitch.gd     # без --headless, иначе трава будет пустой
+```
+
+## Старый стадион
+
+Асфальт лежит поверх рыжей беговой дорожки, нарисованной на земле. Где край, ямы, трещины и трава, записано в картинке `assets/textures/track_wear.png`, её делает `tools/models/make_track_textures.py`. Цвет, силу трещин и зелень можно менять в `assets/materials/asphalt_broken.tres`. Ямы мелкие, герой, велосипед и машина в них не застревают. Сами ворота лежат в `world/street_kurkchi.tscn`, сетки отдельно: если передвинуть ворота, сцену нужно пересобрать.
+
+```
+python tools/models/make_track_textures.py
+python tools/models/build_football_pitch.py net_torn_a net_torn_b
+godot --headless --import
+godot --script res://tools/build_stadium.gd     # без --headless, иначе трава будет пустой
 ```
 
 ## Въездной знак
