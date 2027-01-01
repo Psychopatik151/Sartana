@@ -151,15 +151,15 @@ def sit_base(a, breath):
     p = a.copy(); q = src('Sitting_Idle_Loop', 0); p.hips = q.hips * [0, 1, 1]; p.loc['hips'] = q.loc['hips']; spine(p, 1.2 * breath - 3, 0, 2 - breath); return legs(p, SEAT, 6, .10)
 
 
-def lap(p, sd, s, dx=0):
+def lap(p, sd, s, dx=0, lift=0):
     """ладонь лежит на бедре"""
-    k = p.p('shin.' + sd); h = p.p('thigh.' + sd); c = h + (k - h) * .60; w = c + [-s * .01 + dx, .098, -.07]
+    k = p.p('shin.' + sd); h = p.p('thigh.' + sd); c = h + (k - h) * .60; w = c + [-s * .01 + dx, .098 + lift, -.07]
     y = unit([-s * .30, -.16, 1]); x = np.array([0, s * -1., 0]); x = unit(x - y * (x @ y)); p.ik('upper_arm.' + sd, 'forearm.' + sd, 'hand.' + sd, w, (s * .55, -.5, -1), R.from_matrix(np.stack([x, y, np.cross(x, y)], 1))); fingers(p, .22, sd)
 
 
-def sit(u):
+def sit(u, lift=0):
     b = np.sin(u * 2 * np.pi); p = sit_base(src('Sitting_Idle_Loop', 0), b)
-    for sd, s in SIDES: lap(p, sd, s)
+    for sd, s in SIDES: lap(p, sd, s, lift=lift)
     return p
 
 
@@ -196,6 +196,35 @@ def phone(u):
 
 
 clip('Phone', 5, phone)
+
+
+# ---------- сигарета
+SMOKER, LIPS = .008, np.array([-.010, 1.588, .121])  # сдвиг плеч (narrow) у тех, кто курит, и губы в позе покоя
+CIG, CURL = .030, .30  # от губ до пальцев вдоль сигареты, сгиб пальцев
+WIDE = {b: REST[PAR[b]].inv().apply(POS[b] + [(NARROW - SMOKER) * (1 if b.endswith('.L') else -1), 0, 0] - POS[PAR[b]]) for b in ('upper_arm.L', 'upper_arm.R')}
+RIGHT = lambda b: b.endswith('.R') and b.startswith(ARM)
+
+
+def gap(p):
+    """место между указательным и средним пальцами, в координатах кисти"""
+    a = [p.p('f_%s.0%d.R' % (f, k)) for f in ('index', 'middle') for k in (2, 3)]; return p.g('hand.R').inv().apply(np.mean(a, 0) - p.p('hand.R'))
+
+
+def to_lips(p):
+    """кисть у рта, ладонью к лицу, сигарета между пальцами"""
+    q = fingers(p.copy(), CURL, 'R'); h = q.p('head') + (q.g('head') * REST['head'].inv()).apply(LIPS - POS['head']); face = q.g('head') * REST['head'].inv()
+    x = unit([-.10, .0, 1]); y = np.array([.80, .60, 0]); y = unit(y - x * (x @ y)); H = face * R.from_matrix(np.stack([x, y, np.cross(x, y)], 1)); w = h + H.apply([CIG, 0, 0] - gap(q))
+    INFO['Smoke промах руки'] = max(q.ik('upper_arm.R', 'forearm.R', 'hand.R', w, (-.55, -1, .1), H), INFO.get('Smoke промах руки', 0)); return q
+
+
+def smoke(u, base):
+    """две затяжки за цикл. Когда рука у рта, Npc не даёт голове поворачиваться: DRAG в npc.gd"""
+    keep = {b: OFF[b] for b in WIDE}; OFF.update(WIDE); v = u * 2 % 1; k = ease((v - .12) / .14) * (1 - ease((v - .42) / .16)); up = np.exp(-((v - .68) / .09) ** 2)
+    p = fingers(base(u), CURL, 'R'); p.turn('neck', rx(-4 * up)); p.turn('head', rx(3 * k - 9 * up)); tap = np.exp(-((v - .93) / .03) ** 2); p.turn('hand.R', rx(-14 * tap))
+    p = mix(p, to_lips(p), k, RIGHT); INFO['Smoke'] = prop(p, p.p('hand.R') + p.g('hand.R').apply(gap(p)), p.g('hand.R')); OFF.update(keep); return p
+
+
+clip('Smoke', 14, lambda u: smoke(u, lambda u: stand(u * 3))); clip('Sit_Smoke', 14, lambda u: smoke(u, lambda u: sit(u * 3, .03)))
 
 
 # ---------- метла

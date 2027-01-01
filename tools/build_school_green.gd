@@ -22,11 +22,16 @@ const TO := 86.0
 
 ## Деревья газона: модель, S, U, размер.
 const TREES := [
-	["tree_acacia", 13.0, 17.0, 0.95], ["tree_apricot", 12.0, 8.5, 1.0], ["tree_cherry", 26.5, 17.5, 1.1],
+	["tree_acacia", 11.6, 12.7, 1.0], ["tree_apricot", 12.0, 8.5, 1.0], ["tree_cherry", 26.5, 11.5, 1.1],
 	["tree_walnut", 32.5, 11.0, 0.85], ["tree_apricot", 41.0, 17.5, 1.1], ["tree_cherry", 43.0, 8.0, 1.0],
 	["tree_acacia", 51.5, 14.0, 0.9], ["tree_apricot", 58.5, 8.5, 0.95], ["tree_walnut", 63.5, 16.0, 0.8],
 	["tree_cherry", 69.0, 9.0, 1.15], ["tree_acacia", 75.5, 16.0, 0.85],
 ]
+## Большие деревья у бетонного блока за туалетом: вместе с первой акацией накрывают его тенью.
+const SMOKE_TREES := [["tree_walnut", 8.9, 21.3, 0.95]]
+## Туалет и блок из tools/build_school_toilet.gd: там трава вытоптана. Середина S, U и половина размера.
+const TOILET := [Vector2(16.0, 17.0), Vector2(1.8, 2.0)]
+const BLOCK := Vector2(11.4, 17.3)
 ## Группы кустов: S, U, сколько.
 const BUSHES := [[16.0, 13.0, 3], [27.0, 7.0, 4], [35.5, 18.0, 3], [38.0, 7.0, 3], [47.0, 18.0, 3], [51.0, 7.0, 4], [57.0, 15.5, 3], [64.5, 7.0, 3], [70.0, 17.0, 3], [75.0, 7.0, 3]]
 ## Деревья у скамеек: модель, X, Z, размер.
@@ -57,6 +62,10 @@ func _initialize() -> void:
 	_add(root, root, trees, "Деревья")
 	for t: Array in TREES:
 		_plant(root, trees, t[0], _map(t[1], t[2]), t[3], "Дерево")
+	var smoke := Node3D.new()
+	_add(root, root, smoke, "ДеревьяУКурилки")
+	for t: Array in SMOKE_TREES:
+		_plant(root, smoke, t[0], _map(t[1], t[2]), t[3], "Дерево")
 	var shade := Node3D.new()
 	_add(root, root, shade, "ДеревьяУСкамеек")
 	for t: Array in BENCH_TREES:
@@ -103,7 +112,13 @@ func _lush(p: Vector2) -> float:
 	var path := 1e3  # протоптано от дороги к дверям
 	for door: float in DOORS:
 		path = minf(path, absf(s - door + _noise.get_noise_1d(u * 2.0) * 0.8))
-	return smoothstep(0.0, 2.5, edge + _noise.get_noise_2dv(p) * 1.5) * smoothstep(0.5, 1.5, path)
+	var spot := Vector2(s, u)
+	var off: Vector2 = ((spot - TOILET[0]).abs() - TOILET[1]).max(Vector2.ZERO)
+	var worn := smoothstep(0.1, 0.9, off.length())
+	worn *= smoothstep(2.1, 3.6, spot.distance_to(BLOCK) + _noise.get_noise_2dv(p) * 0.8)
+	var round_corner := Geometry2D.get_closest_point_to_segment(spot, Vector2(12.0, 19.9), Vector2(20.0, 20.1))  # обходят туалет
+	worn *= smoothstep(0.25, 0.9, spot.distance_to(round_corner) + _noise.get_noise_2dv(p) * 0.4)
+	return smoothstep(0.0, 2.5, edge + _noise.get_noise_2dv(p) * 1.5) * smoothstep(0.5, 1.5, path) * worn
 
 
 func _lawn() -> Mesh:

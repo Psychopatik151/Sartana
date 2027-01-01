@@ -26,6 +26,10 @@
 [ext_resource type="PackedScene" path="res://scenes/npc/burgundy.tscn" id="burgundy"]
 [ext_resource type="PackedScene" path="res://scenes/npc/beard.tscn" id="beard"]
 [ext_resource type="PackedScene" path="res://scenes/npc/shirt.tscn" id="shirt"]
+[ext_resource type="PackedScene" path="res://scenes/npc/senior_white.tscn" id="senior_white"]
+[ext_resource type="PackedScene" path="res://scenes/npc/senior_tee.tscn" id="senior_tee"]
+[ext_resource type="PackedScene" path="res://scenes/npc/senior_track.tscn" id="senior_track"]
+[ext_resource type="PackedScene" path="res://scenes/npc/senior_girl.tscn" id="senior_girl"]
 
 [sub_resource type="Curve3D" id="walk_far"]
 bake_interval = 0.5
@@ -181,6 +185,22 @@ route = NodePath("../Пути/ТротуарДлинный")
 start = 0.85
 backwards = true
 
+[node name="SeniorWhite" parent="." instance=ExtResource("senior_white")]
+position = Vector3(436.832, 14.708, 225.296)
+rotation = Vector3(0, 0.311, 0)
+
+[node name="SeniorTee" parent="." instance=ExtResource("senior_tee")]
+position = Vector3(437.536, 14.708, 225.070)
+rotation = Vector3(0, 0.311, 0)
+
+[node name="SeniorTrack" parent="." instance=ExtResource("senior_track")]
+position = Vector3(436.748, 14.717, 226.636)
+rotation = Vector3(0, -2.394, 0)
+
+[node name="SeniorGirl" parent="." instance=ExtResource("senior_girl")]
+position = Vector3(438.256, 14.721, 226.099)
+rotation = Vector3(0, 3.016, 0)
+
 [node name="Разговоры" type="Node" parent="."]
 
 [node name="МужикиУБеседки" type="Node" parent="Разговоры" node_paths=PackedStringArray("first", "second")]
@@ -239,3 +259,14 @@ text = "Ещё раз с начала. Раз, два, три!
 Оф, мана! Дай хоть воды попить.
 После выступления попьёшь.
 {Вуй, како!|Ой, беда!} Оно же только в субботу!"
+
+[node name="СтаршиеЗаТуалетом" type="Node" parent="Разговоры" node_paths=PackedStringArray("first", "second")]
+script = ExtResource("talk")
+first = NodePath("../../SeniorTrack")
+second = NodePath("../../SeniorWhite")
+text = "Шухер, кто-то идёт!
+Да это свои. Стой спокойно.
+Ты алгебру сделал?
+Какую алгебру? Там задавали?
+Контрольная на пятом уроке, вообще-то.
+Оф, мана... Ну всё, пойду сдаваться."

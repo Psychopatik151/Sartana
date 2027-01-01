@@ -141,6 +141,25 @@ def dancer_girl(s):  # танцовщица: белое платье с поло
     s.top('weave', 1.085, .20, (.06, .06, .07), sr=.05, loose=.015, neck=(.100, .13), vneck=.235, trims=[(vee(.004, .016), GOLD, .003), (sprig, GOLD, .003), (hem(1.10), GOLD, .003)]); s.shoes(.055, (.80, .78, .74), (.55, .50, .45), w, .40)
 
 
+def senior_white(s):  # старшеклассник: белая школьная рубашка с закатанными рукавами, чёрные брюки, кеды
+    s.hair_shell(.014, .0025); w = (.80, .80, .80); s.top('knit', .90, .47, w, sr=.064, loose=.014, neck=(.083, .112), vneck=.085, collar=POLO, buttons=(1.33, .95, (.62, .62, .64)), trims=[(cuff(.445), (.73, .73, .75), .005)])
+    s.trousers('weave', (.085, .09, .11), cuff=.070, knee=.078, loose=.010); s.shoes(.082, (.10, .10, .11), (.80, .80, .78), (.78, .78, .77), .13)
+
+
+def senior_track(s):  # старшеклассник: тёмно-синяя олимпийка с белым кантом, серые спортивки
+    c = (.11, .19, .42); s.hair_shell(.007, .001); jacket(s, c, [(sleeve(-.018, -.006), WHITE, .003), (sleeve(.006, .018), WHITE, .003)], (.74, .74, .73), .10)
+    s.trousers('weave', (.36, .37, .39), cuff=.064, knee=.080, loose=.012, trims=[(side(-.006, .006), WHITE, .003)]); s.shoes(.085, (.74, .74, .73), (.80, .80, .79), (.10, .10, .11), .14)
+
+
+def senior_tee(s):  # старшеклассник: свободная бордовая футболка, джинсы
+    s.hair_shell(.011, .002); s.top('knit', .865, .44, (.50, .09, .12), sr=.076, loose=.018, neck=(.083, .112), collar=TEE, trims=[(chest(1.21, 1.235), (.76, .74, .68), .003)])
+    s.trousers('weave', (.25, .34, .49), cuff=.074, knee=.084, loose=.012); s.shoes(.085, (.13, .13, .14), (.80, .80, .78), (.78, .78, .77), .14)
+
+
+def senior_girl(s):  # старшеклассница: белая блузка, чёрные брюки, волосы до лопаток
+    s.long_hair(1.30, 1.45); s.top('knit', .92, .46, (.80, .80, .80), sr=.060, loose=.013, neck=(.088, .115), vneck=.03, collar=POLO, buttons=(1.38, .98, (.66, .66, .68))); s.trousers('weave', (.08, .08, .095), ankle=.09, cuff=.056, knee=.068, loose=.008); s.shoes(.060, (.78, .78, .76), (.72, .72, .70))
+
+
 COVER = ([0, 30, 55, 72, 85, 125, 180], [40, 44, 58, 92, 140, 152, 160])
 FO = M + 'universal-female-old-averagemuscle-'; MY = M + 'universal-male-young-averagemuscle-'; MM = M + 'universal-male-young-maxmuscle-'; C = M + 'caucasian-male-young'
 MO = M + 'universal-male-old-averagemuscle-'; CO = M + 'caucasian-male-old'; BELLY = 'stomach/stomach-pregnant-incr'; CAP = ([0, 60, 110, 180], [56, 64, 80, 88])
@@ -150,7 +169,17 @@ GIRL = {M + 'caucasian-female-child': .6, M + 'universal-female-child-averagemus
 MAN = dict(narrow=-.004, legs_skin=(9, 9), smile=.3, rosy=.5)  # смуглые, нос с горбинкой, тёмные глаза и брови
 BARE = dict(arm_skin=.10, legs_skin=(.035, .62))
 LAD = dict(narrow=0, legs_skin=(9, 9), smile=.2)
+TEEN = {C: .85, M + 'caucasian-male-child': .15, M + 'universal-male-child-averagemuscle-averageweight': .15}
+SENIOR = LAD | dict(narrow=.008, smile=.25, bald=-.024, rosy=.55)  # плечи у всех одинаковые: под них подогнана рука с сигаретой, см. SMOKER в build_anims.py
 PEOPLE = {
+    'senior_white': SENIOR | dict(dress=senior_white, skin=(.80, .59, .48), lips=(.70, .45, .40), hair=(.15, .10, .07), brow=(.14, .10, .07), arm_skin=.43,
+        body={**TEEN, MY + 'minweight': .45, MY + 'averageweight': .4, 'head/head-oval': .6, 'nose/nose-hump-incr': .4, 'eyes/#-eye-scale-incr': .2}),
+    'senior_track': SENIOR | dict(dress=senior_track, skin=(.77, .56, .44), lips=(.66, .43, .38), hair=(.08, .06, .05), brow=(.08, .06, .05), arm_skin=.69,
+        body={**TEEN, MY + 'averageweight': .85, 'head/head-square': .4, 'nose/nose-hump-incr': .6, 'nose/nose-scale-horiz-incr': .2, 'chin/chin-width-decr': .2}),
+    'senior_tee': SENIOR | dict(dress=senior_tee, skin=(.83, .63, .52), lips=(.73, .47, .42), hair=(.46, .33, .20), brow=(.38, .27, .17), brow_a=.7, rosy=.8, arm_skin=.40,
+        body={**TEEN, MY + 'averageweight': .5, MY + 'maxweight': .35, 'head/head-round': .5, 'nose/nose-scale-vert-decr': .4, 'eyes/#-eye-scale-incr': .3}),
+    'senior_girl': WOMAN | dict(dress=senior_girl, skin=(.82, .61, .50), lips=(.74, .44, .41), hair=(.22, .14, .09), brow=(.19, .13, .09), arm_skin=.42, legs_skin=(.03, .17), smile=.35,
+        body={CF: .9, M + 'caucasian-female-child': .1, M + 'universal-female-child-averagemuscle-averageweight': .1, FY + 'minweight': .4, FY + 'averageweight': .5, 'eyes/#-eye-scale-incr': .3, 'head/head-oval': .4}),
     'black': LAD | dict(dress=black, bald=-.022, skin=(.80, .60, .49), lips=(.70, .45, .40), hair=(.30, .22, .15), brow=(.26, .19, .13), rosy=.35, stubble=.25, arm_skin=.69,
         body={C: 1, MY + 'averageweight': 1, 'head/head-rectangular': .5, 'nose/nose-scale-vert-incr': .3, 'chin/chin-height-incr': .3, 'eyes/#-eye-scale-incr': .25}),
     'olive': LAD | dict(dress=olive, bald=-.020, skin=(.79, .58, .47), lips=(.68, .44, .39), hair=(.42, .33, .25), brow=(.33, .25, .18), brow_a=.7, rosy=.45, stubble=.4, arm_skin=.69, covered=None,
