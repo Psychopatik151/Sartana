@@ -109,7 +109,7 @@ SOLID = {
     "school_beige": ("plaster", 3, "#bda992", .95, 0), "school_plinth": ("plaster", 3, "#86372b", .95, 0),
     "school_maroon": ("plaster", 3, "#713527", .95, 0), "school_slate": ("slate", 1.2, "#aaa499", .95, 0),
     "school_roof_hall": ("slate", 1.2, "#85503f", .95, 0), "brick_yellow": ("brick", 1, "#c69a4c", .95, 0),
-    "brick_cream": ("brick", 1, "#cfc1a3", .95, 0),
+    "brick_cream": ("brick", 1, "#cfc1a3", .95, 0), "museum_roof": ("slate", 1.2, "#4d1218", .95, 0),
     "flag_blue": ("plain", 2, "#2c62b5", .8, 0), "flag_yellow": ("plain", 2, "#f0c52e", .8, 0),
     "gravel": ("asphalt", 1.5, "#9b9180", 1, 0), "bark": ("bark", 1, "#6e5b49", 1, 0),
     "paint_teal": ("plain", 2, "#2f9489", .55, 0), "sand": ("asphalt", 1.5, "#d3bb8a", 1, 0),
