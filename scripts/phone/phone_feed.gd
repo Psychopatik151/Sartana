@@ -1,6 +1,6 @@
 class_name PhoneFeed
 extends Control
-## Лента «Забора» на экране телефона: записи одна под другой, выбранная встаёт под шапку.
+## Лента «Сартаграма» на экране телефона: записи одна под другой, выбранная встаёт под шапку.
 
 const HEADER := 52.0
 const INK := Color(0.13, 0.13, 0.16)
@@ -65,11 +65,11 @@ func _add_header() -> void:
 	var icon := PhoneIcon.make("fence", 32.0)
 	icon.position = Vector2(14, 8)
 	bar.add_child(icon)
-	var title := PhoneScreen.label("Забор", 23, INK)
+	var title := PhoneScreen.label("Сартаграм", 23, INK)
 	title.position = Vector2(54, 8)
 	bar.add_child(title)
 	var motto := PhoneScreen.label("всё, что пишут соседи", 13, GREY)
-	motto.position = Vector2(132, 17)
+	motto.position = Vector2(190, 17)
 	bar.add_child(motto)
 
 

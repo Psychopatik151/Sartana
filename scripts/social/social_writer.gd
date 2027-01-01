@@ -1,6 +1,6 @@
 class_name SocialWriter
 extends RefCounted
-## Складывает тексты «Забора» из заготовок SocialPhrases. Строка не повторится, пока не пройдут все остальные
+## Складывает тексты «Сартаграма» из заготовок SocialPhrases. Строка не повторится, пока не пройдут все остальные
 ## из того же списка, а слова внутри каждый раз другие.
 
 const LATIN := {
@@ -63,7 +63,7 @@ func _word(key: String, facts: Dictionary) -> String:
 		return take(SocialPhrases.SLOTS[key])
 	if SocialPhrases.FORMS.has(key):
 		return take(SocialPhrases.FORMS[key])
-	push_warning("Забор: нет слова {%s}" % key)
+	push_warning("Сартаграм: нет слова {%s}" % key)
 	return ""
 
 

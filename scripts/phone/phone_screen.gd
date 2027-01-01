@@ -4,7 +4,7 @@ extends Control
 
 const SIZE := Vector2(356, 740)
 const STATUS := 34.0
-const APPS: Array[Array] = [["fence", "Забор"], ["camera", "Камера"], ["contacts", "Контакты"], ["photos", "Фото"]]
+const APPS: Array[Array] = [["fence", "Сартаграм"], ["camera", "Камера"], ["contacts", "Контакты"], ["photos", "Фото"]]
 const COLUMNS := 3  # фотографий в ряду
 
 var network: SocialNetwork
@@ -244,7 +244,7 @@ func _show_photos() -> void:
 		child.queue_free()
 	var album := network.album
 	_big.texture = album[photo] if photo < album.size() else null
-	_note.text = "Enter или левая кнопка: выложить на «Забор»" if not album.is_empty() \
+	_note.text = "Enter или левая кнопка: выложить в «Сартаграм»" if not album.is_empty() \
 			else "Здесь пусто. Откройте камеру и снимите что-нибудь."
 	var side := (SIZE.x - 8.0) / COLUMNS
 	for i in album.size():

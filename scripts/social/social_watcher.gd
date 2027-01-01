@@ -39,6 +39,8 @@ func _physics_process(delta: float) -> void:
 		if npc.state == was:
 			continue
 		if npc.state == Npc.State.FALL:
+			if npc.get("fall_cause") == &"fight":  # о драке сообщают отдельно
+				continue
 			_report(&"hit", npc)
 		elif npc.state == Npc.State.DODGE and randf() < 0.5:
 			_report(&"dodge", npc)
@@ -73,7 +75,7 @@ func _watch_car(body: VehicleBody3D, delta: float) -> void:
 	var speed := body.linear_velocity
 	var before: Vector3 = _speeds.get(body, speed)
 	_speeds[body] = speed
-	if not body.get("occupied"):
+	if not body.get("occupied") or body.is_in_group(&"yablochko"):  # об авариях Яблочка сообщает он сам
 		return
 	var now := Time.get_ticks_msec()
 	# касание физика иногда сообщает на шаг раньше или позже, чем падает скорость
@@ -82,7 +84,7 @@ func _watch_car(body: VehicleBody3D, delta: float) -> void:
 		if other is Node3D and not other is Npc and not other is Terrain3D and not _is_ground(other):
 			hit.node = other
 			hit.touched = now
-	if ((before - speed) * Vector3(1, 0, 1)).length() > IMPACT:
+	if before.length() > IMPACT and ((before - speed) * Vector3(1, 0, 1)).length() > IMPACT:
 		hit.struck = now
 		hit.speed = before.length()
 	if hit.touched > 0 and hit.struck > 0 and absi(hit.touched - hit.struck) < 60 and is_instance_valid(hit.node):

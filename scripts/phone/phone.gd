@@ -277,11 +277,11 @@ func _move_body(out: bool) -> void:
 
 
 func _on_posted(post: SocialPost) -> void:
-	if not post.about_hero:
+	if not post.news:
 		return
 	_play(tone)
 	if not is_open:
-		_say("Забор: " + post.author, post.text)
+		_say("Сартаграм: " + post.author, post.text)
 
 
 func _say(title: String, text: String) -> void:

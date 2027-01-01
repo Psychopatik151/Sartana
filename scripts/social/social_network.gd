@@ -1,10 +1,11 @@
 class_name SocialNetwork
 extends Node
-## Соцсеть «Забор»: жители сами пишут о своём и о том, что натворил герой. Всё сочиняется в игре, без интернета.
+## Соцсеть «Сартаграм»: жители сами пишут о своём и о том, что натворил герой. Всё сочиняется в игре, без интернета.
 ##
 ## О новом происшествии можно сообщить откуда угодно:
 ## get_tree().call_group("social", "report", &"crash", место, узел)
-## Виды: hit, crash, flip, drift, speed, dodge, bike. Тексты лежат в social_phrases.gd.
+## Виды: hit, crash, flip, drift, speed, dodge, bike, fence_crash (Яблочко въехал в забор, узел это его машина),
+## fight, fight_won, fight_lost (герой подрался, узел это его соперник). Незнакомый вид пропускается. Тексты лежат в social_phrases.gd.
 
 signal posted(post: SocialPost)
 signal changed(post: SocialPost)
@@ -16,12 +17,13 @@ signal removed(post: SocialPost)
 @export var max_photos := 16  # каждая фотография занимает около 1 МБ
 
 const ALBUM := 12  # сколько своих снимков помнит телефон
-const QUIET := {"hit": 5.0, "crash": 14.0, "flip": 40.0, "drift": 75.0, "speed": 120.0, "dodge": 60.0, "bike": 20.0}
-const DELAY := {"hit": 0.45, "crash": 0.25, "flip": 0.3, "drift": 0.0, "speed": 0.0, "dodge": 0.1, "bike": 0.5}
+const QUIET := {"hit": 5.0, "crash": 14.0, "flip": 40.0, "drift": 75.0, "speed": 120.0, "dodge": 60.0, "bike": 20.0, "fence_crash": 20.0, "fight": 15.0, "fight_won": 5.0, "fight_lost": 5.0}
+const DELAY := {"hit": 0.45, "crash": 0.25, "flip": 0.3, "drift": 0.0, "speed": 0.0, "dodge": 0.1, "bike": 0.5, "fence_crash": 0.3, "fight": 0.15, "fight_won": 0.5, "fight_lost": 0.6}
 const TYPING := Vector2(3.0, 7.0)  # с от снимка до записи
 const LINES := {
 	"hit": SocialPhrases.HIT, "crash": SocialPhrases.CRASH, "flip": SocialPhrases.FLIP, "drift": SocialPhrases.DRIFT,
-	"speed": SocialPhrases.SPEED, "dodge": SocialPhrases.DODGE, "bike": SocialPhrases.BIKE,
+	"speed": SocialPhrases.SPEED, "dodge": SocialPhrases.DODGE, "bike": SocialPhrases.BIKE, "fence_crash": SocialPhrases.YABLOCHKO,
+	"fight": SocialPhrases.FIGHT, "fight_won": SocialPhrases.FIGHT_WON, "fight_lost": SocialPhrases.FIGHT_LOST,
 	"selfie": SocialPhrases.SELFIE, "portrait": SocialPhrases.PORTRAIT, "hero": SocialPhrases.HERO,
 	"car": SocialPhrases.CAR, "view": SocialPhrases.VIEW, "mine": SocialPhrases.MINE,
 }
@@ -96,6 +98,8 @@ func report(kind: StringName, place: Vector3, node: Node3D = null, details := {}
 	if not LINES.has(str(kind)) or now < _quiet.get(kind, 0.0):
 		return
 	_quiet[kind] = now + QUIET.get(str(kind), 20.0)
+	if kind == &"fence_crash":
+		details = details.merged({"car": node, "speed": node.linear_velocity.length() if node is VehicleBody3D else 0.0})
 	var facts := _facts(place, details)
 	facts["счёт"] = _count(kind)
 	var skip: Array[RID] = []
@@ -117,7 +121,7 @@ func report(kind: StringName, place: Vector3, node: Node3D = null, details := {}
 		await get_tree().create_timer(DELAY[str(kind)]).timeout
 	if is_instance_valid(node) and node is Npc:
 		place = node.global_position  # за это время отлетел
-	var size := 1.9 if kind == &"hit" else 2.6
+	var size := 1.9 if node is Npc else 2.6
 	var car: Node3D = details.get("car")
 	var focus := place + Vector3.UP * 0.6
 	if is_instance_valid(car):
@@ -128,6 +132,19 @@ func report(kind: StringName, place: Vector3, node: Node3D = null, details := {}
 		_tell(kind, facts, witness, node, null)
 	else:
 		photographer.shoot(view.at, view.fov, func(photo: Texture2D) -> void: _tell(kind, facts, witness, node, photo))
+
+
+## Готовый текст от имени жителя или случайного подписчика. Для событий из других механик, без снимка:
+## get_tree().call_group("social", "tell", "Видел[|а] такое!", npc)
+## В тексте работают пометки из social_phrases.gd. Пауза нужна, чтобы житель успел напечатать.
+func tell(text: String, npc: Npc = null) -> void:
+	await get_tree().create_timer(randf_range(TYPING.x, TYPING.y)).timeout
+	var post := _sign(npc if is_instance_valid(npc) else null)
+	post.text = _writer.fill(text, post.get_meta(&"gender"), _facts(npc.global_position if is_instance_valid(npc) else Vector3.INF))
+	post.fame = randf_range(1.5, 3.0)
+	post.news = true
+	_discuss(post, "any", {}, randi_range(1, 3))
+	_publish(post)
 
 
 func _tell(kind: StringName, facts: Dictionary, witness: Npc, node: Node3D, photo: Texture2D) -> void:
@@ -141,7 +158,7 @@ func _tell(kind: StringName, facts: Dictionary, witness: Npc, node: Node3D, phot
 		post.text += " " + _writer.write(again, post.get_meta(&"gender"), facts)
 	post.photo = photo
 	post.fame = randf_range(2.0, 4.0)
-	post.about_hero = true
+	post.news = true
 	_discuss(post, str(kind), facts, randi_range(2, 3))
 	_publish(post)
 	_next = maxf(_next, 20.0)
@@ -150,7 +167,7 @@ func _tell(kind: StringName, facts: Dictionary, witness: Npc, node: Node3D, phot
 		var answer := _sign(node)
 		answer.text = _writer.write(SocialPhrases.VICTIM, answer.get_meta(&"gender"), facts)
 		answer.fame = 2.0
-		answer.about_hero = true
+		answer.news = true
 		_discuss(answer, "any", facts, randi_range(1, 2))
 		_publish(answer)
 
@@ -186,6 +203,9 @@ func _facts(place := Vector3.INF, details := {}) -> Dictionary:
 		"день": _day.weekday_name().to_lower() if _day else "пятница",
 		"место_события": "на нашей улице",
 	}
+	var car: Node = details.get("car")
+	if car and car.is_in_group(&"yablochko"):
+		facts.merge({"чем": "«четырка» Яблочка", "чем_вин": "«четырку» Яблочка"}, true)
 	var at := Vector2(place.x, place.z)
 	var best := 1.0
 	for row in PLACES:

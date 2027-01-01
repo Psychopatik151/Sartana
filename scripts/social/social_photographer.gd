@@ -37,6 +37,9 @@ func shoot(at: Transform3D, fov: float, done: Callable, layers := CROWD_LAYERS) 
 	if _busy:
 		_queue.append(shoot.bind(at, fov, done, layers))
 		return
+	if DisplayServer.get_name() == "headless":  # проверка без экрана: рисовать нечем
+		done.call_deferred(null)
+		return
 	_busy = true
 	_camera.global_transform = at
 	_camera.fov = fov
