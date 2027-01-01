@@ -61,6 +61,7 @@ func _build_scene(layout: Dictionary) -> void:
 		return not covered.call(t[0], t[2]))
 	layout.walls = layout.walls.filter(func(t: Array) -> bool:
 		return not (covered.call(t[0], t[2]) and (is_equal_approx(t[3], 0.258) or is_equal_approx(t[3], -1.326))))
+	preload("res://tools/museum_fence.gd").apply(layout)
 	var street := Node3D.new()
 	street.name = "StreetKurkchi"
 	_add(street, street, _instance("res://assets/models/roads/street_surface.glb"), "Дорога")

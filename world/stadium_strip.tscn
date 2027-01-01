@@ -1,0 +1,195 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/props/fence_school_broken.glb" id="1_nnbsb"]
+[ext_resource type="ArrayMesh" path="res://world/stadium_strip/lawn.res" id="2_uqs2b"]
+[ext_resource type="PackedScene" path="res://assets/models/vegetation/tree_apricot.glb" id="3_5csgr"]
+[ext_resource type="PackedScene" path="res://assets/models/vegetation/tree_cherry.glb" id="4_dvx4c"]
+[ext_resource type="PackedScene" path="res://assets/models/vegetation/tree_acacia.glb" id="5_kb14i"]
+[ext_resource type="PackedScene" path="res://assets/models/vegetation/tree_walnut.glb" id="6_tlx8f"]
+[ext_resource type="PackedScene" path="res://assets/models/vegetation/bush_a.glb" id="7_wxhy1"]
+[ext_resource type="PackedScene" path="res://assets/models/vegetation/bush_lilac.glb" id="8_0414j"]
+[ext_resource type="MultiMesh" path="res://world/stadium_strip/grass_clump_16_11.res" id="9_pmp5t"]
+[ext_resource type="MultiMesh" path="res://world/stadium_strip/grass_clump_15_11.res" id="10_vohnn"]
+[ext_resource type="MultiMesh" path="res://world/stadium_strip/grass_clump_14_11.res" id="11_ovb0g"]
+[ext_resource type="MultiMesh" path="res://world/stadium_strip/grass_clump_13_11.res" id="12_4eqis"]
+[ext_resource type="MultiMesh" path="res://world/stadium_strip/grass_clump_13_12.res" id="13_m8uop"]
+[ext_resource type="MultiMesh" path="res://world/stadium_strip/grass_clump_12_11.res" id="14_jkec4"]
+[ext_resource type="MultiMesh" path="res://world/stadium_strip/grass_clump_12_12.res" id="15_3hmhv"]
+[ext_resource type="MultiMesh" path="res://world/stadium_strip/weeds_tall_16_11.res" id="16_7ppd8"]
+[ext_resource type="MultiMesh" path="res://world/stadium_strip/weeds_tall_15_11.res" id="17_o5m60"]
+[ext_resource type="MultiMesh" path="res://world/stadium_strip/weeds_tall_14_11.res" id="18_ru3lx"]
+[ext_resource type="MultiMesh" path="res://world/stadium_strip/weeds_tall_13_11.res" id="19_ovemf"]
+[ext_resource type="MultiMesh" path="res://world/stadium_strip/weeds_tall_12_11.res" id="20_w0iwf"]
+
+[node name="StadiumStrip" type="Node3D" unique_id=832790757]
+
+[node name="ВыломаннаяСекция" parent="." unique_id=2049878550 instance=ExtResource("1_nnbsb")]
+transform = Transform3D(-0.97807616, -0.008802922, -0.20806156, -0.008999879, 0.9999595, 0, 0.20805314, 0.0018725288, -0.97811574, 467.02, 13.176, 370.084)
+
+[node name="Газон" type="MeshInstance3D" parent="." unique_id=418172573]
+cast_shadow = 0
+mesh = ExtResource("2_uqs2b")
+
+[node name="Деревья" type="Node3D" parent="." unique_id=1892593604]
+
+[node name="Дерево" parent="Деревья" unique_id=952762381 instance=ExtResource("3_5csgr")]
+transform = Transform3D(0.2324647, 0, -0.9726048, 0, 1, 0, 0.9726048, 0, 0.2324647, 531.5695, 14.022, 359.0095)
+
+[node name="Дерево2" parent="Деревья" unique_id=405103811 instance=ExtResource("4_dvx4c")]
+transform = Transform3D(-0.39098835, 0, -1.0281674, 0, 1.1, 0, 1.0281674, 0, -0.39098835, 523.1931, 14.001, 360.48483)
+
+[node name="Дерево3" parent="Деревья" unique_id=113490190 instance=ExtResource("5_kb14i")]
+transform = Transform3D(-0.7322244, 0, 0.3222537, 0, 0.8, 0, -0.3222537, 0, -0.7322244, 514.026, 13.906, 363.04855)
+
+[node name="Дерево4" parent="Деревья" unique_id=1062589108 instance=ExtResource("3_5csgr")]
+transform = Transform3D(0.8788929, 0, 0.19377084, 0, 0.9, 0, -0.19377084, 0, 0.8788929, 504.6299, 13.769, 364.53635)
+
+[node name="Дерево5" parent="Деревья" unique_id=62744145 instance=ExtResource("6_tlx8f")]
+transform = Transform3D(-0.6486522, 0, -0.041835893, 0, 0.65, 0, 0.041835893, 0, -0.6486522, 494.778, 13.592, 367.24573)
+
+[node name="Дерево6" parent="Деревья" unique_id=1048429128 instance=ExtResource("4_dvx4c")]
+transform = Transform3D(-0.5763079, 0, 0.81723267, 0, 1, 0, -0.81723267, 0, -0.5763079, 485.57758, 13.436, 368.69193)
+
+[node name="Дерево7" parent="Деревья" unique_id=840683828 instance=ExtResource("5_kb14i")]
+transform = Transform3D(0.5294799, 0, 0.5311789, 0, 0.75, 0, -0.5311789, 0, 0.5294799, 477.85675, 13.33, 370.84567)
+
+[node name="Дерево8" parent="Деревья" unique_id=1598425402 instance=ExtResource("3_5csgr")]
+transform = Transform3D(-0.5155193, 0, 0.9147348, 0, 1.05, 0, -0.9147348, 0, -0.5155193, 471.12238, 13.247, 371.86945)
+
+[node name="Дерево9" parent="Деревья" unique_id=1595025233 instance=ExtResource("4_dvx4c")]
+transform = Transform3D(-1.1296093, 0, 0.2155981, 0, 1.15, 0, -0.2155981, 0, -1.1296093, 460.38394, 13.155, 374.25626)
+
+[node name="Дерево10" parent="Деревья" unique_id=1408104488 instance=ExtResource("3_5csgr")]
+transform = Transform3D(-0.5287037, 0, 0.78928596, 0, 0.95, 0, -0.78928596, 0, -0.5287037, 452.44672, 13.114, 376.35382)
+
+[node name="Дерево11" parent="Деревья" unique_id=1805918606 instance=ExtResource("5_kb14i")]
+transform = Transform3D(0.69097847, 0, -0.40317336, 0, 0.8, 0, 0.40317336, 0, 0.69097847, 443.56046, 13.079, 377.83542)
+
+[node name="Дерево12" parent="Деревья" unique_id=191893620 instance=ExtResource("4_dvx4c")]
+transform = Transform3D(0.8793285, 0, -0.57383037, 0, 1.05, 0, 0.57383037, 0, 0.8793285, 433.71695, 13.076, 379.6229)
+
+[node name="Дерево13" parent="Деревья" unique_id=1873679161 instance=ExtResource("6_tlx8f")]
+transform = Transform3D(-0.5982495, 0, -0.045799777, 0, 0.6, 0, 0.045799777, 0, -0.5982495, 424.0399, 13.117, 382.19284)
+
+[node name="Дерево14" parent="Деревья" unique_id=1155767498 instance=ExtResource("3_5csgr")]
+transform = Transform3D(-0.26421395, 0, -0.96446407, 0, 1, 0, 0.96446407, 0, -0.26421395, 413.68652, 13.177, 383.98654)
+
+[node name="Дерево15" parent="Деревья" unique_id=803548403 instance=ExtResource("4_dvx4c")]
+transform = Transform3D(-0.2157208, 0, -1.0786401, 0, 1.1, 0, 1.0786401, 0, -0.2157208, 404.45688, 13.242, 386.2568)
+
+[node name="Кусты" type="Node3D" parent="." unique_id=1936039211]
+
+[node name="Куст" parent="Кусты" unique_id=819114804 instance=ExtResource("7_wxhy1")]
+transform = Transform3D(-0.045359146, 0, -0.8487889, 0, 0.85, 0, 0.8487889, 0, -0.045359146, 527.4282, 14.032, 358.76593)
+
+[node name="Куст2" parent="Кусты" unique_id=250481227 instance=ExtResource("8_0414j")]
+transform = Transform3D(0.058169264, 0, -0.6473919, 0, 0.65, 0, 0.6473919, 0, 0.058169264, 518.24023, 13.965, 361.23184)
+
+[node name="Куст3" parent="Кусты" unique_id=1272390082 instance=ExtResource("7_wxhy1")]
+transform = Transform3D(-0.8114146, 0, -0.38936657, 0, 0.9, 0, 0.38936657, 0, -0.8114146, 508.86493, 13.846, 362.81744)
+
+[node name="Куст4" parent="Кусты" unique_id=781552532 instance=ExtResource("7_wxhy1")]
+transform = Transform3D(-0.1293911, 0, -0.7387543, 0, 0.75, 0, 0.7387543, 0, -0.1293911, 499.78098, 13.683, 365.77243)
+
+[node name="Куст5" parent="Кусты" unique_id=1717824494 instance=ExtResource("8_0414j")]
+transform = Transform3D(-0.18077052, 0, 0.6762559, 0, 0.7, 0, -0.6762559, 0, -0.18077052, 489.8334, 13.505, 367.07083)
+
+[node name="Куст6" parent="Кусты" unique_id=1970806554 instance=ExtResource("7_wxhy1")]
+transform = Transform3D(0.8766706, 0, -0.20358936, 0, 0.9, 0, 0.20358936, 0, 0.8766706, 481.45703, 13.367, 368.54617)
+
+[node name="Куст7" parent="Кусты" unique_id=1762466753 instance=ExtResource("7_wxhy1")]
+transform = Transform3D(-0.7888161, 0, -0.13330121, 0, 0.8, 0, 0.13330121, 0, -0.7888161, 474.12122, 13.269, 370.10684)
+
+[node name="Куст8" parent="Кусты" unique_id=1029179987 instance=ExtResource("8_0414j")]
+transform = Transform3D(0.30423078, 0, -0.6304313, 0, 0.7, 0, 0.6304313, 0, 0.30423078, 456.79413, 13.12, 374.2021)
+
+[node name="Куст9" parent="Кусты" unique_id=724796815 instance=ExtResource("7_wxhy1")]
+transform = Transform3D(-0.8773964, 0, 0.20043828, 0, 0.9, 0, -0.20043828, 0, -0.8773964, 447.75388, 13.075, 375.9209)
+
+[node name="Куст10" parent="Кусты" unique_id=1831955922 instance=ExtResource("7_wxhy1")]
+transform = Transform3D(0.071740605, 0, 0.79677683, 0, 0.8, 0, -0.79677683, 0, 0.071740605, 438.5867, 13.069, 378.48462)
+
+[node name="Куст11" parent="Кусты" unique_id=1594385512 instance=ExtResource("8_0414j")]
+transform = Transform3D(-0.17412935, 0, 0.6262419, 0, 0.65, 0, -0.6262419, 0, -0.17412935, 428.70157, 13.083, 380.07645)
+
+[node name="Куст12" parent="Кусты" unique_id=17191174 instance=ExtResource("7_wxhy1")]
+transform = Transform3D(0.38790834, 0, -0.81211275, 0, 0.9, 0, 0.81211275, 0, 0.38790834, 418.85803, 13.131, 381.86392)
+
+[node name="Куст13" parent="Кусты" unique_id=1504867465 instance=ExtResource("7_wxhy1")]
+transform = Transform3D(0.79415077, 0, 0.096563965, 0, 0.8, 0, -0.096563965, 0, 0.79415077, 408.6295, 13.203, 384.24448)
+
+[node name="Трава" type="Node3D" parent="." unique_id=1168622378]
+
+[node name="Трава_16_11" type="MultiMeshInstance3D" parent="Трава" unique_id=977165977]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 528, 14.040939, 368)
+cast_shadow = 0
+visibility_range_end = 50.0
+multimesh = ExtResource("9_pmp5t")
+
+[node name="Трава_15_11" type="MultiMeshInstance3D" parent="Трава" unique_id=1357098649]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 496, 13.897611, 368)
+cast_shadow = 0
+visibility_range_end = 50.0
+multimesh = ExtResource("10_vohnn")
+
+[node name="Трава_14_11" type="MultiMeshInstance3D" parent="Трава" unique_id=1597149702]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 464, 13.33478, 368)
+cast_shadow = 0
+visibility_range_end = 50.0
+multimesh = ExtResource("11_ovb0g")
+
+[node name="Трава_13_11" type="MultiMeshInstance3D" parent="Трава" unique_id=154446364]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 432, 13.056463, 368)
+cast_shadow = 0
+visibility_range_end = 50.0
+multimesh = ExtResource("12_4eqis")
+
+[node name="Трава_13_12" type="MultiMeshInstance3D" parent="Трава" unique_id=1537713309]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 432, 13.117933, 400)
+cast_shadow = 0
+visibility_range_end = 50.0
+multimesh = ExtResource("13_m8uop")
+
+[node name="Трава_12_11" type="MultiMeshInstance3D" parent="Трава" unique_id=455557170]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 400, 13.144365, 368)
+cast_shadow = 0
+visibility_range_end = 50.0
+multimesh = ExtResource("14_jkec4")
+
+[node name="Трава_12_12" type="MultiMeshInstance3D" parent="Трава" unique_id=270307969]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 400, 13.170804, 400)
+cast_shadow = 0
+visibility_range_end = 50.0
+multimesh = ExtResource("15_3hmhv")
+
+[node name="Бурьян" type="Node3D" parent="." unique_id=1816896823]
+
+[node name="Бурьян_16_11" type="MultiMeshInstance3D" parent="Бурьян" unique_id=1126837430]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 528, 14.043174, 368)
+cast_shadow = 0
+visibility_range_end = 60.0
+multimesh = ExtResource("16_7ppd8")
+
+[node name="Бурьян_15_11" type="MultiMeshInstance3D" parent="Бурьян" unique_id=601086580]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 496, 13.756502, 368)
+cast_shadow = 0
+visibility_range_end = 60.0
+multimesh = ExtResource("17_o5m60")
+
+[node name="Бурьян_14_11" type="MultiMeshInstance3D" parent="Бурьян" unique_id=1716336315]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 464, 13.337299, 368)
+cast_shadow = 0
+visibility_range_end = 60.0
+multimesh = ExtResource("18_ru3lx")
+
+[node name="Бурьян_13_11" type="MultiMeshInstance3D" parent="Бурьян" unique_id=1334257401]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 432, 13.067636, 368)
+cast_shadow = 0
+visibility_range_end = 60.0
+multimesh = ExtResource("19_ovemf")
+
+[node name="Бурьян_12_11" type="MultiMeshInstance3D" parent="Бурьян" unique_id=1949495054]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 400, 13.160962, 368)
+cast_shadow = 0
+visibility_range_end = 60.0
+multimesh = ExtResource("20_w0iwf")
