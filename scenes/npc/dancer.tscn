@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/npc/dancer.glb" id="2"]
+[ext_resource type="Script" path="res://scripts/npc/npc_dialogue.gd" id="dialogue"]
+
+[sub_resource type="Resource" id="dialogue"]
+script = ExtResource("dialogue")
+title = "Артём"
+text = "{Калос урісіт!|Добро пожаловать!}
+Мы из ансамбля, греческие танцы танцуем. Сегодня репетиция в костюмах.
+Сапоги белые, представляешь? После каждого танца отмываю.
+{Ту матьіму ен плушия.|Знания это богатство.} А танец ещё и ноги тренирует.
+Оф, мана, как же жарко в жилете!
+{Кардьака-мас та чоля.|Наши родные степи.} Вот про них и поём.
+{Кало на ешсь!|Всего тебе хорошего!} Приходи на выступление."
+
+[node name="Dancer" instance=ExtResource("1")]
+height = 1.82
+dialogue = SubResource("dialogue")
+walk_stride = 1.41
+
+[node name="Model" parent="Visual" index="0" instance=ExtResource("2")]

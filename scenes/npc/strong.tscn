@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/npc/strong.glb" id="2"]
+[ext_resource type="Script" path="res://scripts/npc/npc_dialogue.gd" id="dialogue"]
+
+[sub_resource type="Resource" id="dialogue"]
+script = ExtResource("dialogue")
+title = "Серёга"
+text = "Здорово. Чего смотришь? Татуировку?
+Это ещё с молодости. Красиво же, {омурфу|красиво}.
+Турники новые поставили, проверяю на прочность. Держат!
+{Баро мі!|Конечно, да!} Сто раз отжимаюсь. В неделю.
+{Йок, пусубу!|Нет, ни в коем случае!} Это если диету предложат.
+{На мі каньсь хасавєть!|Не переживай!} Я только с виду суровый.
+Давай, {уртаху-м|друг мой}, не болей."
+
+[node name="Strong" instance=ExtResource("1")]
+height = 1.84
+dialogue = SubResource("dialogue")
+walk_stride = 1.41
+
+[node name="Model" parent="Visual" index="0" instance=ExtResource("2")]

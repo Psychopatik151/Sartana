@@ -8,6 +8,10 @@
 [ext_resource type="PackedScene" path="res://scenes/npc/black.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://scenes/npc/polo.tscn" id="7"]
 [ext_resource type="Script" path="res://scripts/npc/npc_conversation.gd" id="talk"]
+[ext_resource type="PackedScene" path="res://scenes/npc/grandpa.tscn" id="grandpa"]
+[ext_resource type="PackedScene" path="res://scenes/npc/strong.tscn" id="strong"]
+[ext_resource type="PackedScene" path="res://scenes/npc/dancer.tscn" id="dancer"]
+[ext_resource type="PackedScene" path="res://scenes/npc/dancer_girl.tscn" id="dancer_girl"]
 [ext_resource type="PackedScene" path="res://scenes/npc/uncle.tscn" id="uncle"]
 [ext_resource type="PackedScene" path="res://scenes/npc/vest.tscn" id="vest"]
 [ext_resource type="PackedScene" path="res://scenes/npc/boss.tscn" id="boss"]
@@ -124,7 +128,7 @@ rotation = Vector3(0, -2.099, 0)
 
 [node name="Beige" parent="." instance=ExtResource("beige")]
 position = Vector3(372, 14.3, 285)
-rotation = Vector3(0, -1.900, 0)
+rotation = Vector3(0, -2.404, 0)
 
 [node name="Suit" parent="." instance=ExtResource("suit")]
 position = Vector3(383, 14.3, 296)
@@ -149,6 +153,22 @@ rotation = Vector3(0, -1.966, 0)
 [node name="Burgundy" parent="." instance=ExtResource("burgundy")]
 position = Vector3(385.2, 14.37, 245.5)
 rotation = Vector3(0, 2.622, 0)
+
+[node name="Grandpa" parent="." instance=ExtResource("grandpa")]
+position = Vector3(371.0, 14.3, 283.9)
+rotation = Vector3(0, 0.738, 0)
+
+[node name="Strong" parent="." instance=ExtResource("strong")]
+position = Vector3(455.0, 13.05, 306.4)
+rotation = Vector3(0, 0.450, 0)
+
+[node name="Dancer" parent="." instance=ExtResource("dancer")]
+position = Vector3(375.6, 14.3, 297.2)
+rotation = Vector3(0, 1.138, 0)
+
+[node name="DancerGirl" parent="." instance=ExtResource("dancer_girl")]
+position = Vector3(376.9, 14.3, 297.8)
+rotation = Vector3(0, -2.003, 0)
 
 [node name="Beard" parent="." node_paths=PackedStringArray("route") instance=ExtResource("beard")]
 position = Vector3(356, 14.3, 277)
@@ -200,3 +220,22 @@ text = "Давай в догонялки!
 Мне нельзя, я в платье.
 А мне нельзя, я в рубашке.
 Оф, мана!"
+
+[node name="СоседиУВорот" type="Node" parent="Разговоры" node_paths=PackedStringArray("first", "second")]
+script = ExtResource("talk")
+first = NodePath("../../Grandpa")
+second = NodePath("../../Beige")
+text = "{Ора калі!|Добрый час!} Как здоровье?
+{Галя-галя.|Потихоньку.} А у тебя?
+{Ена юрух.|Так себе.} Колено на дождь ноет.
+Какой дождь, жара стоит! {Ула-па безепса.|Всё надоело.}
+{Ола кала кі панда кала!|Пусть всегда будет хорошо!}"
+
+[node name="ТанцорыНаРепетиции" type="Node" parent="Разговоры" node_paths=PackedStringArray("first", "second")]
+script = ExtResource("talk")
+first = NodePath("../../DancerGirl")
+second = NodePath("../../Dancer")
+text = "Ещё раз с начала. Раз, два, три!
+Оф, мана! Дай хоть воды попить.
+После выступления попьёшь.
+{Вуй, како!|Ой, беда!} Оно же только в субботу!"

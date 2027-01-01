@@ -116,6 +116,31 @@ def suit(s):  # женщина: чёрный костюм, яркая кофта
     s.top('weave', .90, .67, c, sr=.056, loose=.014, neck=(.092, .122), vneck=.24, collar=STAND); s.trousers('weave', c, ankle=.07, cuff=.074, knee=.078, loose=.010); s.shoes(.050, (.07, .07, .08), (.05, .05, .05))
 
 
+def grandpa(s):  # плотный седой мужчина с усами, синяя футболка
+    s.hair_shell(.012, .002); s.beard(0, .0085, chin=False); s.top('knit', .90, .43, (.10, .20, .42), sr=.072, loose=.015, neck=(.083, .112), collar=TEE); s.trousers('weave', (.26, .25, .24), cuff=.086, knee=.096, loose=.013); s.shoes(.078, (.13, .11, .10), (.08, .07, .07), (.16, .16, .17), .14)
+
+
+def strong(s):  # крепкий мужчина: белая майка, тёмные джинсы, узор вокруг плеча
+    s.hair_shell(.008, .001); s.top('knit', .93, .160, (.79, .79, .76), sr=.01, loose=.008, neck=(.108, .150), collar=TEE); s.trousers('weave', (.11, .13, .18), cuff=.082, knee=.092, loose=.012); s.shoes(.085, (.14, .14, .15), (.70, .70, .68), (.15, .15, .16), .14)
+
+
+GOLD = (.78, .58, .18); RED = (.66, .06, .09)
+def vee(a, b): return lambda v, n: [(v[:, 1] - 1.215 - 1.5 * np.abs(v[:, 0])) * -.55 - a, b + (v[:, 1] - 1.215 - 1.5 * np.abs(v[:, 0])) * .55, n[:, 2], .16 - np.abs(v[:, 0]), v[:, 1] - 1.12]  # кант вдоль выреза жилета
+def sprig(v, n): x = np.abs(v[:, 0]); return [.011 - np.abs(np.hypot(x - .085, (v[:, 1] - 1.165) * 1.3) - .026), n[:, 2]]  # вышивка на груди
+
+
+def dancer(s):  # танцор: белая рубаха с широкими рукавами, чёрный жилет с золотом, красный пояс, белые сапоги
+    w = (.80, .80, .78); s.hair_shell(.011, .0015); s.top('knit', .965, .66, w, sr=.060, loose=.008, neck=(.080, .108), collar=STAND, bell=.075)
+    s.top('weave', 1.07, .178, (.06, .06, .07), sr=.01, loose=.026, neck=(.098, .13), vneck=.235, trims=[(vee(.004, .016), GOLD, .003), (sprig, GOLD, .003), (hem(1.085), GOLD, .003)])
+    s.trousers('weave', (.07, .075, .10), ankle=.36, knee=.100, cuff=.095, loose=.014); s.sash(.935, 1.085, RED, .037); s.shoes(.085, w, (.55, .50, .45), w, .44)
+
+
+def dancer_girl(s):  # танцовщица: белое платье с полосами, чёрный жилет с золотом, белый платок
+    w = (.80, .80, .78); s.kerchief('misc'); s.top('knit', 1.04, .62, w, sr=.056, loose=.006, neck=(.085, .112), collar=TEE, bell=.045)
+    s.skirt('knit', 1.085, .24, lambda y: GOLD if .505 < y < .545 or .405 < y < .425 else (.08, .50, .58) if .315 < y < .405 else (.55, .20, .28) if .455 < y < .475 else w, flare=.15, folds=12, n=52)
+    s.top('weave', 1.085, .20, (.06, .06, .07), sr=.05, loose=.015, neck=(.100, .13), vneck=.235, trims=[(vee(.004, .016), GOLD, .003), (sprig, GOLD, .003), (hem(1.10), GOLD, .003)]); s.shoes(.055, (.80, .78, .74), (.55, .50, .45), w, .40)
+
+
 COVER = ([0, 30, 55, 72, 85, 125, 180], [40, 44, 58, 92, 140, 152, 160])
 FO = M + 'universal-female-old-averagemuscle-'; MY = M + 'universal-male-young-averagemuscle-'; MM = M + 'universal-male-young-maxmuscle-'; C = M + 'caucasian-male-young'
 MO = M + 'universal-male-old-averagemuscle-'; CO = M + 'caucasian-male-old'; BELLY = 'stomach/stomach-pregnant-incr'; CAP = ([0, 60, 110, 180], [56, 64, 80, 88])
@@ -162,6 +187,14 @@ PEOPLE = {
         body={CO: .5, C: .5, MO + 'maxweight': .6, MY + 'maxweight': .5, BELLY: .8, 'nose/nose-hump-incr': .5, 'nose/nose-scale-horiz-incr': .4, 'head/head-round': .5, 'neck/neck-double-incr': .9, 'head/head-fat-incr': .9, 'cheek/#-cheek-volume-incr': .6}),
     'suit': WOMAN | dict(dress=suit, skin=(.80, .59, .48), lips=(.72, .26, .30), hair=(.10, .07, .06), brow=(.11, .08, .07), old=.15, arm_skin=.63, legs_skin=(.03, .15),
         body={CF: .9, M + 'caucasian-female-old': .1, FY + 'averageweight': .6, FY + 'maxweight': .4, 'nose/nose-hump-incr': .4, 'head/head-oval': .3}),
+    'grandpa': MAN | dict(dress=grandpa, bald=-.018, skin=(.77, .55, .45), lips=(.62, .40, .35), hair=(.55, .55, .55), brow=(.34, .33, .32), old=.8, rosy=.7, stubble=.1, arm_skin=.39,
+        body={CO: .7, C: .3, MO + 'maxweight': .8, MY + 'maxweight': .3, BELLY: .7, 'nose/nose-scale-horiz-incr': .5, 'head/head-square': .5, 'neck/neck-double-incr': 1, 'head/head-fat-incr': .7, 'cheek/#-cheek-volume-incr': .5}),
+    'strong': MAN | BARE | dict(dress=strong, tattoo=True, arm_low=1.2, legs_skin=(9, 9), bald=-.014, skin=(.79, .57, .46), lips=(.64, .42, .37), hair=(.24, .17, .12), brow=(.22, .16, .11), stubble=.4, smile=.1,
+        body={CO: .2, C: .8, MM + 'maxweight': .9, MM + 'averageweight': .2, BELLY: .25, 'head/head-square': .6, 'nose/nose-scale-horiz-incr': .3, 'neck/neck-scale-horiz-incr': .5}),
+    'dancer': MAN | dict(dress=dancer, bald=-.022, skin=(.70, .49, .37), lips=(.60, .38, .33), hair=(.08, .06, .05), brow=(.08, .06, .05), arm_skin=.60,
+        body={C: 1, MM + 'averageweight': .4, MY + 'averageweight': .6, 'nose/nose-hump-incr': .6, 'head/head-oval': .6}),
+    'dancer_girl': WOMAN | dict(dress=dancer_girl, skin=(.78, .57, .45), lips=(.72, .32, .32), hair=(.12, .08, .06), brow=(.10, .07, .06), arm_skin=.57, covered=COVER, legs_skin=(.03, .45),
+        body={CF: 1, FY + 'averageweight': .6, FY + 'minweight': .4, 'eyes/#-eye-scale-incr': .4, 'head/head-oval': .5}),
     'sweeper': dict(dress=sweeper, narrow=.036, skin=(.78, .58, .47), lips=(.66, .40, .36), hair=(.62, .60, .58), brow=(.50, .45, .41), brow_a=.5, old=1, rosy=.6, covered=COVER, legs_skin=(.27, .45), arm_skin=.37,
         body={M + 'caucasian-female-old': 1, FO + 'averageweight': .65, FO + 'maxweight': .35, 'nose/nose-scale-horiz-incr': .3}),
 }
