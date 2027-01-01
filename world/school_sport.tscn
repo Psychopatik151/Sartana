@@ -1,74 +1,85 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://world/school_sport/court.res" id="1_lra5p"]
-[ext_resource type="Shape3D" path="res://world/school_sport/court_shape.res" id="2_atw3q"]
-[ext_resource type="ArrayMesh" path="res://world/school_sport/court_lines.res" id="3_yfwdt"]
-[ext_resource type="ArrayMesh" path="res://world/school_sport/dirt_bars.res" id="4_bfabq"]
-[ext_resource type="PackedScene" path="res://assets/models/playground/wall_bars.glb" id="5_wbtqk"]
-[ext_resource type="PackedScene" path="res://assets/models/playground/parallel_bars.glb" id="6_da8q7"]
-[ext_resource type="PackedScene" path="res://assets/models/playground/bars_aframe.glb" id="7_tcohl"]
-[ext_resource type="PackedScene" path="res://assets/models/playground/bars_steps.glb" id="8_lutms"]
-[ext_resource type="PackedScene" path="res://assets/models/playground/bars_cluster.glb" id="9_bvwrk"]
-[ext_resource type="PackedScene" path="res://assets/models/playground/press_bench.glb" id="10_gj02i"]
-[ext_resource type="PackedScene" path="res://assets/models/playground/monkey_bars_long.glb" id="11_3ynxw"]
-[ext_resource type="ArrayMesh" path="res://world/school_sport/dirt_net.res" id="12_ca0wa"]
-[ext_resource type="PackedScene" path="res://assets/models/playground/volleyball_net.glb" id="13_t4dq1"]
+[ext_resource type="ArrayMesh" path="res://world/school_sport/court.res" id="1_yfwdt"]
+[ext_resource type="Shape3D" path="res://world/school_sport/court_shape.res" id="2_bfabq"]
+[ext_resource type="ArrayMesh" path="res://world/school_sport/court_lines.res" id="3_wbtqk"]
+[ext_resource type="ArrayMesh" path="res://world/school_sport/court_kerb.res" id="4_da8q7"]
+[ext_resource type="MultiMesh" path="res://world/school_sport/bushes.res" id="5_tcohl"]
+[ext_resource type="ArrayMesh" path="res://world/school_sport/dirt_bars.res" id="6_lutms"]
+[ext_resource type="PackedScene" path="res://assets/models/playground/wall_bars.glb" id="7_bvwrk"]
+[ext_resource type="PackedScene" path="res://assets/models/playground/parallel_bars.glb" id="8_gj02i"]
+[ext_resource type="PackedScene" path="res://assets/models/playground/bars_aframe.glb" id="9_3ynxw"]
+[ext_resource type="PackedScene" path="res://assets/models/playground/bars_steps.glb" id="10_ca0wa"]
+[ext_resource type="PackedScene" path="res://assets/models/playground/bars_cluster.glb" id="11_t4dq1"]
+[ext_resource type="PackedScene" path="res://assets/models/playground/press_bench.glb" id="12_yjfp6"]
+[ext_resource type="PackedScene" path="res://assets/models/playground/monkey_bars_long.glb" id="13_lsb8v"]
+[ext_resource type="ArrayMesh" path="res://world/school_sport/dirt_net.res" id="14_piwbh"]
+[ext_resource type="PackedScene" path="res://assets/models/playground/volleyball_net.glb" id="15_w2gms"]
 
-[node name="SchoolSport" type="Node3D" unique_id=736780711]
+[node name="SchoolSport" type="Node3D" unique_id=1833552542]
 
-[node name="БаскетбольнаяПлощадка" type="Node3D" parent="." unique_id=494110884]
+[node name="БаскетбольнаяПлощадка" type="Node3D" parent="." unique_id=1565934907]
 transform = Transform3D(0.9702827, 0, 0.24197419, 0, 1, 0, -0.24197419, 0, 0.9702827, 401.75, 13.058, 359.85)
 
-[node name="Асфальт" type="MeshInstance3D" parent="БаскетбольнаяПлощадка" unique_id=352341525]
+[node name="Асфальт" type="MeshInstance3D" parent="БаскетбольнаяПлощадка" unique_id=597752455]
 cast_shadow = 0
-mesh = ExtResource("1_lra5p")
+mesh = ExtResource("1_yfwdt")
 
-[node name="Опора" type="StaticBody3D" parent="БаскетбольнаяПлощадка/Асфальт" unique_id=1165286568]
+[node name="Опора" type="StaticBody3D" parent="БаскетбольнаяПлощадка/Асфальт" unique_id=1411920996]
 
-[node name="Форма" type="CollisionShape3D" parent="БаскетбольнаяПлощадка/Асфальт/Опора" unique_id=606487914]
-shape = ExtResource("2_atw3q")
+[node name="Форма" type="CollisionShape3D" parent="БаскетбольнаяПлощадка/Асфальт/Опора" unique_id=464718820]
+shape = ExtResource("2_bfabq")
 
-[node name="Разметка" type="MeshInstance3D" parent="БаскетбольнаяПлощадка" unique_id=164902499]
+[node name="Разметка" type="MeshInstance3D" parent="БаскетбольнаяПлощадка" unique_id=2002092197]
 cast_shadow = 0
 visibility_range_end = 120.0
-mesh = ExtResource("3_yfwdt")
+mesh = ExtResource("3_wbtqk")
 
-[node name="Турники" type="Node3D" parent="." unique_id=959781748]
+[node name="Бордюр" type="MeshInstance3D" parent="БаскетбольнаяПлощадка" unique_id=910384175]
+cast_shadow = 0
+visibility_range_end = 150.0
+mesh = ExtResource("4_da8q7")
+
+[node name="КустыЗаЛавками" type="MultiMeshInstance3D" parent="." unique_id=930260968]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 401.75, 13.058012, 359.85)
+multimesh = ExtResource("5_tcohl")
+
+[node name="Турники" type="Node3D" parent="." unique_id=858582473]
 transform = Transform3D(0.9702827, 0, 0.24197419, 0, 1, 0, -0.24197419, 0, 0.9702827, 419.5, 12.909, 341.5)
 
-[node name="Земля" type="MeshInstance3D" parent="Турники" unique_id=123563202]
+[node name="Земля" type="MeshInstance3D" parent="Турники" unique_id=1507246607]
 cast_shadow = 0
-mesh = ExtResource("4_bfabq")
+mesh = ExtResource("6_lutms")
 
-[node name="ШведскаяСтенка" parent="Турники" unique_id=1192650396 instance=ExtResource("5_wbtqk")]
+[node name="ШведскаяСтенка" parent="Турники" unique_id=1192650396 instance=ExtResource("7_bvwrk")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 6.6, -0.016, -5)
 
-[node name="Брусья" parent="Турники" unique_id=1721758472 instance=ExtResource("6_da8q7")]
+[node name="Брусья" parent="Турники" unique_id=1721758472 instance=ExtResource("8_gj02i")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 5.6, -0.039, 1.2)
 
-[node name="ТурникиЖёлтоЗелёные" parent="Турники" unique_id=1032957124 instance=ExtResource("7_tcohl")]
+[node name="ТурникиЖёлтоЗелёные" parent="Турники" unique_id=1032957124 instance=ExtResource("9_3ynxw")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 1.8, 0.012, -4.8)
 
-[node name="ТурникиСиние" parent="Турники" unique_id=1012088914 instance=ExtResource("8_lutms")]
+[node name="ТурникиСиние" parent="Турники" unique_id=1012088914 instance=ExtResource("10_ca0wa")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 1.2, -0.017, 2.4)
 
-[node name="ТурникиРядами" parent="Турники" unique_id=810669274 instance=ExtResource("9_bvwrk")]
+[node name="ТурникиРядами" parent="Турники" unique_id=810669274 instance=ExtResource("11_t4dq1")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.6, 0.05, -4.4)
 
-[node name="ЛавкаДляПресса" parent="Турники" unique_id=320382898 instance=ExtResource("10_gj02i")]
+[node name="ЛавкаДляПресса" parent="Турники" unique_id=320382898 instance=ExtResource("12_yjfp6")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.9, 0.012, 2.4)
 
-[node name="ЛавкаДляПресса2" parent="Турники" unique_id=908019386 instance=ExtResource("10_gj02i")]
+[node name="ЛавкаДляПресса2" parent="Турники" unique_id=617819643 instance=ExtResource("12_yjfp6")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.7, 0.025, 2.4)
 
-[node name="ТурничнаяЛесенка" parent="Турники" unique_id=1150812549 instance=ExtResource("11_3ynxw")]
+[node name="ТурничнаяЛесенка" parent="Турники" unique_id=1150812549 instance=ExtResource("13_lsb8v")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -8.6, 0.074, -1.6)
 
-[node name="Волейбол" type="Node3D" parent="." unique_id=1305519267]
+[node name="Волейбол" type="Node3D" parent="." unique_id=408185378]
 transform = Transform3D(0.8467235, 0, -0.5320332, 0, 1, 0, 0.5320332, 0, 0.8467235, 397.6, 13.276, 329.6)
 
-[node name="Земля" type="MeshInstance3D" parent="Волейбол" unique_id=1685560069]
+[node name="Земля" type="MeshInstance3D" parent="Волейбол" unique_id=1549042411]
 cast_shadow = 0
-mesh = ExtResource("12_ca0wa")
+mesh = ExtResource("14_piwbh")
 
-[node name="Сетка" parent="Волейбол" unique_id=356593579 instance=ExtResource("13_t4dq1")]
+[node name="Сетка" parent="Волейбол" unique_id=356593579 instance=ExtResource("15_w2gms")]

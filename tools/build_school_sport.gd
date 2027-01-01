@@ -21,6 +21,14 @@ const LIFT := 0.045
 const LINE := 0.06  # толщина линий, нужно для видимости издалека: 2 x 6 см
 const RING := 13.37  # кольца от середины площадки
 
+## Старый побеленный бордюр вокруг асфальта: камни просели, покосились, часть отколота или пропала.
+const STONE := 0.95
+const KERB := Vector2(0.14, 0.15)  # толщина и высота над землёй
+## Кусты за лавками у площадки: узлы лавок в world/school_playground.tscn, высота куста в метрах.
+const BENCHES := ["Скамейка3", "Скамейка4", "Скамейка5"]
+const BUSH_HEIGHT := 0.95
+const BUSH_BACK := 1.45  # от середины лавки до середины кустов
+
 const BARS := Vector2(419.5, 341.5)
 ## Снаряд: имя, модель, X и Z от середины, поворот в градусах, радиус вытоптанного пятна.
 const ITEMS := [
@@ -55,6 +63,10 @@ func _initialize() -> void:
 	shape.shape = _save(asphalt.mesh.create_trimesh_shape(), "court_shape")
 	_add(root, body, shape, "Форма")
 	_mesh(root, court, _lines(court.transform), "court_lines", "Разметка").visibility_range_end = 120.0
+
+	var kerb := _mesh(root, court, _kerb(court.transform), "court_kerb", "Бордюр")
+	kerb.visibility_range_end = 150.0
+	_bushes(root)
 
 	var bars := _site(root, "Турники", BARS, YAW)
 	var spots := ITEMS.map(func(i: Array) -> Vector3: return Vector3(i[2], i[3], i[5]))
@@ -159,6 +171,103 @@ func _stroke(tool: SurfaceTool, place: Transform3D, points: Array) -> void:
 			var q := a.lerp(b, (k + 1) / float(n))
 			var up := LIFT + 0.012
 			_quad(tool, place, [p + side, p - side, q - side, q + side], [up, up, up, up])
+
+
+func _kerb(place: Transform3D) -> Mesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 12
+	var white := _tool("kerb_white")
+	var grey := _tool("kerb_grey")  # с этих камней побелка сошла
+	white.set_smooth_group(-1)
+	grey.set_smooth_group(-1)
+	var half := COURT_HALF + Vector2.ONE * KERB.x / 2.0
+	var corners := [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]
+	for side in 4:
+		var a: Vector2 = corners[side] * half
+		var b: Vector2 = corners[(side + 1) % 4] * half
+		var ahead := (b - a).normalized()
+		var count := roundi(a.distance_to(b) / STONE)
+		for i in count:
+			var luck := rng.randf()
+			if luck < 0.05:  # камень пропал
+				continue
+			var from := a.lerp(b, i / float(count)) + ahead * rng.randf_range(0.005, 0.03)
+			var to := a.lerp(b, (i + 1) / float(count)) - ahead * rng.randf_range(0.005, 0.03)
+			if luck < 0.17:  # отколот с одного конца
+				to = from.lerp(to, rng.randf_range(0.5, 0.8))
+			_stone(grey if rng.randf() < 0.16 else white, place, from, to, rng)
+	grey.generate_normals()
+	white.generate_normals()
+	return grey.commit(white.commit())
+
+
+## Камень со сбитыми кромками: просадка, перекос и наклон у каждого свои.
+func _stone(tool: SurfaceTool, place: Transform3D, from: Vector2, to: Vector2, rng: RandomNumberGenerator) -> void:
+	var ahead := (to - from).normalized()
+	var out := Vector2(ahead.y, -ahead.x)
+	var lean := rng.randf_range(-0.03, 0.035)
+	var sink := rng.randf_range(0.0, 0.035)
+	var v := rng.randf_range(0.0, 4.0)
+	var n := 4
+	var rings: Array = []
+	for k in n + 1:
+		var p := from.lerp(to, k / float(n)) + out * rng.randf_range(-0.006, 0.006)
+		var h := KERB.y - sink + rng.randf_range(-0.014, 0.006) - (rng.randf_range(0.0, 0.05) if k in [0, n] else 0.0)
+		var r := KERB.x / 2.0
+		var ring: Array[Vector3] = []
+		for q: Vector2 in [Vector2(-r, -0.2), Vector2(-r + lean, h - 0.03), Vector2(-r + 0.03 + lean, h), Vector2(r - 0.03 + lean, h), Vector2(r + lean, h - 0.03), Vector2(r, -0.2)]:
+			ring.append(_on_ground(place, p + out * q.x, q.y))
+		rings.append(ring)
+	var w := [0.0, 0.32, 0.36, 0.44, 0.48, 0.8]
+	var step := from.distance_to(to) / n
+	for k in n:
+		for e in 5:
+			_face(tool, [rings[k][e], rings[k][e + 1], rings[k + 1][e + 1], rings[k + 1][e]],
+					[Vector2(v + k * step, w[e]), Vector2(v + k * step, w[e + 1]), Vector2(v + (k + 1) * step, w[e + 1]), Vector2(v + (k + 1) * step, w[e])])
+	for ring: Array in [rings[0], rings[n].duplicate()]:  # торцы
+		if ring != rings[0]:
+			ring.reverse()
+		for k in range(1, 5):
+			_face(tool, [ring[0], ring[k + 1], ring[k]], [Vector2(v, 0), Vector2(v + 0.03 * k, 0.3), Vector2(v + 0.03 * k - 0.03, 0.3)])
+
+
+func _face(tool: SurfaceTool, at: Array, uv: Array) -> void:
+	for k: int in [0, 1, 2, 0, 2, 3] if at.size() == 4 else [0, 1, 2]:
+		tool.set_uv(uv[k])
+		tool.add_vertex(at[k])
+
+
+## Живая изгородь за каждой лавкой, со стороны забора. Место лавок берётся из их сцены.
+func _bushes(root: Node) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4
+	var seats: Node = (load("res://world/school_playground.tscn") as PackedScene).instantiate()
+	var mesh: Mesh = load("res://world/street/mesh_bush_a.res")
+	var middle := Vector3(COURT.x, _height(COURT.x, COURT.y), COURT.y)
+	var list: Array[Transform3D] = []
+	for title: String in BENCHES:
+		var seat: Node3D = seats.get_node("Скамейки/" + title)
+		var at := Vector2(seat.position.x, seat.position.z)
+		var ahead := Vector2(seat.basis.x.x, seat.basis.x.z).normalized()
+		var back := ahead.orthogonal()
+		if back.dot(at - COURT) < 0.0:
+			back = -back
+		for k in 9:
+			var p := at + ahead * ((k - 4) * 0.8 + rng.randf_range(-0.12, 0.12)) + back * (BUSH_BACK + rng.randf_range(-0.08, 0.2))
+			# верхняя четверть модели это редкие листья, глазом куст ниже
+			var s := BUSH_HEIGHT / (mesh.get_aabb().end.y * 0.75) * rng.randf_range(0.88, 1.1)
+			list.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s), Vector3(p.x, _height(p.x, p.y) - 0.02, p.y) - middle))
+	seats.free()
+	var multi := MultiMesh.new()
+	multi.transform_format = MultiMesh.TRANSFORM_3D
+	multi.mesh = mesh
+	multi.instance_count = list.size()
+	for i in list.size():
+		multi.set_instance_transform(i, list[i])
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = _save(multi, "bushes")
+	node.position = middle
+	_add(root, root, node, "КустыЗаЛавками")
 
 
 ## Вытоптанная земля вокруг spots (X, Z, радиус): края тают через прозрачность вершин.
