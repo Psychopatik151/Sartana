@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://scripts/day_cycle.gd" id="12_day"]
 [ext_resource type="PackedScene" path="res://world/school_gate.tscn" id="13_gate"]
 [ext_resource type="PackedScene" path="res://world/school_toilet.tscn" id="12_toilet"]
+[ext_resource type="PackedScene" path="res://world/school_sport.tscn" id="14_sport"]
 [ext_resource type="PackedScene" path="res://world/stadium_strip.tscn" id="14_strip"]
 
 [ext_resource type="PackedScene" path="res://world/school_plaque.tscn" id="15_plaque"]
@@ -84,6 +85,8 @@ rotation = Vector3(0, -1.2501, 0)
 [node name="StreetKurkchi" parent="." instance=ExtResource("4_street")]
 
 [node name="SchoolPlayground" parent="." instance=ExtResource("8_playground")]
+
+[node name="SchoolSport" parent="." instance=ExtResource("14_sport")]
 
 [node name="SchoolRoad" parent="." instance=ExtResource("10_road")]
 
