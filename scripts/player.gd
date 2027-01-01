@@ -1,3 +1,4 @@
+class_name Player
 extends CharacterBody3D
 ## Игрок от третьего лица: WASD или стрелки, Shift бег, Ctrl/Alt шаг, пробел прыжок,
 ## мышь обзор, колесо приближение, Esc отпускает мышь.
@@ -65,6 +66,26 @@ func set_active(on: bool) -> void:
 	_camera.current = on
 	if on and terrain and terrain.has_method("set_camera"):
 		terrain.call("set_camera", _camera)
+
+
+## Прячет персонажа, пока он едет в машине. При выходе возвращает управление.
+func set_riding(on: bool) -> void:
+	visible = not on
+	$CollisionShape3D.disabled = on
+	set_physics_process(not on)
+	set_process(not on)
+	velocity = Vector3.ZERO
+	_speed = 0.0
+	_step_offset = 0.0
+	_climb_left = 0.0
+	_previous_position = global_position
+	set_active(not on)
+
+
+## Поворачивает взгляд и модель вдоль направления.
+func look_along(direction: Vector3) -> void:
+	_pivot.rotation = Vector3(0.0, atan2(-direction.x, -direction.z), 0.0)
+	_model.rotation.y = atan2(direction.x, direction.z)
 
 
 func _unhandled_input(event: InputEvent) -> void:

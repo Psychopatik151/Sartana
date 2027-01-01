@@ -1,0 +1,127 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/car.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/car_2103/car_2103.glb" id="2"]
+
+[ext_resource type="Script" path="res://scripts/car_driver.gd" id="4"]
+
+[sub_resource type="ConvexPolygonShape3D" id="body"]
+points = PackedVector3Array(0.72, 0.24, 1.45, -0.72, 0.24, 1.45, 0.72, 0.24, -1.55, -0.72, 0.24, -1.55, 0.8, 0.42, 1.72, -0.8, 0.42, 1.72, 0.8, 0.42, -2.1, -0.8, 0.42, -2.1, 0.8, 0.6, 1.78, -0.8, 0.6, 1.78, 0.8, 0.62, -2.15, -0.8, 0.62, -2.15, 0.74, 0.78, 1.7, -0.74, 0.78, 1.7, 0.74, 0.88, 0.6, -0.74, 0.88, 0.6, 0.74, 0.86, -2.1, -0.74, 0.86, -2.1)
+
+[sub_resource type="ConvexPolygonShape3D" id="cabin"]
+points = PackedVector3Array(0.72, 0.84, 0.75, -0.72, 0.84, 0.75, 0.72, 0.84, -1.45, -0.72, 0.84, -1.45, 0.56, 1.37, -0.05, -0.56, 1.37, -0.05, 0.56, 1.37, -0.95, -0.56, 1.37, -0.95)
+
+[sub_resource type="SphereShape3D" id="camera_probe"]
+radius = 0.25
+
+[node name="Car2103" type="VehicleBody3D"]
+mass = 1030.0
+center_of_mass_mode = 1
+center_of_mass = Vector3(0, 0.38, 0.05)
+linear_damp_mode = 1
+script = ExtResource("1")
+
+[node name="Model" parent="." instance=ExtResource("2")]
+
+[node name="Driver" type="Node3D" parent="." node_paths=PackedStringArray("steering_wheel")]
+transform = Transform3D(0.88, 0, 0, 0, 0.88, 0, 0, 0, 0.88, 0.32, 0, 0)
+script = ExtResource("4")
+steering_wheel = NodePath("../Model/SteeringWheel")
+
+[node name="BodyShape" type="CollisionShape3D" parent="."]
+shape = SubResource("body")
+
+[node name="CabinShape" type="CollisionShape3D" parent="."]
+shape = SubResource("cabin")
+
+[node name="FL" type="VehicleWheel3D" parent="."]
+position = Vector3(0.707, 0.415, 1.212)
+use_as_steering = true
+wheel_radius = 0.309
+wheel_roll_influence = 0.1
+wheel_rest_length = 0.16
+wheel_friction_slip = 1.55
+suspension_travel = 0.14
+suspension_stiffness = 48.0
+suspension_max_force = 16000.0
+damping_compression = 2.6
+damping_relaxation = 4.2
+
+[node name="FR" type="VehicleWheel3D" parent="."]
+position = Vector3(-0.709, 0.415, 1.212)
+use_as_steering = true
+wheel_radius = 0.309
+wheel_roll_influence = 0.1
+wheel_rest_length = 0.16
+wheel_friction_slip = 1.55
+suspension_travel = 0.14
+suspension_stiffness = 48.0
+suspension_max_force = 16000.0
+damping_compression = 2.6
+damping_relaxation = 4.2
+
+[node name="RL" type="VehicleWheel3D" parent="."]
+position = Vector3(0.707, 0.415, -1.212)
+use_as_traction = true
+wheel_radius = 0.309
+wheel_roll_influence = 0.1
+wheel_rest_length = 0.16
+wheel_friction_slip = 1.5
+suspension_travel = 0.14
+suspension_stiffness = 48.0
+suspension_max_force = 16000.0
+damping_compression = 2.6
+damping_relaxation = 4.2
+
+[node name="RR" type="VehicleWheel3D" parent="."]
+position = Vector3(-0.709, 0.415, -1.212)
+use_as_traction = true
+wheel_radius = 0.309
+wheel_roll_influence = 0.1
+wheel_rest_length = 0.16
+wheel_friction_slip = 1.5
+suspension_travel = 0.14
+suspension_stiffness = 48.0
+suspension_max_force = 16000.0
+damping_compression = 2.6
+damping_relaxation = 4.2
+
+[node name="CabinCamera" type="Camera3D" parent="."]
+position = Vector3(0.32, 1.13, -0.2)
+rotation = Vector3(0, 3.14159, 0)
+fov = 72.0
+near = 0.03
+far = 4000.0
+
+[node name="CameraRig" type="Node3D" parent="."]
+physics_interpolation_mode = 2
+position = Vector3(0, 1.25, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraRig"]
+shape = SubResource("camera_probe")
+spring_length = 5.2
+margin = 0.05
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig/SpringArm3D"]
+fov = 70.0
+near = 0.05
+far = 4000.0
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Hint" type="Label" parent="HUD"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -400.0
+offset_top = -140.0
+offset_right = 400.0
+offset_bottom = -90.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
