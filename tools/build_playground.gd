@@ -40,10 +40,13 @@ const SITES := [
 ## Скамейки: X и Z на карте, поворот в радианах.
 const BENCHES := [
 	[404.4, 235.5, 0.403], [382.1, 244.4, 0.373],  # у северной стены школы
-	[461.2, 317.3, 0.26], [443.8, 322.5, 0.267],  # у беговой дорожки
 	[390.7, 351.2, -1.262], [394.5, 364.0, -1.262], [396.8, 372.9, -1.262],  # между тополями и баскетбольной площадкой
 ]
-const BENCH_BIN := Vector2(461.25, 315.28)  # урна у скамейки возле беговой дорожки
+## Ряд длинных скамеек на траве вдоль наружного края беговой дорожки. X каждой, между 441 и 459 проходит дорога.
+const ROW := [441.2, 459.0, 467.2, 475.4, 483.6]
+const TRACK_EDGE := [Vector2(441.1, 328.38), Vector2(485.54, 318.92)]
+const ROW_GAP := 1.3  # от края дорожки до середины скамейки
+const ROW_BIN := 463.1  # X урны в этом же ряду
 ## Трава там, где турники стояли раньше: середина и полуоси. Не заходит на щебень и под скамейку.
 const GRASS := Rect2(463.0, 306.5, 9.5, 9.5)
 
@@ -72,12 +75,32 @@ func _initialize() -> void:
 	var benches := Node3D.new()
 	_add(root, root, benches, "Скамейки")
 	for i in BENCHES.size():
-		var bench: Node3D = (load("res://assets/models/playground/bench_worn_%s.glb" % "ab"[i % 2]) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
+		# У баскетбольной площадки лавка из трёх секций с собственными опорами.
+		var sections := 3 if i >= 2 else 1
+		var model := load("res://assets/models/playground/bench_worn_%s.glb" % "ab"[i % 2]) as PackedScene
+		var bench: Node3D = Node3D.new() if sections == 3 else model.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
 		bench.position = _on_ground(Transform3D.IDENTITY, BENCHES[i][0], BENCHES[i][1])
 		bench.rotation.y = BENCHES[i][2]
 		_add(root, benches, bench, "Скамейка%d" % (i + 1))
+		if sections == 3:
+			var axis := Vector2(bench.basis.x.x, bench.basis.x.z)
+			var center := Vector2(bench.position.x, bench.position.z)
+			var slope := (_height(center.x + axis.x * 2.68, center.y + axis.y * 2.68) - _height(center.x - axis.x * 2.68, center.y - axis.y * 2.68)) / 5.36
+			bench.rotate_object_local(Vector3.BACK, atan(slope))
+			for j in sections:
+				var part: Node3D = model.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
+				part.position.x = (j - 1) * 2.0
+				_add(root, bench, part, "Секция%d" % (j + 1))
+	var side: Vector2 = TRACK_EDGE[1] - TRACK_EDGE[0]
+	for i in ROW.size():
+		var bench: Node3D = (load("res://assets/models/playground/bench_long_%s.glb" % "ab"[i % 2]) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
+		bench.position = _in_row(ROW[i])
+		var reach := side.normalized().x * 1.6
+		var slope := atan2(_in_row(ROW[i] + reach).y - _in_row(ROW[i] - reach).y, 3.2)
+		bench.basis = Basis(Vector3.UP, atan2(-side.y, side.x)) * Basis(Vector3.BACK, slope)  # лежит по уклону
+		_add(root, benches, bench, "ДлиннаяСкамейка%d" % (i + 1))
 	var bin: Node3D = (load("res://assets/models/props/trash_bin.glb") as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
-	bin.position = _on_ground(Transform3D.IDENTITY, BENCH_BIN.x, BENCH_BIN.y)
+	bin.position = _in_row(ROW_BIN)
 	_add(root, benches, bin, "Урна")
 	_add(root, root, _grass(), "Трава")
 	var scene := PackedScene.new()
@@ -123,6 +146,13 @@ func _dirt(data: Dictionary, place: Transform3D) -> Mesh:
 	return load(path)
 
 
+## Место в ряду у беговой дорожки по координате X.
+func _in_row(x: float) -> Vector3:
+	var side: Vector2 = TRACK_EDGE[1] - TRACK_EDGE[0]
+	var p: Vector2 = TRACK_EDGE[0] + side * (x - TRACK_EDGE[0].x) / side.x + Vector2(side.y, -side.x).normalized() * ROW_GAP
+	return _on_ground(Transform3D.IDENTITY, snappedf(p.x, 0.01), snappedf(p.y, 0.01))
+
+
 func _grass() -> MultiMeshInstance3D:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
@@ -136,7 +166,7 @@ func _grass() -> MultiMeshInstance3D:
 		var p := GRASS.position + shift * GRASS.size
 		var size := rng.randf_range(0.55, 1.1)
 		var turn := rng.randf() * TAU
-		if rng.randf() > 0.45 + noise.get_noise_2dv(p) * 1.1 or p.distance_to(Vector2(BENCHES[2][0], BENCHES[2][1])) < 1.4:
+		if rng.randf() > 0.45 + noise.get_noise_2dv(p) * 1.1:
 			continue
 		list.append(Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size), Vector3(p.x, _height(p.x, p.y), p.y) - middle))
 	var multi := MultiMesh.new()
