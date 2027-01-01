@@ -1,3 +1,13 @@
 [gd_resource type="Terrain3DAssets" format=3]
 
+[ext_resource type="Texture2D" path="res://assets/textures/ground_albedo_height.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/ground_normal_roughness.png" id="2"]
+
+[sub_resource type="Terrain3DTextureAsset" id="ground"]
+name = "Земля"
+albedo_texture = ExtResource("1")
+normal_texture = ExtResource("2")
+uv_scale = 0.35
+
 [resource]
+texture_list = [SubResource("ground")]

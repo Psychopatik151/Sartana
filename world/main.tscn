@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/fly_camera.gd" id="2_cam"]
 [ext_resource type="Terrain3DAssets" path="res://world/terrain_assets.tres" id="3_assets"]
+[ext_resource type="PackedScene" path="res://world/street_kurkchi.tscn" id="4_street"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="5_player"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.29, 0.5, 0.78, 1)
@@ -16,11 +18,19 @@ sky_material = SubResource("SkyMat")
 [sub_resource type="Environment" id="Env"]
 background_mode = 2
 sky = SubResource("Sky")
+ambient_light_source = 3
+ambient_light_energy = 0.9
 tonemap_mode = 2
+tonemap_exposure = 1.0
+ssao_enabled = true
+ssao_radius = 1.2
+fog_enabled = true
+fog_light_color = Color(0.74, 0.81, 0.87, 1)
+fog_density = 0.0004
+fog_sky_affect = 0.0
 
 [sub_resource type="Terrain3DMaterial" id="TerrainMat"]
 world_background = 0
-show_colormap = true
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
@@ -29,7 +39,7 @@ script = ExtResource("1_main")
 environment = SubResource("Env")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-48, 150, 0)
+rotation_degrees = Vector3(-46, -125, 0)
 light_color = Color(1, 0.96, 0.88, 1)
 shadow_enabled = true
 directional_shadow_max_distance = 150.0
@@ -39,6 +49,13 @@ region_size = 512
 data_directory = "res://world/terrain"
 material = SubResource("TerrainMat")
 assets = ExtResource("3_assets")
+
+[node name="StreetKurkchi" parent="." instance=ExtResource("4_street")]
+
+[node name="Player" parent="." node_paths=PackedStringArray("terrain") instance=ExtResource("5_player")]
+position = Vector3(352, 15, 296)
+rotation = Vector3(0, -1.25, 0)
+terrain = NodePath("../Terrain3D")
 
 [node name="FlyCamera" type="Camera3D" parent="." node_paths=PackedStringArray("terrain")]
 position = Vector3(480, 230, 1500)
