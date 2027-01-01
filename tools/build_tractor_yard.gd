@@ -1,12 +1,14 @@
 extends SceneTree
 ## Собирает world/tractor_yard.tscn: старые тракторы во дворе за школой №8 и бетонный забор с воротами.
 ## Запуск из корня проекта после tools/models/build_tractor_yard.py и импорта моделей:
-##     godot --headless --script res://tools/build_tractor_yard.gd
+##     godot --script res://tools/build_tractor_yard.gd
+## Без --headless: в этом режиме Godot не хранит положения копий MultiMesh.
 ## Внимание: перезаписывает сцену, ручные правки в ней пропадут.
 
 const SCENE := "res://world/tractor_yard.tscn"
 const YARD := "res://assets/models/yard/%s.glb"
 const WEEDS := "res://assets/models/vegetation/weeds_tall.glb"
+const OUT := "res://world/tractor_yard/"
 const PANEL := 4.0   # длина плиты в модели
 const POST := 0.15   # половина столба ворот
 const LEAF := 2.9    # створка вместе с зазором
@@ -25,6 +27,15 @@ const TRACTORS := [
 	["mtz80_faded", 42.6, 21.5, 175], ["mtz80_blue", 47.0, 20.9, 183],
 	["mtz80_blue", 8.5, 14.0, -62], ["mtz80_rusty", 61.0, 11.5, 38], ["mtz80_faded", 31.0, 46.0, 100],
 ]
+
+## Сплошной забор со стороны школы, по месту снесённого длинного корпуса. Обычная плита вдоль улицы, дальше высокая.
+## Последние два отрезка идут вплотную к кованой школьной ограде: сквозь неё двор был бы виден.
+const STREET_WALL := [Vector2(462.3, 206.6), Vector2(450.9, 209.6)]
+const SCHOOL_WALL := [Vector2(450.9, 209.6), Vector2(476.67, 306.8), Vector2(520.9, 295.2), Vector2(530.4, 333.43)]
+const CHUNK := 6  # плит в одном куске: кусок рисуется за один вызов
+## Где стоял корпус: там растёт редкая трава.
+const OLD_HOUSE := [Vector2(462.3, 206.6), Vector2(450.9, 209.6), Vector2(476.8, 307.3), Vector2(506.7, 299.4), Vector2(503.5, 287.3),
+	Vector2(485.0, 292.2), Vector2(478.3, 266.9), Vector2(485.3, 265.1), Vector2(482.0, 252.9), Vector2(475.0, 254.7)]
 
 var _heights := {}
 
@@ -54,6 +65,12 @@ func _initialize() -> void:
 	_fence(yard, "ЗаборСевер", Vector2(462.3, 206.6), Vector2(477.7, 202.8), Vector2(469.97, 204.72), [78.0, 74.0], true)
 	# От торца восточного корпуса до школьной ограды, ворота напротив дороги двора
 	_fence(yard, "ЗаборЮг", Vector2(529.9, 333.55), Vector2(566.0, 324.6), Vector2(547.9, 329.1), [0.0, 28.0], false)
+	DirAccess.make_dir_recursive_absolute(OUT)
+	var wall := _add(yard, yard, Node3D.new(), "ЗаборУШколы")
+	var body := _add(yard, wall, StaticBody3D.new(), "Стена")
+	_wall(yard, wall, body, STREET_WALL, "fence_concrete", 2.5, "street")
+	_wall(yard, wall, body, SCHOOL_WALL, "fence_concrete_high", 2.95, "school")
+	_grass(yard)
 	var scene := PackedScene.new()
 	scene.pack(yard)
 	print(SCENE, " ", error_string(ResourceSaver.save(scene, SCENE)))
@@ -106,6 +123,105 @@ func _run(yard: Node, group: Node, a: Vector2, dir: Vector2, from: float, to: fl
 		node.position = Vector3(p.x, _height(p), p.y)
 		node.rotation.y = yaw
 		_add(yard, group, node, "Фундамент")
+
+
+## Сплошной забор по точкам. Плиты, фундаменты и столбы сливаются в куски по CHUNK плит, столкновения это простые коробки.
+func _wall(yard: Node, group: Node, body: Node, points: Array, model: String, top: float, file: String) -> void:
+	var panel := _mesh(model)
+	var base := _mesh("fence_concrete_foot")
+	var post := _mesh("fence_concrete_post")
+	for k in points.size() - 1:
+		var a: Vector2 = points[k]
+		var b: Vector2 = points[k + 1]
+		var dir := (b - a).normalized()
+		var turn := Basis(Vector3.UP, atan2(-dir.y, dir.x))
+		var count := roundi(a.distance_to(b) / PANEL)
+		var step := a.distance_to(b) / count
+		for first in range(0, count, CHUNK):
+			var tool := SurfaceTool.new()
+			var origin := _ground(a + dir * step * first)
+			var put := func(mesh: Mesh, at: Vector3, basis: Basis) -> void:
+				tool.append_from(mesh, 0, Transform3D(basis, at - origin))
+			for i in range(first, mini(first + CHUNK, count)):
+				var p := _ground(a + dir * step * i)
+				var q := _ground(a + dir * step * (i + 1))
+				var level := (p.y + q.y) / 2
+				put.call(panel, Vector3(p.x, level, p.z), turn * Basis.from_scale(Vector3(step / PANEL, 1, 1)))
+				if i > 0:
+					put.call(base, p, turn)
+				elif top > 2.6:
+					put.call(post, p, turn)
+				var shape := CollisionShape3D.new()
+				shape.shape = BoxShape3D.new()
+				shape.shape.size = Vector3(step + 0.1, top + 0.6, 0.17)
+				shape.position = Vector3((p.x + q.x) / 2, level + top / 2 - 0.3, (p.z + q.z) / 2)
+				shape.basis = turn
+				_add(yard, body, shape, "Плита")
+			if k == points.size() - 2 and first + CHUNK >= count and top > 2.6:
+				put.call(post, _ground(b), turn)
+			tool.set_material(panel.surface_get_material(0))
+			var path := OUT + "wall_%s_%d_%d.res" % [file, k, first / CHUNK]
+			var mesh := tool.commit()
+			ResourceSaver.save(mesh, path, ResourceSaver.FLAG_COMPRESS)
+			mesh.take_over_path(path)
+			var node := MeshInstance3D.new()
+			node.mesh = mesh
+			node.position = origin
+			_add(yard, group, node, "Забор")
+
+
+## Редкая трава и бурьян на месте корпуса.
+func _grass(yard: Node) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 55
+	var area := PackedVector2Array(OLD_HOUSE)
+	var box := Rect2(area[0], Vector2.ZERO)
+	for p in area:
+		box = box.expand(p)
+	var inside := Geometry2D.offset_polygon(area, -0.5)[0]
+	var cells := {}
+	for i in 2600:
+		var p := box.position + Vector2(rng.randf(), rng.randf()) * box.size
+		if not Geometry2D.is_point_in_polygon(p, inside):
+			continue
+		var near := (p - SCHOOL_WALL[0]).dot(Vector2(0.9666, -0.2563))  # у забора гуще, к тракторам редеет
+		if rng.randf() > lerpf(0.85, 0.2, clampf(near / 10.0, 0.0, 1.0)):
+			continue
+		var tall := rng.randf() < 0.07
+		var size := rng.randf_range(0.4, 0.75) if tall else rng.randf_range(0.6, 1.15)
+		var key := ["weeds_tall" if tall else "grass_clump", floori(p.y / 36.0)]
+		cells.get_or_add(key, []).append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * size), _ground(p)))
+	var group := _add(yard, yard, Node3D.new(), "ТраваНаМестеКорпуса")
+	for key: Array in cells:
+		var list: Array = cells[key]
+		var middle: Vector3 = list.reduce(func(sum: Vector3, t: Transform3D) -> Vector3: return sum + t.origin, Vector3.ZERO) / list.size()
+		var multi := MultiMesh.new()
+		multi.transform_format = MultiMesh.TRANSFORM_3D
+		multi.mesh = load("res://world/street/mesh_%s.res" % key[0])
+		multi.instance_count = list.size()
+		for i in list.size():
+			multi.set_instance_transform(i, Transform3D(list[i].basis, list[i].origin - middle))
+		var path := OUT + "%s_%d.res" % key
+		ResourceSaver.save(multi, path, ResourceSaver.FLAG_COMPRESS)
+		multi.take_over_path(path)
+		var node := MultiMeshInstance3D.new()
+		node.multimesh = multi
+		node.position = middle
+		node.visibility_range_end = 50.0
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_add(yard, group, node, "Трава")
+
+
+func _mesh(model: String) -> Mesh:
+	var source := _instance(YARD % model)
+	var node: MeshInstance3D = source.find_children("*", "MeshInstance3D", true, false)[0]
+	var mesh := node.mesh
+	source.free()
+	return mesh
+
+
+func _ground(p: Vector2) -> Vector3:
+	return Vector3(p.x, _height(p), p.y)
 
 
 ## Ставит модель на землю всеми колёсами: наклоняет её по склону.

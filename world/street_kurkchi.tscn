@@ -95,7 +95,6 @@
 [ext_resource type="PackedScene" path="res://assets/models/houses/w775784600.glb" id="94_4t3t7"]
 [ext_resource type="PackedScene" path="res://assets/models/houses/w775864225.glb" id="95_jhil5"]
 [ext_resource type="PackedScene" path="res://assets/models/houses/w775784581.glb" id="96_cxkoa"]
-[ext_resource type="PackedScene" path="res://assets/models/houses/w335597550.glb" id="97_rhplt"]
 [ext_resource type="PackedScene" path="res://assets/models/houses/f06acea7_6fed_4d.glb" id="98_s8wic"]
 [ext_resource type="PackedScene" path="res://assets/models/houses/c9e66ff0_6607_49.glb" id="99_0pmey"]
 [ext_resource type="PackedScene" path="res://assets/models/houses/w775776900.glb" id="100_nui5o"]
@@ -3443,9 +3442,6 @@ transform = Transform3D(-0.31950182, 0, 0.94758564, 0, 1, 0, -0.94758564, 0, -0.
 
 [node name="w775784581" parent="Дома" unique_id=1784098736 instance=ExtResource("96_cxkoa")]
 transform = Transform3D(0.25891268, 0, -0.9659007, 0, 1, 0, 0.9659007, 0, 0.25891268, 360.12, 14.502, 202.24)
-
-[node name="w335597550" parent="Дома" unique_id=1982685670 instance=ExtResource("97_rhplt")]
-transform = Transform3D(0.25630385, 0, -0.96659625, 0, 1, 0, 0.96659625, 0, 0.25630385, 478.81, 14.117, 254.53)
 
 [node name="f06acea7_6fed_4d" parent="Дома" unique_id=1119044972 instance=ExtResource("98_s8wic")]
 transform = Transform3D(-0.14350648, 0, 0.98964936, 0, 1, 0, -0.98964936, 0, -0.14350648, 456.81, 12.926, 441.93)

@@ -314,14 +314,14 @@ def tractor(b, paint, glass=True, door=True, jacked=False, label=True):
 
 # ---------------------------------------------------------------- забор и ворота
 
-def panel(b):
+def panel(b, y1=2.5, rows=4):
     """Плита ПО-2, 4 м: рёбра и ромбы с обеих сторон, низ утоплен в землю."""
     C, t, rim = "concrete_old", .05, .085
-    y0, y1, rib, L = -.55, 2.5, .68, 4.0
+    y0, rib, L = -.55, .68, 4.0
     b.box(0, L, y0, y1, -t, t, C, skip="zZ")
     for ry in (0, 180):
         with b.at(x=L if ry else 0, ry=ry):
-            fields = ((.1, L - .1, rib + .1, y1 - .12, 10, 4), (.1, L - .1, y0, rib, 1, 1))
+            fields = ((.1, L - .1, rib + .1, y1 - .12, 10, rows), (.1, L - .1, y0, rib, 1, 1))
             b.box(0, .1, y0, y1, t, rim, C, skip="z")
             b.box(L - .1, L, y0, y1, t, rim, C, skip="z")
             b.box(.1, L - .1, y1 - .12, y1, t, rim, C, skip="zxX")
@@ -337,6 +337,11 @@ def panel(b):
                             continue
                         m, h, k = (a + c) / 2, d + dy * .42, .035
                         o = [(a, d, t), (c, d, t), (c, e, t), (a, e, t)]
+                        if rows > 4:
+                            for v in range(4):
+                                f = [o[v], o[(v + 1) % 4], (m, h, t + .065)]
+                                b.face(f, [q[:2] for q in f], C)
+                            continue
                         p = [(m - k, h - k, t + .06), (m + k, h - k, t + .06), (m + k, h + k, t + .06), (m - k, h + k, t + .06)]
                         b.face(p, [q[:2] for q in p], C)
                         for v in range(4):
@@ -357,6 +362,16 @@ def foot(b):
         b.quad([lo[i], lo[j], hi[j], hi[i]], "concrete_old", n)
     b.quad(hi, "concrete_old", (0, 1, 0))
     b.solid(-.4, .4, -.5, .46, -.34, .34)
+
+
+def high_panel(b):
+    """Плита повыше, со стороны школы: пять рядов ромбов. Ромбы с острой вершиной: треугольников вдвое меньше."""
+    panel(b, 2.95, 5)
+
+
+def wall_post(b):
+    """Столб на углу высокого забора."""
+    b.box(-.15, .15, -.6, 3.02, -.15, .15, "concrete_old", skip="y")
 
 
 def gate_post(b):
@@ -391,6 +406,7 @@ ITEMS = {
     "mtz80_faded": lambda b: tractor(b, "worn_blue_faded", door=False, jacked=True, label=False),
     "mtz80_rusty": lambda b: tractor(b, "worn_blue_rusty", glass=False, label=False),
     "fence_concrete": panel, "fence_concrete_foot": foot, "gate_yard_post": gate_post, "gate_yard_leaf": gate_leaf,
+    "fence_concrete_high": high_panel, "fence_concrete_post": wall_post,
 }
 
 

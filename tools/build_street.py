@@ -935,7 +935,7 @@ asphalt, hard = unary_union([road, asphalt_yard]), unary_union([solid, beds])
 # ---------- дома ----------
 put("school/school", *SCHOOL_AT, y=school["y"], group="Школа")
 for b in BUILD:
-    if b["id"] in MANIFEST:
+    if b["id"] in MANIFEST and b["id"] != "w335597550":  # на месте этого корпуса забор, см. build_tractor_yard.gd
         put("houses/" + MANIFEST[b["id"]]["file"][:-4], b["x"], b["z"], b["yaw"], y=b["y"],
             group="Музей" if b["kind"] == "museum" else "Дома")
 
