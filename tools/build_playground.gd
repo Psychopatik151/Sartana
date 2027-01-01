@@ -75,10 +75,22 @@ func _initialize() -> void:
 	var benches := Node3D.new()
 	_add(root, root, benches, "Скамейки")
 	for i in BENCHES.size():
-		var bench: Node3D = (load("res://assets/models/playground/bench_worn_%s.glb" % "ab"[i % 2]) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
+		# У баскетбольной площадки лавка из трёх секций с собственными опорами.
+		var sections := 3 if i >= 2 else 1
+		var model := load("res://assets/models/playground/bench_worn_%s.glb" % "ab"[i % 2]) as PackedScene
+		var bench: Node3D = Node3D.new() if sections == 3 else model.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
 		bench.position = _on_ground(Transform3D.IDENTITY, BENCHES[i][0], BENCHES[i][1])
 		bench.rotation.y = BENCHES[i][2]
 		_add(root, benches, bench, "Скамейка%d" % (i + 1))
+		if sections == 3:
+			var axis := Vector2(bench.basis.x.x, bench.basis.x.z)
+			var center := Vector2(bench.position.x, bench.position.z)
+			var slope := (_height(center.x + axis.x * 2.68, center.y + axis.y * 2.68) - _height(center.x - axis.x * 2.68, center.y - axis.y * 2.68)) / 5.36
+			bench.rotate_object_local(Vector3.BACK, atan(slope))
+			for j in sections:
+				var part: Node3D = model.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
+				part.position.x = (j - 1) * 2.0
+				_add(root, bench, part, "Секция%d" % (j + 1))
 	var side: Vector2 = TRACK_EDGE[1] - TRACK_EDGE[0]
 	for i in ROW.size():
 		var bench: Node3D = (load("res://assets/models/playground/bench_long_%s.glb" % "ab"[i % 2]) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)

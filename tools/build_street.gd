@@ -51,6 +51,16 @@ func _part(i: int) -> String:
 
 
 func _build_scene(layout: Dictionary) -> void:
+	# За футбольным полем до угла (535.43, 355.53) уже стоит бетонная
+	# стена из build_tractor_yard.gd. Убираем параллельную школьную ограду.
+	var covered := func(x: float, z: float) -> bool:
+		return x >= 507.0 and z >= 295.0 and z < 355.5
+	layout.items = layout.items.filter(func(t: Array) -> bool:
+		return t[1] != "props/pillar_school" or not covered.call(t[2], t[4]))
+	layout.multi["props/fence_school"] = layout.multi["props/fence_school"].filter(func(t: Array) -> bool:
+		return not covered.call(t[0], t[2]))
+	layout.walls = layout.walls.filter(func(t: Array) -> bool:
+		return not (covered.call(t[0], t[2]) and (is_equal_approx(t[3], 0.258) or is_equal_approx(t[3], -1.326))))
 	var street := Node3D.new()
 	street.name = "StreetKurkchi"
 	_add(street, street, _instance("res://assets/models/roads/street_surface.glb"), "Дорога")
