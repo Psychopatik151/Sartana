@@ -1,0 +1,1097 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/notice_board.tscn" id="board"]
+
+[ext_resource type="Material" path="res://assets/materials/concrete_old.tres" id="concrete_old"]
+[ext_resource type="Material" path="res://assets/materials/worn_blue.tres" id="worn_blue"]
+[ext_resource type="Material" path="res://assets/materials/worn_metal.tres" id="worn_metal"]
+[ext_resource type="Material" path="res://assets/materials/metal_grey.tres" id="metal_grey"]
+[ext_resource type="Material" path="res://assets/materials/metal_dark.tres" id="metal_dark"]
+[ext_resource type="Material" path="res://assets/materials/wood_light.tres" id="wood_light"]
+[ext_resource type="Material" path="res://assets/materials/concrete.tres" id="concrete"]
+
+[sub_resource type="BoxMesh" id="Bconcrete_old_436_058_238"]
+material = ExtResource("concrete_old")
+size = Vector3(4.36,0.58,2.38)
+
+[sub_resource type="BoxShape3D" id="C1"]
+size = Vector3(4.36,0.58,2.38)
+
+[sub_resource type="BoxMesh" id="Bworn_blue_0084_248_0084"]
+material = ExtResource("worn_blue")
+size = Vector3(0.084,2.48,0.084)
+
+[sub_resource type="BoxShape3D" id="C3"]
+size = Vector3(0.084,2.48,0.084)
+
+[sub_resource type="BoxShape3D" id="C5"]
+size = Vector3(0.084,2.48,0.084)
+
+[sub_resource type="BoxMesh" id="Bworn_blue_008_0096_215"]
+material = ExtResource("worn_blue")
+size = Vector3(0.08,0.096,2.15)
+
+[sub_resource type="BoxShape3D" id="C8"]
+size = Vector3(0.084,2.48,0.084)
+
+[sub_resource type="BoxShape3D" id="C10"]
+size = Vector3(0.084,2.48,0.084)
+
+[sub_resource type="BoxShape3D" id="C13"]
+size = Vector3(0.084,2.48,0.084)
+
+[sub_resource type="BoxShape3D" id="C15"]
+size = Vector3(0.084,2.48,0.084)
+
+[sub_resource type="BoxShape3D" id="C18"]
+size = Vector3(0.084,2.48,0.084)
+
+[sub_resource type="BoxShape3D" id="C20"]
+size = Vector3(0.084,2.48,0.084)
+
+[sub_resource type="BoxMesh" id="Bworn_blue_4_009_008"]
+material = ExtResource("worn_blue")
+size = Vector3(4,0.09,0.08)
+
+[sub_resource type="BoxMesh" id="Bworn_metal_391_179_0038"]
+material = ExtResource("worn_metal")
+size = Vector3(3.91,1.79,0.038)
+
+[sub_resource type="BoxShape3D" id="C25"]
+size = Vector3(3.91,1.79,0.038)
+
+[sub_resource type="BoxMesh" id="Bmetal_grey_0038_179_0091"]
+material = ExtResource("metal_grey")
+size = Vector3(0.038,1.79,0.091)
+
+[sub_resource type="BoxMesh" id="Bmetal_grey_144_0032_227"]
+material = ExtResource("metal_grey")
+size = Vector3(1.44,0.032,2.27)
+
+[sub_resource type="BoxMesh" id="Bmetal_grey_0055_0048_227"]
+material = ExtResource("metal_grey")
+size = Vector3(0.055,0.048,2.27)
+
+[sub_resource type="BoxMesh" id="Bworn_blue_1395_0088_007"]
+material = ExtResource("worn_blue")
+size = Vector3(1.395,0.088,0.07)
+
+[sub_resource type="BoxShape3D" id="C99"]
+size = Vector3(4.15,0.12,2.25)
+
+[sub_resource type="BoxMesh" id="Bworn_blue_0074_0072_178"]
+material = ExtResource("worn_blue")
+size = Vector3(0.074,0.072,1.78)
+
+[sub_resource type="StandardMaterial3D" id="Mb4d3df"]
+albedo_color = Color(0.7059, 0.8275, 0.8745, 1)
+roughness = 0.73
+
+[sub_resource type="BoxMesh" id="Bb4d3df_0047_166_149"]
+material = SubResource("Mb4d3df")
+size = Vector3(0.047,1.66,1.49)
+
+[sub_resource type="BoxShape3D" id="C105"]
+size = Vector3(0.047,1.66,1.49)
+
+[sub_resource type="BoxMesh" id="Bmetal_dark_0068_179_0045"]
+material = ExtResource("metal_dark")
+size = Vector3(0.068,1.79,0.045)
+
+[sub_resource type="StandardMaterial3D" id="M21527a"]
+albedo_color = Color(0.1294, 0.3216, 0.4784, 1)
+roughness = 0.73
+
+[sub_resource type="BoxMesh" id="B21527a_0006_0396_149"]
+material = SubResource("M21527a")
+size = Vector3(0.006,0.396,1.49)
+
+[sub_resource type="StandardMaterial3D" id="M578ca9"]
+albedo_color = Color(0.3412, 0.5490, 0.6627, 1)
+roughness = 0.73
+
+[sub_resource type="BoxMesh" id="B578ca9_0006_0057_148"]
+material = SubResource("M578ca9")
+size = Vector3(0.006,0.057,1.48)
+
+[sub_resource type="StandardMaterial3D" id="M357099"]
+albedo_color = Color(0.2078, 0.4392, 0.6000, 1)
+roughness = 0.73
+
+[sub_resource type="BoxMesh" id="B357099_0006_0057_148"]
+material = SubResource("M357099")
+size = Vector3(0.006,0.057,1.48)
+
+[sub_resource type="StandardMaterial3D" id="M224e71"]
+albedo_color = Color(0.1333, 0.3059, 0.4431, 1)
+roughness = 0.73
+
+[sub_resource type="BoxMesh" id="B224e71_0006_0057_148"]
+material = SubResource("M224e71")
+size = Vector3(0.006,0.057,1.48)
+
+[sub_resource type="StandardMaterial3D" id="Mdddaca"]
+albedo_color = Color(0.8667, 0.8549, 0.7922, 1)
+roughness = 0.73
+
+[sub_resource type="BoxMesh" id="Bdddaca_0047_166_149"]
+material = SubResource("Mdddaca")
+size = Vector3(0.047,1.66,1.49)
+
+[sub_resource type="BoxShape3D" id="C125"]
+size = Vector3(0.047,1.66,1.49)
+
+[sub_resource type="BoxMesh" id="Bworn_blue_007_039_007"]
+material = ExtResource("worn_blue")
+size = Vector3(0.07,0.39,0.07)
+
+[sub_resource type="BoxMesh" id="Bworn_blue_0085_0075_056"]
+material = ExtResource("worn_blue")
+size = Vector3(0.085,0.075,0.56)
+
+[sub_resource type="BoxMesh" id="Bwood_light_381_006_0116"]
+material = ExtResource("wood_light")
+size = Vector3(3.81,0.06,0.116)
+
+[sub_resource type="BoxShape3D" id="C150"]
+size = Vector3(3.81,0.47,0.52)
+
+[sub_resource type="CylinderMesh" id="R151"]
+material = ExtResource("concrete_old")
+top_radius = 0.212
+bottom_radius = 0.212
+height = 0.61
+radial_segments = 24
+
+[sub_resource type="CylinderMesh" id="R152"]
+material = ExtResource("metal_dark")
+top_radius = 0.215
+bottom_radius = 0.215
+height = 0.022
+radial_segments = 24
+
+[sub_resource type="StandardMaterial3D" id="M191d20"]
+albedo_color = Color(0.0980, 0.1137, 0.1255, 1)
+roughness = 0.73
+
+[sub_resource type="CylinderMesh" id="R153"]
+material = SubResource("M191d20")
+top_radius = 0.176
+bottom_radius = 0.176
+height = 0.007
+radial_segments = 24
+
+[sub_resource type="BoxMesh" id="Bconcrete_004_056_0022"]
+material = ExtResource("concrete")
+size = Vector3(0.04,0.56,0.022)
+
+[sub_resource type="BoxShape3D" id="C168"]
+size = Vector3(0.4,0.6,0.4)
+
+[node name="BusStop" type="Node3D"]
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Pad1" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.17, 0.06)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bconcrete_old_436_058_238")
+
+[node name="Shape2" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, -0.17, 0.06)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("C1")
+
+[node name="Post3" type="MeshInstance3D" parent="."]
+position = Vector3(-1.97, 1.35, -0.85)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bworn_blue_0084_248_0084")
+
+[node name="Shape4" type="CollisionShape3D" parent="Body"]
+position = Vector3(-1.97, 1.35, -0.85)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("C3")
+
+[node name="Post5" type="MeshInstance3D" parent="."]
+position = Vector3(-1.97, 1.35, 0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bworn_blue_0084_248_0084")
+
+[node name="Shape6" type="CollisionShape3D" parent="Body"]
+position = Vector3(-1.97, 1.35, 0.89)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("C5")
+
+[node name="Rafter7" type="MeshInstance3D" parent="."]
+position = Vector3(-1.97, 2.54, 0.02)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bworn_blue_008_0096_215")
+
+[node name="Post8" type="MeshInstance3D" parent="."]
+position = Vector3(-0.66, 1.35, -0.85)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bworn_blue_0084_248_0084")
+
+[node name="Shape9" type="CollisionShape3D" parent="Body"]
+position = Vector3(-0.66, 1.35, -0.85)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("C8")
+
+[node name="Post10" type="MeshInstance3D" parent="."]
+position = Vector3(-0.66, 1.35, 0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bworn_blue_0084_248_0084")
+
+[node name="Shape11" type="CollisionShape3D" parent="Body"]
+position = Vector3(-0.66, 1.35, 0.89)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("C10")
+
+[node name="Rafter12" type="MeshInstance3D" parent="."]
+position = Vector3(-0.66, 2.54, 0.02)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bworn_blue_008_0096_215")
+
+[node name="Post13" type="MeshInstance3D" parent="."]
+position = Vector3(0.66, 1.35, -0.85)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bworn_blue_0084_248_0084")
+
+[node name="Shape14" type="CollisionShape3D" parent="Body"]
+position = Vector3(0.66, 1.35, -0.85)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("C13")
+
+[node name="Post15" type="MeshInstance3D" parent="."]
+position = Vector3(0.66, 1.35, 0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bworn_blue_0084_248_0084")
+
+[node name="Shape16" type="CollisionShape3D" parent="Body"]
+position = Vector3(0.66, 1.35, 0.89)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("C15")
+
+[node name="Rafter17" type="MeshInstance3D" parent="."]
+position = Vector3(0.66, 2.54, 0.02)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bworn_blue_008_0096_215")
+
+[node name="Post18" type="MeshInstance3D" parent="."]
+position = Vector3(1.97, 1.35, -0.85)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bworn_blue_0084_248_0084")
+
+[node name="Shape19" type="CollisionShape3D" parent="Body"]
+position = Vector3(1.97, 1.35, -0.85)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("C18")
+
+[node name="Post20" type="MeshInstance3D" parent="."]
+position = Vector3(1.97, 1.35, 0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bworn_blue_0084_248_0084")
+
+[node name="Shape21" type="CollisionShape3D" parent="Body"]
+position = Vector3(1.97, 1.35, 0.89)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("C20")
+
+[node name="Rafter22" type="MeshInstance3D" parent="."]
+position = Vector3(1.97, 2.54, 0.02)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bworn_blue_008_0096_215")
+
+[node name="Beam23" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.5, -0.85)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bworn_blue_4_009_008")
+
+[node name="Beam24" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.36, -0.85)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bworn_blue_4_009_008")
+
+[node name="Back25" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.44, -0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bworn_metal_391_179_0038")
+
+[node name="Shape26" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 1.44, -0.89)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("C25")
+
+[node name="Fold27" type="MeshInstance3D" parent="."]
+position = Vector3(-1.875, 1.44, -0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_grey_0038_179_0091")
+
+[node name="Fold28" type="MeshInstance3D" parent="."]
+position = Vector3(-1.75, 1.44, -0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_grey_0038_179_0091")
+
+[node name="Fold29" type="MeshInstance3D" parent="."]
+position = Vector3(-1.625, 1.44, -0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_grey_0038_179_0091")
+
+[node name="Fold30" type="MeshInstance3D" parent="."]
+position = Vector3(-1.5, 1.44, -0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_grey_0038_179_0091")
+
+[node name="Fold31" type="MeshInstance3D" parent="."]
+position = Vector3(-1.375, 1.44, -0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_grey_0038_179_0091")
+
+[node name="Fold32" type="MeshInstance3D" parent="."]
+position = Vector3(-1.25, 1.44, -0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_grey_0038_179_0091")
+
+[node name="Fold33" type="MeshInstance3D" parent="."]
+position = Vector3(-1.125, 1.44, -0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_grey_0038_179_0091")
+
+[node name="Fold34" type="MeshInstance3D" parent="."]
+position = Vector3(-1, 1.44, -0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_grey_0038_179_0091")
+
+[node name="Fold35" type="MeshInstance3D" parent="."]
+position = Vector3(-0.875, 1.44, -0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_grey_0038_179_0091")
+
+[node name="Fold36" type="MeshInstance3D" parent="."]
+position = Vector3(-0.75, 1.44, -0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_grey_0038_179_0091")
+
+[node name="Fold37" type="MeshInstance3D" parent="."]
+position = Vector3(-0.625, 1.44, -0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_grey_0038_179_0091")
+
+[node name="Fold38" type="MeshInstance3D" parent="."]
+position = Vector3(-0.5, 1.44, -0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_grey_0038_179_0091")
+
+[node name="Fold39" type="MeshInstance3D" parent="."]
+position = Vector3(-0.375, 1.44, -0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_grey_0038_179_0091")
+
+[node name="Fold40" type="MeshInstance3D" parent="."]
+position = Vector3(-0.25, 1.44, -0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_grey_0038_179_0091")
+
+[node name="Fold41" type="MeshInstance3D" parent="."]
+position = Vector3(-0.125, 1.44, -0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_grey_0038_179_0091")
+
+[node name="Fold42" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.44, -0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_grey_0038_179_0091")
+
+[node name="Fold43" type="MeshInstance3D" parent="."]
+position = Vector3(0.125, 1.44, -0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_grey_0038_179_0091")
+
+[node name="Fold44" type="MeshInstance3D" parent="."]
+position = Vector3(0.25, 1.44, -0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_grey_0038_179_0091")
+
+[node name="Fold45" type="MeshInstance3D" parent="."]
+position = Vector3(0.375, 1.44, -0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_grey_0038_179_0091")
+
+[node name="Fold46" type="MeshInstance3D" parent="."]
+position = Vector3(0.5, 1.44, -0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_grey_0038_179_0091")
+
+[node name="Fold47" type="MeshInstance3D" parent="."]
+position = Vector3(0.625, 1.44, -0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_grey_0038_179_0091")
+
+[node name="Fold48" type="MeshInstance3D" parent="."]
+position = Vector3(0.75, 1.44, -0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_grey_0038_179_0091")
+
+[node name="Fold49" type="MeshInstance3D" parent="."]
+position = Vector3(0.875, 1.44, -0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_grey_0038_179_0091")
+
+[node name="Fold50" type="MeshInstance3D" parent="."]
+position = Vector3(1, 1.44, -0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_grey_0038_179_0091")
+
+[node name="Fold51" type="MeshInstance3D" parent="."]
+position = Vector3(1.125, 1.44, -0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_grey_0038_179_0091")
+
+[node name="Fold52" type="MeshInstance3D" parent="."]
+position = Vector3(1.25, 1.44, -0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_grey_0038_179_0091")
+
+[node name="Fold53" type="MeshInstance3D" parent="."]
+position = Vector3(1.375, 1.44, -0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_grey_0038_179_0091")
+
+[node name="Fold54" type="MeshInstance3D" parent="."]
+position = Vector3(1.5, 1.44, -0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_grey_0038_179_0091")
+
+[node name="Fold55" type="MeshInstance3D" parent="."]
+position = Vector3(1.625, 1.44, -0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_grey_0038_179_0091")
+
+[node name="Fold56" type="MeshInstance3D" parent="."]
+position = Vector3(1.75, 1.44, -0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_grey_0038_179_0091")
+
+[node name="Fold57" type="MeshInstance3D" parent="."]
+position = Vector3(1.875, 1.44, -0.89)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_grey_0038_179_0091")
+
+[node name="Sheet58" type="MeshInstance3D" parent="."]
+position = Vector3(-1.35, 2.67, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_144_0032_227")
+
+[node name="Rib59" type="MeshInstance3D" parent="."]
+position = Vector3(-1.985, 2.704, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_0055_0048_227")
+
+[node name="Rib60" type="MeshInstance3D" parent="."]
+position = Vector3(-1.858, 2.704, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_0055_0048_227")
+
+[node name="Rib61" type="MeshInstance3D" parent="."]
+position = Vector3(-1.731, 2.704, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_0055_0048_227")
+
+[node name="Rib62" type="MeshInstance3D" parent="."]
+position = Vector3(-1.604, 2.704, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_0055_0048_227")
+
+[node name="Rib63" type="MeshInstance3D" parent="."]
+position = Vector3(-1.477, 2.704, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_0055_0048_227")
+
+[node name="Rib64" type="MeshInstance3D" parent="."]
+position = Vector3(-1.35, 2.704, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_0055_0048_227")
+
+[node name="Rib65" type="MeshInstance3D" parent="."]
+position = Vector3(-1.223, 2.704, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_0055_0048_227")
+
+[node name="Rib66" type="MeshInstance3D" parent="."]
+position = Vector3(-1.096, 2.704, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_0055_0048_227")
+
+[node name="Rib67" type="MeshInstance3D" parent="."]
+position = Vector3(-0.969, 2.704, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_0055_0048_227")
+
+[node name="Rib68" type="MeshInstance3D" parent="."]
+position = Vector3(-0.842, 2.704, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_0055_0048_227")
+
+[node name="Rib69" type="MeshInstance3D" parent="."]
+position = Vector3(-0.715, 2.704, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_0055_0048_227")
+
+[node name="Rail70" type="MeshInstance3D" parent="."]
+position = Vector3(-1.35, 2.5583, -0.94)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bworn_blue_1395_0088_007")
+
+[node name="Rail71" type="MeshInstance3D" parent="."]
+position = Vector3(-1.35, 2.66555, 1.01)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bworn_blue_1395_0088_007")
+
+[node name="Sheet72" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.778, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_144_0032_227")
+
+[node name="Rib73" type="MeshInstance3D" parent="."]
+position = Vector3(-0.635, 2.812, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_0055_0048_227")
+
+[node name="Rib74" type="MeshInstance3D" parent="."]
+position = Vector3(-0.508, 2.812, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_0055_0048_227")
+
+[node name="Rib75" type="MeshInstance3D" parent="."]
+position = Vector3(-0.381, 2.812, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_0055_0048_227")
+
+[node name="Rib76" type="MeshInstance3D" parent="."]
+position = Vector3(-0.254, 2.812, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_0055_0048_227")
+
+[node name="Rib77" type="MeshInstance3D" parent="."]
+position = Vector3(-0.127, 2.812, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_0055_0048_227")
+
+[node name="Rib78" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.812, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_0055_0048_227")
+
+[node name="Rib79" type="MeshInstance3D" parent="."]
+position = Vector3(0.127, 2.812, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_0055_0048_227")
+
+[node name="Rib80" type="MeshInstance3D" parent="."]
+position = Vector3(0.254, 2.812, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_0055_0048_227")
+
+[node name="Rib81" type="MeshInstance3D" parent="."]
+position = Vector3(0.381, 2.812, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_0055_0048_227")
+
+[node name="Rib82" type="MeshInstance3D" parent="."]
+position = Vector3(0.508, 2.812, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_0055_0048_227")
+
+[node name="Rib83" type="MeshInstance3D" parent="."]
+position = Vector3(0.635, 2.812, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_0055_0048_227")
+
+[node name="Rail84" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.6663, -0.94)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bworn_blue_1395_0088_007")
+
+[node name="Rail85" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.77355, 1.01)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bworn_blue_1395_0088_007")
+
+[node name="Sheet86" type="MeshInstance3D" parent="."]
+position = Vector3(1.35, 2.67, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_144_0032_227")
+
+[node name="Rib87" type="MeshInstance3D" parent="."]
+position = Vector3(0.715, 2.704, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_0055_0048_227")
+
+[node name="Rib88" type="MeshInstance3D" parent="."]
+position = Vector3(0.842, 2.704, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_0055_0048_227")
+
+[node name="Rib89" type="MeshInstance3D" parent="."]
+position = Vector3(0.969, 2.704, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_0055_0048_227")
+
+[node name="Rib90" type="MeshInstance3D" parent="."]
+position = Vector3(1.096, 2.704, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_0055_0048_227")
+
+[node name="Rib91" type="MeshInstance3D" parent="."]
+position = Vector3(1.223, 2.704, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_0055_0048_227")
+
+[node name="Rib92" type="MeshInstance3D" parent="."]
+position = Vector3(1.35, 2.704, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_0055_0048_227")
+
+[node name="Rib93" type="MeshInstance3D" parent="."]
+position = Vector3(1.477, 2.704, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_0055_0048_227")
+
+[node name="Rib94" type="MeshInstance3D" parent="."]
+position = Vector3(1.604, 2.704, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_0055_0048_227")
+
+[node name="Rib95" type="MeshInstance3D" parent="."]
+position = Vector3(1.731, 2.704, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_0055_0048_227")
+
+[node name="Rib96" type="MeshInstance3D" parent="."]
+position = Vector3(1.858, 2.704, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_0055_0048_227")
+
+[node name="Rib97" type="MeshInstance3D" parent="."]
+position = Vector3(1.985, 2.704, 0.04)
+rotation = Vector3(-0.055, 0, 0)
+mesh = SubResource("Bmetal_grey_0055_0048_227")
+
+[node name="Rail98" type="MeshInstance3D" parent="."]
+position = Vector3(1.35, 2.5583, -0.94)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bworn_blue_1395_0088_007")
+
+[node name="Rail99" type="MeshInstance3D" parent="."]
+position = Vector3(1.35, 2.66555, 1.01)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bworn_blue_1395_0088_007")
+
+[node name="Shape100" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 2.67, 0)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("C99")
+
+[node name="Frame101" type="MeshInstance3D" parent="."]
+position = Vector3(-1.97, 0.34, 0.02)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bworn_blue_0074_0072_178")
+
+[node name="Frame102" type="MeshInstance3D" parent="."]
+position = Vector3(-1.97, 0.54, 0.02)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bworn_blue_0074_0072_178")
+
+[node name="Frame103" type="MeshInstance3D" parent="."]
+position = Vector3(-1.97, 2.28, 0.02)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bworn_blue_0074_0072_178")
+
+[node name="Frame104" type="MeshInstance3D" parent="."]
+position = Vector3(-1.97, 2.49, 0.02)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bworn_blue_0074_0072_178")
+
+[node name="Poster105" type="MeshInstance3D" parent="."]
+position = Vector3(-1.97, 1.41, 0.02)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bb4d3df_0047_166_149")
+
+[node name="Shape106" type="CollisionShape3D" parent="Body"]
+position = Vector3(-1.97, 1.41, 0.02)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("C105")
+
+[node name="Trim107" type="MeshInstance3D" parent="."]
+position = Vector3(-1.97, 1.41, -0.745)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_dark_0068_179_0045")
+
+[node name="Trim108" type="MeshInstance3D" parent="."]
+position = Vector3(-1.97, 1.41, 0.785)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_dark_0068_179_0045")
+
+[node name="Header109" type="MeshInstance3D" parent="."]
+position = Vector3(-1.997, 2.032, 0.02)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("B21527a_0006_0396_149")
+
+[node name="Title110" type="Label3D" parent="."]
+position = Vector3(-2.004, 2.04, 0.02)
+rotation = Vector3(0, -1.5707963267948966, 0)
+text = "САРТАНА"
+font_size = 64
+pixel_size = 0.0029
+modulate = Color(0.98, 0.95, 0.81, 1)
+outline_size = 0
+double_sided = false
+visibility_range_end = 48.0
+cast_shadow = 0
+
+[node name="Notice111" type="Label3D" parent="."]
+position = Vector3(-2.005, 1.425, 0.02)
+rotation = Vector3(0, -1.5707963267948966, 0)
+text = "ЛІТО\n2021"
+font_size = 64
+pixel_size = 0.0031
+modulate = Color(0.105, 0.245, 0.36, 1)
+outline_size = 0
+double_sided = false
+visibility_range_end = 48.0
+cast_shadow = 0
+
+[node name="Stripe112" type="MeshInstance3D" parent="."]
+position = Vector3(-1.998, 0.705, 0.02)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("B578ca9_0006_0057_148")
+
+[node name="Stripe113" type="MeshInstance3D" parent="."]
+position = Vector3(-1.998, 0.79, 0.02)
+rotation = Vector3(0.045, 0, 0)
+mesh = SubResource("B357099_0006_0057_148")
+
+[node name="Stripe114" type="MeshInstance3D" parent="."]
+position = Vector3(-1.998, 0.875, 0.02)
+rotation = Vector3(0.09, 0, 0)
+mesh = SubResource("B224e71_0006_0057_148")
+
+[node name="Header115" type="MeshInstance3D" parent="."]
+position = Vector3(-1.943, 2.032, 0.02)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("B21527a_0006_0396_149")
+
+[node name="Title116" type="Label3D" parent="."]
+position = Vector3(-1.936, 2.04, 0.02)
+rotation = Vector3(0, 1.5707963267948966, 0)
+text = "САРТАНА"
+font_size = 64
+pixel_size = 0.0029
+modulate = Color(0.98, 0.95, 0.81, 1)
+outline_size = 0
+double_sided = false
+visibility_range_end = 48.0
+cast_shadow = 0
+
+[node name="Notice117" type="Label3D" parent="."]
+position = Vector3(-1.935, 1.425, 0.02)
+rotation = Vector3(0, 1.5707963267948966, 0)
+text = "ЛІТО\n2021"
+font_size = 64
+pixel_size = 0.0031
+modulate = Color(0.105, 0.245, 0.36, 1)
+outline_size = 0
+double_sided = false
+visibility_range_end = 48.0
+cast_shadow = 0
+
+[node name="Stripe118" type="MeshInstance3D" parent="."]
+position = Vector3(-1.942, 0.705, 0.02)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("B578ca9_0006_0057_148")
+
+[node name="Stripe119" type="MeshInstance3D" parent="."]
+position = Vector3(-1.942, 0.79, 0.02)
+rotation = Vector3(0.045, 0, 0)
+mesh = SubResource("B357099_0006_0057_148")
+
+[node name="Stripe120" type="MeshInstance3D" parent="."]
+position = Vector3(-1.942, 0.875, 0.02)
+rotation = Vector3(0.09, 0, 0)
+mesh = SubResource("B224e71_0006_0057_148")
+
+[node name="Frame121" type="MeshInstance3D" parent="."]
+position = Vector3(1.97, 0.34, 0.02)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bworn_blue_0074_0072_178")
+
+[node name="Frame122" type="MeshInstance3D" parent="."]
+position = Vector3(1.97, 0.54, 0.02)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bworn_blue_0074_0072_178")
+
+[node name="Frame123" type="MeshInstance3D" parent="."]
+position = Vector3(1.97, 2.28, 0.02)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bworn_blue_0074_0072_178")
+
+[node name="Frame124" type="MeshInstance3D" parent="."]
+position = Vector3(1.97, 2.49, 0.02)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bworn_blue_0074_0072_178")
+
+[node name="Poster125" type="MeshInstance3D" parent="."]
+position = Vector3(1.97, 1.41, 0.02)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bdddaca_0047_166_149")
+
+[node name="Shape126" type="CollisionShape3D" parent="Body"]
+position = Vector3(1.97, 1.41, 0.02)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("C125")
+
+[node name="Trim127" type="MeshInstance3D" parent="."]
+position = Vector3(1.97, 1.41, -0.745)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_dark_0068_179_0045")
+
+[node name="Trim128" type="MeshInstance3D" parent="."]
+position = Vector3(1.97, 1.41, 0.785)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bmetal_dark_0068_179_0045")
+
+[node name="Header129" type="MeshInstance3D" parent="."]
+position = Vector3(1.943, 2.032, 0.02)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("B21527a_0006_0396_149")
+
+[node name="Title130" type="Label3D" parent="."]
+position = Vector3(1.936, 2.04, 0.02)
+rotation = Vector3(0, -1.5707963267948966, 0)
+text = "ШКОЛА № 8"
+font_size = 64
+pixel_size = 0.0029
+modulate = Color(0.98, 0.95, 0.81, 1)
+outline_size = 0
+double_sided = false
+visibility_range_end = 48.0
+cast_shadow = 0
+
+[node name="Notice131" type="Label3D" parent="."]
+position = Vector3(1.935, 1.425, 0.02)
+rotation = Vector3(0, -1.5707963267948966, 0)
+text = "ЗУПИНКА\nАВТОБУСА"
+font_size = 64
+pixel_size = 0.0031
+modulate = Color(0.105, 0.245, 0.36, 1)
+outline_size = 0
+double_sided = false
+visibility_range_end = 48.0
+cast_shadow = 0
+
+[node name="Stripe132" type="MeshInstance3D" parent="."]
+position = Vector3(1.942, 0.705, 0.02)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("B578ca9_0006_0057_148")
+
+[node name="Stripe133" type="MeshInstance3D" parent="."]
+position = Vector3(1.942, 0.79, 0.02)
+rotation = Vector3(0.045, 0, 0)
+mesh = SubResource("B357099_0006_0057_148")
+
+[node name="Stripe134" type="MeshInstance3D" parent="."]
+position = Vector3(1.942, 0.875, 0.02)
+rotation = Vector3(0.09, 0, 0)
+mesh = SubResource("B224e71_0006_0057_148")
+
+[node name="Header135" type="MeshInstance3D" parent="."]
+position = Vector3(1.997, 2.032, 0.02)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("B21527a_0006_0396_149")
+
+[node name="Title136" type="Label3D" parent="."]
+position = Vector3(2.004, 2.04, 0.02)
+rotation = Vector3(0, 1.5707963267948966, 0)
+text = "ШКОЛА № 8"
+font_size = 64
+pixel_size = 0.0029
+modulate = Color(0.98, 0.95, 0.81, 1)
+outline_size = 0
+double_sided = false
+visibility_range_end = 48.0
+cast_shadow = 0
+
+[node name="Notice137" type="Label3D" parent="."]
+position = Vector3(2.005, 1.425, 0.02)
+rotation = Vector3(0, 1.5707963267948966, 0)
+text = "ЗУПИНКА\nАВТОБУСА"
+font_size = 64
+pixel_size = 0.0031
+modulate = Color(0.105, 0.245, 0.36, 1)
+outline_size = 0
+double_sided = false
+visibility_range_end = 48.0
+cast_shadow = 0
+
+[node name="Stripe138" type="MeshInstance3D" parent="."]
+position = Vector3(1.998, 0.705, 0.02)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("B578ca9_0006_0057_148")
+
+[node name="Stripe139" type="MeshInstance3D" parent="."]
+position = Vector3(1.998, 0.79, 0.02)
+rotation = Vector3(0.045, 0, 0)
+mesh = SubResource("B357099_0006_0057_148")
+
+[node name="Stripe140" type="MeshInstance3D" parent="."]
+position = Vector3(1.998, 0.875, 0.02)
+rotation = Vector3(0.09, 0, 0)
+mesh = SubResource("B224e71_0006_0057_148")
+
+[node name="Leg141" type="MeshInstance3D" parent="."]
+position = Vector3(-1.6, 0.31, -0.47)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bworn_blue_007_039_007")
+
+[node name="Bracket142" type="MeshInstance3D" parent="."]
+position = Vector3(-1.6, 0.487, -0.55)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bworn_blue_0085_0075_056")
+
+[node name="Leg143" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.31, -0.47)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bworn_blue_007_039_007")
+
+[node name="Bracket144" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.487, -0.55)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bworn_blue_0085_0075_056")
+
+[node name="Leg145" type="MeshInstance3D" parent="."]
+position = Vector3(1.6, 0.31, -0.47)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bworn_blue_007_039_007")
+
+[node name="Bracket146" type="MeshInstance3D" parent="."]
+position = Vector3(1.6, 0.487, -0.55)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bworn_blue_0085_0075_056")
+
+[node name="Slat147" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.555, -0.744)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bwood_light_381_006_0116")
+
+[node name="Slat148" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.555, -0.618)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bwood_light_381_006_0116")
+
+[node name="Slat149" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.555, -0.492)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bwood_light_381_006_0116")
+
+[node name="Slat150" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.555, -0.366)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bwood_light_381_006_0116")
+
+[node name="Shape151" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 0.35, -0.55)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("C150")
+
+[node name="Bin152" type="MeshInstance3D" parent="."]
+position = Vector3(1.56, 0.425, 0.56)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("R151")
+
+[node name="Rim153" type="MeshInstance3D" parent="."]
+position = Vector3(1.56, 0.734, 0.56)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("R152")
+
+[node name="Opening154" type="MeshInstance3D" parent="."]
+position = Vector3(1.56, 0.747, 0.56)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("R153")
+
+[node name="Groove155" type="MeshInstance3D" parent="."]
+position = Vector3(1.56, 0.413, 0.77)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bconcrete_004_056_0022")
+
+[node name="Groove156" type="MeshInstance3D" parent="."]
+position = Vector3(1.65112, 0.413, 0.7492)
+rotation = Vector3(0, 0.4487989505128276, 0)
+mesh = SubResource("Bconcrete_004_056_0022")
+
+[node name="Groove157" type="MeshInstance3D" parent="."]
+position = Vector3(1.72418, 0.413, 0.69093)
+rotation = Vector3(0, 0.8975979010256552, 0)
+mesh = SubResource("Bconcrete_004_056_0022")
+
+[node name="Groove158" type="MeshInstance3D" parent="."]
+position = Vector3(1.76473, 0.413, 0.60673)
+rotation = Vector3(0, 1.3463968515384828, 0)
+mesh = SubResource("Bconcrete_004_056_0022")
+
+[node name="Groove159" type="MeshInstance3D" parent="."]
+position = Vector3(1.76473, 0.413, 0.51327)
+rotation = Vector3(0, 1.7951958020513104, 0)
+mesh = SubResource("Bconcrete_004_056_0022")
+
+[node name="Groove160" type="MeshInstance3D" parent="."]
+position = Vector3(1.72418, 0.413, 0.42907)
+rotation = Vector3(0, 2.243994752564138, 0)
+mesh = SubResource("Bconcrete_004_056_0022")
+
+[node name="Groove161" type="MeshInstance3D" parent="."]
+position = Vector3(1.65112, 0.413, 0.3708)
+rotation = Vector3(0, 2.6927937030769655, 0)
+mesh = SubResource("Bconcrete_004_056_0022")
+
+[node name="Groove162" type="MeshInstance3D" parent="."]
+position = Vector3(1.56, 0.413, 0.35)
+rotation = Vector3(0, 3.141592653589793, 0)
+mesh = SubResource("Bconcrete_004_056_0022")
+
+[node name="Groove163" type="MeshInstance3D" parent="."]
+position = Vector3(1.46888, 0.413, 0.3708)
+rotation = Vector3(0, 3.5903916041026207, 0)
+mesh = SubResource("Bconcrete_004_056_0022")
+
+[node name="Groove164" type="MeshInstance3D" parent="."]
+position = Vector3(1.39582, 0.413, 0.42907)
+rotation = Vector3(0, 4.039190554615448, 0)
+mesh = SubResource("Bconcrete_004_056_0022")
+
+[node name="Groove165" type="MeshInstance3D" parent="."]
+position = Vector3(1.35527, 0.413, 0.51327)
+rotation = Vector3(0, 4.487989505128276, 0)
+mesh = SubResource("Bconcrete_004_056_0022")
+
+[node name="Groove166" type="MeshInstance3D" parent="."]
+position = Vector3(1.35527, 0.413, 0.60673)
+rotation = Vector3(0, 4.936788455641103, 0)
+mesh = SubResource("Bconcrete_004_056_0022")
+
+[node name="Groove167" type="MeshInstance3D" parent="."]
+position = Vector3(1.39582, 0.413, 0.69093)
+rotation = Vector3(0, 5.385587406153931, 0)
+mesh = SubResource("Bconcrete_004_056_0022")
+
+[node name="Groove168" type="MeshInstance3D" parent="."]
+position = Vector3(1.46888, 0.413, 0.7492)
+rotation = Vector3(0, 5.8343863566667595, 0)
+mesh = SubResource("Bconcrete_004_056_0022")
+
+[node name="Shape169" type="CollisionShape3D" parent="Body"]
+position = Vector3(1.56, 0.42, 0.56)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("C168")
+
+[node name="ДошкаОголошень" parent="." instance=ExtResource("board")]
+position = Vector3(-3.52, 0, 0.66)

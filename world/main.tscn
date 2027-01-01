@@ -1,4 +1,7 @@
 [gd_scene format=3]
+[ext_resource type="Script" path="res://scripts/audio/school_bell.gd" id="18_bell"]
+[ext_resource type="Script" path="res://scripts/street_night.gd" id="17_night"]
+[ext_resource type="PackedScene" path="res://world/shop_front.tscn" id="16_store"]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/car_2103.tscn" id="7_car"]
@@ -131,3 +134,18 @@ offset_top = 20.0
 theme_override_constants/outline_size = 6
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 22
+
+[node name="ShopFront" parent="." instance=ExtResource("16_store")]
+position = Vector3(324.75, 13.559, 375.63)
+rotation = Vector3(0, -2.8973, 0)
+
+[node name="StreetNight" type="Node" parent="."]
+script = ExtResource("17_night")
+
+[node name="SchoolBell" type="AudioStreamPlayer3D" parent="."]
+position = Vector3(384.7, 19.8, 285.1)
+unit_size = 27.0
+max_distance = 175.0
+max_db = -3.0
+volume_db = -3.0
+script = ExtResource("18_bell")

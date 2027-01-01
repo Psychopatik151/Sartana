@@ -71,7 +71,7 @@ func _build_scene(layout: Dictionary) -> void:
 	for item: Array in layout.items:
 		if not groups.has(item[0]):
 			groups[item[0]] = _add(street, street, Node3D.new(), item[0])
-		var node := _instance("res://assets/models/%s.glb" % item[1])
+		var node := _instance("res://world/bus_stop.tscn" if item[1] == "props/bus_stop" else "res://assets/models/%s.glb" % item[1])
 		node.position = Vector3(item[2], item[3], item[4])
 		node.rotation.y = item[5]
 		node.scale = Vector3.ONE * item[6]

@@ -1,0 +1,814 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/playground/bench_worn_a.glb" id="Bench"]
+[ext_resource type="PackedScene" path="res://assets/models/props/trash_bin.glb" id="Bin"]
+[ext_resource type="Material" path="res://assets/materials/concrete_old.tres" id="concrete_old"]
+[ext_resource type="Material" path="res://assets/materials/concrete.tres" id="concrete"]
+[ext_resource type="PackedScene" path="res://assets/models/vegetation/flowers_clump.glb" id="Flowers"]
+[ext_resource type="Material" path="res://assets/materials/paving.tres" id="paving"]
+
+[sub_resource type="StandardMaterial3D" id="M18554e"]
+albedo_color = Color(0.0941, 0.3333, 0.3059, 1)
+roughness = 0.73
+
+[sub_resource type="BoxMesh" id="B18554e_53_091_0095"]
+material = SubResource("M18554e")
+size = Vector3(5.3,0.91,0.095)
+
+[sub_resource type="StandardMaterial3D" id="Mf2db99"]
+albedo_color = Color(0.9490, 0.8588, 0.6000, 1)
+roughness = 0.73
+
+[sub_resource type="BoxMesh" id="Bf2db99_52_0027_0014"]
+material = SubResource("Mf2db99")
+size = Vector3(5.2,0.027,0.014)
+
+[sub_resource type="BoxMesh" id="B18554e_101_029_012"]
+material = SubResource("M18554e")
+size = Vector3(10.1,0.29,0.12)
+
+[sub_resource type="BoxMesh" id="Bf2db99_101_0028_0018"]
+material = SubResource("Mf2db99")
+size = Vector3(10.1,0.028,0.018)
+
+[sub_resource type="BoxMesh" id="B18554e_054_067_0036"]
+material = SubResource("M18554e")
+size = Vector3(0.54,0.67,0.036)
+
+[sub_resource type="BoxMesh" id="B18554e_322_032_0034"]
+material = SubResource("M18554e")
+size = Vector3(3.22,0.32,0.034)
+
+[sub_resource type="BoxMesh" id="B18554e_216_032_0034"]
+material = SubResource("M18554e")
+size = Vector3(2.16,0.32,0.034)
+
+[sub_resource type="BoxMesh" id="Bf2db99_026_0055_113"]
+material = SubResource("Mf2db99")
+size = Vector3(0.26,0.055,1.13)
+
+[sub_resource type="BoxMesh" id="Bf2db99_026_018_004"]
+material = SubResource("Mf2db99")
+size = Vector3(0.26,0.18,0.04)
+
+[sub_resource type="StandardMaterial3D" id="Mab4831"]
+albedo_color = Color(0.6706, 0.2824, 0.1922, 1)
+roughness = 0.73
+
+[sub_resource type="BoxMesh" id="Bab4831_026_0055_113"]
+material = SubResource("Mab4831")
+size = Vector3(0.26,0.055,1.13)
+
+[sub_resource type="BoxMesh" id="Bab4831_026_018_004"]
+material = SubResource("Mab4831")
+size = Vector3(0.26,0.18,0.04)
+
+[sub_resource type="BoxMesh" id="Bconcrete_old_154_04_07"]
+material = ExtResource("concrete_old")
+size = Vector3(1.54,0.4,0.7)
+
+[sub_resource type="BoxShape3D" id="C33"]
+size = Vector3(1.54,0.4,0.7)
+
+[sub_resource type="BoxMesh" id="Bconcrete_161_0083_077"]
+material = ExtResource("concrete")
+size = Vector3(1.61,0.083,0.77)
+
+[sub_resource type="StandardMaterial3D" id="M4d3726"]
+albedo_color = Color(0.3020, 0.2157, 0.1490, 1)
+roughness = 0.73
+
+[sub_resource type="BoxMesh" id="B4d3726_1462_0022_063"]
+material = SubResource("M4d3726")
+size = Vector3(1.462,0.022,0.63)
+
+[sub_resource type="BoxShape3D" id="C42"]
+size = Vector3(1.54,0.4,0.7)
+
+[sub_resource type="BoxShape3D" id="C77"]
+size = Vector3(1.54,0.4,0.7)
+
+[sub_resource type="BoxShape3D" id="C86"]
+size = Vector3(1.54,0.4,0.7)
+
+[sub_resource type="BoxMesh" id="Bpaving_184_0414_166"]
+material = ExtResource("paving")
+size = Vector3(1.84,0.414,1.66)
+
+[sub_resource type="BoxShape3D" id="C120"]
+size = Vector3(16.56,0.414,4.98)
+
+[sub_resource type="BoxMesh" id="Bpaving_184_032_176"]
+material = ExtResource("paving")
+size = Vector3(1.84,0.32,1.76)
+
+[sub_resource type="BoxShape3D" id="Ramp"]
+size = Vector3(16.56, 0.32, 1.76)
+
+[node name="ShopFront" type="Node3D"]
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Sign1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 3.905, -11.27)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("B18554e_53_091_0095")
+
+[node name="Edge2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 3.51, -11.323)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bf2db99_52_0027_0014")
+
+[node name="Edge3" type="MeshInstance3D" parent="."]
+position = Vector3(0, 4.3, -11.323)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bf2db99_52_0027_0014")
+
+[node name="Name4" type="Label3D" parent="."]
+position = Vector3(0, 3.92, -11.34)
+rotation = Vector3(0, 3.141592653589793, 0)
+text = "П Р О Д У К Т И"
+font_size = 64
+pixel_size = 0.0073
+modulate = Color(0.98, 0.95, 0.81, 1)
+outline_size = 0
+double_sided = false
+visibility_range_end = 48.0
+cast_shadow = 0
+
+[node name="CanopyEdge5" type="MeshInstance3D" parent="."]
+position = Vector3(0, 3.18, -12.678)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("B18554e_101_029_012")
+
+[node name="Trim6" type="MeshInstance3D" parent="."]
+position = Vector3(0, 3.06, -12.745)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bf2db99_101_0028_0018")
+
+[node name="Plaque7" type="MeshInstance3D" parent="."]
+position = Vector3(-1.215, 1.77, -11.163)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("B18554e_054_067_0036")
+
+[node name="Hours8" type="Label3D" parent="."]
+position = Vector3(-1.215, 1.775, -11.192)
+rotation = Vector3(0, 3.141592653589793, 0)
+text = "ЩОДНЯ\n8:00–21:00"
+font_size = 64
+pixel_size = 0.00088
+modulate = Color(0.98, 0.95, 0.81, 1)
+outline_size = 0
+double_sided = false
+visibility_range_end = 48.0
+cast_shadow = 0
+
+[node name="WindowSign9" type="MeshInstance3D" parent="."]
+position = Vector3(-3.1, 2.52, -11.216)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("B18554e_322_032_0034")
+
+[node name="Goods10" type="Label3D" parent="."]
+position = Vector3(-3.1, 2.53, -11.241)
+rotation = Vector3(0, 3.141592653589793, 0)
+text = "ХЛІБ"
+font_size = 64
+pixel_size = 0.0032
+modulate = Color(0.98, 0.95, 0.81, 1)
+outline_size = 0
+double_sided = false
+visibility_range_end = 48.0
+cast_shadow = 0
+
+[node name="WindowSign11" type="MeshInstance3D" parent="."]
+position = Vector3(-7.41, 2.52, -11.216)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("B18554e_216_032_0034")
+
+[node name="Goods12" type="Label3D" parent="."]
+position = Vector3(-7.41, 2.53, -11.241)
+rotation = Vector3(0, 3.141592653589793, 0)
+text = "ВИПІЧКА"
+font_size = 64
+pixel_size = 0.0032
+modulate = Color(0.98, 0.95, 0.81, 1)
+outline_size = 0
+double_sided = false
+visibility_range_end = 48.0
+cast_shadow = 0
+
+[node name="Awning13" type="MeshInstance3D" parent="."]
+position = Vector3(-8.45, 3.16, -11.676)
+rotation = Vector3(-0.24, 0, 0)
+mesh = SubResource("Bf2db99_026_0055_113")
+
+[node name="Valance14" type="MeshInstance3D" parent="."]
+position = Vector3(-8.45, 2.95, -12.218)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bf2db99_026_018_004")
+
+[node name="Awning15" type="MeshInstance3D" parent="."]
+position = Vector3(-8.19, 3.16, -11.676)
+rotation = Vector3(-0.24, 0, 0)
+mesh = SubResource("Bab4831_026_0055_113")
+
+[node name="Valance16" type="MeshInstance3D" parent="."]
+position = Vector3(-8.19, 2.95, -12.218)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bab4831_026_018_004")
+
+[node name="Awning17" type="MeshInstance3D" parent="."]
+position = Vector3(-7.93, 3.16, -11.676)
+rotation = Vector3(-0.24, 0, 0)
+mesh = SubResource("Bf2db99_026_0055_113")
+
+[node name="Valance18" type="MeshInstance3D" parent="."]
+position = Vector3(-7.93, 2.95, -12.218)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bf2db99_026_018_004")
+
+[node name="Awning19" type="MeshInstance3D" parent="."]
+position = Vector3(-7.67, 3.16, -11.676)
+rotation = Vector3(-0.24, 0, 0)
+mesh = SubResource("Bab4831_026_0055_113")
+
+[node name="Valance20" type="MeshInstance3D" parent="."]
+position = Vector3(-7.67, 2.95, -12.218)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bab4831_026_018_004")
+
+[node name="Awning21" type="MeshInstance3D" parent="."]
+position = Vector3(-7.41, 3.16, -11.676)
+rotation = Vector3(-0.24, 0, 0)
+mesh = SubResource("Bf2db99_026_0055_113")
+
+[node name="Valance22" type="MeshInstance3D" parent="."]
+position = Vector3(-7.41, 2.95, -12.218)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bf2db99_026_018_004")
+
+[node name="Awning23" type="MeshInstance3D" parent="."]
+position = Vector3(-7.15, 3.16, -11.676)
+rotation = Vector3(-0.24, 0, 0)
+mesh = SubResource("Bab4831_026_0055_113")
+
+[node name="Valance24" type="MeshInstance3D" parent="."]
+position = Vector3(-7.15, 2.95, -12.218)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bab4831_026_018_004")
+
+[node name="Awning25" type="MeshInstance3D" parent="."]
+position = Vector3(-6.89, 3.16, -11.676)
+rotation = Vector3(-0.24, 0, 0)
+mesh = SubResource("Bf2db99_026_0055_113")
+
+[node name="Valance26" type="MeshInstance3D" parent="."]
+position = Vector3(-6.89, 2.95, -12.218)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bf2db99_026_018_004")
+
+[node name="Awning27" type="MeshInstance3D" parent="."]
+position = Vector3(-6.63, 3.16, -11.676)
+rotation = Vector3(-0.24, 0, 0)
+mesh = SubResource("Bab4831_026_0055_113")
+
+[node name="Valance28" type="MeshInstance3D" parent="."]
+position = Vector3(-6.63, 2.95, -12.218)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bab4831_026_018_004")
+
+[node name="Awning29" type="MeshInstance3D" parent="."]
+position = Vector3(-6.37, 3.16, -11.676)
+rotation = Vector3(-0.24, 0, 0)
+mesh = SubResource("Bf2db99_026_0055_113")
+
+[node name="Valance30" type="MeshInstance3D" parent="."]
+position = Vector3(-6.37, 2.95, -12.218)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bf2db99_026_018_004")
+
+[node name="Bench31" parent="." instance=ExtResource("Bench")]
+position = Vector3(-4.04, 0.061, -12.08)
+rotation = Vector3(0, 3.141592653589793, 0)
+scale = Vector3(1,1,1)
+
+[node name="Bin32" parent="." instance=ExtResource("Bin")]
+position = Vector3(-5.69, 0.06, -12.16)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1,1,1)
+
+[node name="Planter33" type="MeshInstance3D" parent="."]
+position = Vector3(-7.31, 0.235, -12.15)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bconcrete_old_154_04_07")
+
+[node name="Shape34" type="CollisionShape3D" parent="Body"]
+position = Vector3(-7.31, 0.235, -12.15)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("C33")
+
+[node name="Rim35" type="MeshInstance3D" parent="."]
+position = Vector3(-7.31, 0.442, -12.15)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bconcrete_161_0083_077")
+
+[node name="Soil36" type="MeshInstance3D" parent="."]
+position = Vector3(-7.31, 0.489, -12.15)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("B4d3726_1462_0022_063")
+
+[node name="Flowers37" parent="." instance=ExtResource("Flowers")]
+position = Vector3(-7.878, 0.495, -12.15)
+rotation = Vector3(0, -3.76, 0)
+scale = Vector3(0.77,0.77,0.77)
+
+[node name="Flowers38" parent="." instance=ExtResource("Flowers")]
+position = Vector3(-7.594, 0.495, -12.23)
+rotation = Vector3(0, -1.88, 0)
+scale = Vector3(0.77,0.77,0.77)
+
+[node name="Flowers39" parent="." instance=ExtResource("Flowers")]
+position = Vector3(-7.31, 0.495, -12.15)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.77,0.77,0.77)
+
+[node name="Flowers40" parent="." instance=ExtResource("Flowers")]
+position = Vector3(-7.026, 0.495, -12.07)
+rotation = Vector3(0, 1.88, 0)
+scale = Vector3(0.77,0.77,0.77)
+
+[node name="Flowers41" parent="." instance=ExtResource("Flowers")]
+position = Vector3(-6.742, 0.495, -12.15)
+rotation = Vector3(0, 3.76, 0)
+scale = Vector3(0.77,0.77,0.77)
+
+[node name="Planter42" type="MeshInstance3D" parent="."]
+position = Vector3(-7.31, 0.235, -15.04)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bconcrete_old_154_04_07")
+
+[node name="Shape43" type="CollisionShape3D" parent="Body"]
+position = Vector3(-7.31, 0.235, -15.04)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("C42")
+
+[node name="Rim44" type="MeshInstance3D" parent="."]
+position = Vector3(-7.31, 0.442, -15.04)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bconcrete_161_0083_077")
+
+[node name="Soil45" type="MeshInstance3D" parent="."]
+position = Vector3(-7.31, 0.489, -15.04)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("B4d3726_1462_0022_063")
+
+[node name="Flowers46" parent="." instance=ExtResource("Flowers")]
+position = Vector3(-7.878, 0.495, -15.04)
+rotation = Vector3(0, -3.76, 0)
+scale = Vector3(0.77,0.77,0.77)
+
+[node name="Flowers47" parent="." instance=ExtResource("Flowers")]
+position = Vector3(-7.594, 0.495, -15.12)
+rotation = Vector3(0, -1.88, 0)
+scale = Vector3(0.77,0.77,0.77)
+
+[node name="Flowers48" parent="." instance=ExtResource("Flowers")]
+position = Vector3(-7.31, 0.495, -15.04)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.77,0.77,0.77)
+
+[node name="Flowers49" parent="." instance=ExtResource("Flowers")]
+position = Vector3(-7.026, 0.495, -14.96)
+rotation = Vector3(0, 1.88, 0)
+scale = Vector3(0.77,0.77,0.77)
+
+[node name="Flowers50" parent="." instance=ExtResource("Flowers")]
+position = Vector3(-6.742, 0.495, -15.04)
+rotation = Vector3(0, 3.76, 0)
+scale = Vector3(0.77,0.77,0.77)
+
+[node name="Plaque51" type="MeshInstance3D" parent="."]
+position = Vector3(1.215, 1.77, -11.163)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("B18554e_054_067_0036")
+
+[node name="Hours52" type="Label3D" parent="."]
+position = Vector3(1.215, 1.775, -11.192)
+rotation = Vector3(0, 3.141592653589793, 0)
+text = "ЛАСКАВО\nПРОСИМО"
+font_size = 64
+pixel_size = 0.00088
+modulate = Color(0.98, 0.95, 0.81, 1)
+outline_size = 0
+double_sided = false
+visibility_range_end = 48.0
+cast_shadow = 0
+
+[node name="WindowSign53" type="MeshInstance3D" parent="."]
+position = Vector3(3.1, 2.52, -11.216)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("B18554e_322_032_0034")
+
+[node name="Goods54" type="Label3D" parent="."]
+position = Vector3(3.1, 2.53, -11.241)
+rotation = Vector3(0, 3.141592653589793, 0)
+text = "МОЛОКО"
+font_size = 64
+pixel_size = 0.0032
+modulate = Color(0.98, 0.95, 0.81, 1)
+outline_size = 0
+double_sided = false
+visibility_range_end = 48.0
+cast_shadow = 0
+
+[node name="WindowSign55" type="MeshInstance3D" parent="."]
+position = Vector3(7.41, 2.52, -11.216)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("B18554e_216_032_0034")
+
+[node name="Goods56" type="Label3D" parent="."]
+position = Vector3(7.41, 2.53, -11.241)
+rotation = Vector3(0, 3.141592653589793, 0)
+text = "НАПОЇ"
+font_size = 64
+pixel_size = 0.0032
+modulate = Color(0.98, 0.95, 0.81, 1)
+outline_size = 0
+double_sided = false
+visibility_range_end = 48.0
+cast_shadow = 0
+
+[node name="Awning57" type="MeshInstance3D" parent="."]
+position = Vector3(6.37, 3.16, -11.676)
+rotation = Vector3(-0.24, 0, 0)
+mesh = SubResource("Bf2db99_026_0055_113")
+
+[node name="Valance58" type="MeshInstance3D" parent="."]
+position = Vector3(6.37, 2.95, -12.218)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bf2db99_026_018_004")
+
+[node name="Awning59" type="MeshInstance3D" parent="."]
+position = Vector3(6.63, 3.16, -11.676)
+rotation = Vector3(-0.24, 0, 0)
+mesh = SubResource("Bab4831_026_0055_113")
+
+[node name="Valance60" type="MeshInstance3D" parent="."]
+position = Vector3(6.63, 2.95, -12.218)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bab4831_026_018_004")
+
+[node name="Awning61" type="MeshInstance3D" parent="."]
+position = Vector3(6.89, 3.16, -11.676)
+rotation = Vector3(-0.24, 0, 0)
+mesh = SubResource("Bf2db99_026_0055_113")
+
+[node name="Valance62" type="MeshInstance3D" parent="."]
+position = Vector3(6.89, 2.95, -12.218)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bf2db99_026_018_004")
+
+[node name="Awning63" type="MeshInstance3D" parent="."]
+position = Vector3(7.15, 3.16, -11.676)
+rotation = Vector3(-0.24, 0, 0)
+mesh = SubResource("Bab4831_026_0055_113")
+
+[node name="Valance64" type="MeshInstance3D" parent="."]
+position = Vector3(7.15, 2.95, -12.218)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bab4831_026_018_004")
+
+[node name="Awning65" type="MeshInstance3D" parent="."]
+position = Vector3(7.41, 3.16, -11.676)
+rotation = Vector3(-0.24, 0, 0)
+mesh = SubResource("Bf2db99_026_0055_113")
+
+[node name="Valance66" type="MeshInstance3D" parent="."]
+position = Vector3(7.41, 2.95, -12.218)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bf2db99_026_018_004")
+
+[node name="Awning67" type="MeshInstance3D" parent="."]
+position = Vector3(7.67, 3.16, -11.676)
+rotation = Vector3(-0.24, 0, 0)
+mesh = SubResource("Bab4831_026_0055_113")
+
+[node name="Valance68" type="MeshInstance3D" parent="."]
+position = Vector3(7.67, 2.95, -12.218)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bab4831_026_018_004")
+
+[node name="Awning69" type="MeshInstance3D" parent="."]
+position = Vector3(7.93, 3.16, -11.676)
+rotation = Vector3(-0.24, 0, 0)
+mesh = SubResource("Bf2db99_026_0055_113")
+
+[node name="Valance70" type="MeshInstance3D" parent="."]
+position = Vector3(7.93, 2.95, -12.218)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bf2db99_026_018_004")
+
+[node name="Awning71" type="MeshInstance3D" parent="."]
+position = Vector3(8.19, 3.16, -11.676)
+rotation = Vector3(-0.24, 0, 0)
+mesh = SubResource("Bab4831_026_0055_113")
+
+[node name="Valance72" type="MeshInstance3D" parent="."]
+position = Vector3(8.19, 2.95, -12.218)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bab4831_026_018_004")
+
+[node name="Awning73" type="MeshInstance3D" parent="."]
+position = Vector3(8.45, 3.16, -11.676)
+rotation = Vector3(-0.24, 0, 0)
+mesh = SubResource("Bf2db99_026_0055_113")
+
+[node name="Valance74" type="MeshInstance3D" parent="."]
+position = Vector3(8.45, 2.95, -12.218)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bf2db99_026_018_004")
+
+[node name="Bench75" parent="." instance=ExtResource("Bench")]
+position = Vector3(4.04, 0.061, -12.08)
+rotation = Vector3(0, 3.141592653589793, 0)
+scale = Vector3(1,1,1)
+
+[node name="Bin76" parent="." instance=ExtResource("Bin")]
+position = Vector3(5.69, 0.06, -12.16)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1,1,1)
+
+[node name="Planter77" type="MeshInstance3D" parent="."]
+position = Vector3(7.31, 0.235, -12.15)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bconcrete_old_154_04_07")
+
+[node name="Shape78" type="CollisionShape3D" parent="Body"]
+position = Vector3(7.31, 0.235, -12.15)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("C77")
+
+[node name="Rim79" type="MeshInstance3D" parent="."]
+position = Vector3(7.31, 0.442, -12.15)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bconcrete_161_0083_077")
+
+[node name="Soil80" type="MeshInstance3D" parent="."]
+position = Vector3(7.31, 0.489, -12.15)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("B4d3726_1462_0022_063")
+
+[node name="Flowers81" parent="." instance=ExtResource("Flowers")]
+position = Vector3(6.742, 0.495, -12.15)
+rotation = Vector3(0, -3.76, 0)
+scale = Vector3(0.77,0.77,0.77)
+
+[node name="Flowers82" parent="." instance=ExtResource("Flowers")]
+position = Vector3(7.026, 0.495, -12.23)
+rotation = Vector3(0, -1.88, 0)
+scale = Vector3(0.77,0.77,0.77)
+
+[node name="Flowers83" parent="." instance=ExtResource("Flowers")]
+position = Vector3(7.31, 0.495, -12.15)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.77,0.77,0.77)
+
+[node name="Flowers84" parent="." instance=ExtResource("Flowers")]
+position = Vector3(7.594, 0.495, -12.07)
+rotation = Vector3(0, 1.88, 0)
+scale = Vector3(0.77,0.77,0.77)
+
+[node name="Flowers85" parent="." instance=ExtResource("Flowers")]
+position = Vector3(7.878, 0.495, -12.15)
+rotation = Vector3(0, 3.76, 0)
+scale = Vector3(0.77,0.77,0.77)
+
+[node name="Planter86" type="MeshInstance3D" parent="."]
+position = Vector3(7.31, 0.235, -15.04)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bconcrete_old_154_04_07")
+
+[node name="Shape87" type="CollisionShape3D" parent="Body"]
+position = Vector3(7.31, 0.235, -15.04)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("C86")
+
+[node name="Rim88" type="MeshInstance3D" parent="."]
+position = Vector3(7.31, 0.442, -15.04)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bconcrete_161_0083_077")
+
+[node name="Soil89" type="MeshInstance3D" parent="."]
+position = Vector3(7.31, 0.489, -15.04)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("B4d3726_1462_0022_063")
+
+[node name="Flowers90" parent="." instance=ExtResource("Flowers")]
+position = Vector3(6.742, 0.495, -15.04)
+rotation = Vector3(0, -3.76, 0)
+scale = Vector3(0.77,0.77,0.77)
+
+[node name="Flowers91" parent="." instance=ExtResource("Flowers")]
+position = Vector3(7.026, 0.495, -15.12)
+rotation = Vector3(0, -1.88, 0)
+scale = Vector3(0.77,0.77,0.77)
+
+[node name="Flowers92" parent="." instance=ExtResource("Flowers")]
+position = Vector3(7.31, 0.495, -15.04)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.77,0.77,0.77)
+
+[node name="Flowers93" parent="." instance=ExtResource("Flowers")]
+position = Vector3(7.594, 0.495, -14.96)
+rotation = Vector3(0, 1.88, 0)
+scale = Vector3(0.77,0.77,0.77)
+
+[node name="Flowers94" parent="." instance=ExtResource("Flowers")]
+position = Vector3(7.878, 0.495, -15.04)
+rotation = Vector3(0, 3.76, 0)
+scale = Vector3(0.77,0.77,0.77)
+
+[node name="Tiles95" type="MeshInstance3D" parent="."]
+position = Vector3(-7.36, -0.147, -11.97)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bpaving_184_0414_166")
+
+[node name="Tiles96" type="MeshInstance3D" parent="."]
+position = Vector3(-7.36, -0.147, -13.63)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bpaving_184_0414_166")
+
+[node name="Tiles97" type="MeshInstance3D" parent="."]
+position = Vector3(-7.36, -0.147, -15.29)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bpaving_184_0414_166")
+
+[node name="Tiles98" type="MeshInstance3D" parent="."]
+position = Vector3(-5.52, -0.147, -11.97)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bpaving_184_0414_166")
+
+[node name="Tiles99" type="MeshInstance3D" parent="."]
+position = Vector3(-5.52, -0.147, -13.63)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bpaving_184_0414_166")
+
+[node name="Tiles100" type="MeshInstance3D" parent="."]
+position = Vector3(-5.52, -0.147, -15.29)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bpaving_184_0414_166")
+
+[node name="Tiles101" type="MeshInstance3D" parent="."]
+position = Vector3(-3.68, -0.147, -11.97)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bpaving_184_0414_166")
+
+[node name="Tiles102" type="MeshInstance3D" parent="."]
+position = Vector3(-3.68, -0.147, -13.63)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bpaving_184_0414_166")
+
+[node name="Tiles103" type="MeshInstance3D" parent="."]
+position = Vector3(-3.68, -0.147, -15.29)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bpaving_184_0414_166")
+
+[node name="Tiles104" type="MeshInstance3D" parent="."]
+position = Vector3(-1.84, -0.147, -11.97)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bpaving_184_0414_166")
+
+[node name="Tiles105" type="MeshInstance3D" parent="."]
+position = Vector3(-1.84, -0.147, -13.63)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bpaving_184_0414_166")
+
+[node name="Tiles106" type="MeshInstance3D" parent="."]
+position = Vector3(-1.84, -0.147, -15.29)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bpaving_184_0414_166")
+
+[node name="Tiles107" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.147, -13.63)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bpaving_184_0414_166")
+
+[node name="Tiles108" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.147, -15.29)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bpaving_184_0414_166")
+
+[node name="Tiles109" type="MeshInstance3D" parent="."]
+position = Vector3(1.84, -0.147, -11.97)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bpaving_184_0414_166")
+
+[node name="Tiles110" type="MeshInstance3D" parent="."]
+position = Vector3(1.84, -0.147, -13.63)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bpaving_184_0414_166")
+
+[node name="Tiles111" type="MeshInstance3D" parent="."]
+position = Vector3(1.84, -0.147, -15.29)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bpaving_184_0414_166")
+
+[node name="Tiles112" type="MeshInstance3D" parent="."]
+position = Vector3(3.68, -0.147, -11.97)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bpaving_184_0414_166")
+
+[node name="Tiles113" type="MeshInstance3D" parent="."]
+position = Vector3(3.68, -0.147, -13.63)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bpaving_184_0414_166")
+
+[node name="Tiles114" type="MeshInstance3D" parent="."]
+position = Vector3(3.68, -0.147, -15.29)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bpaving_184_0414_166")
+
+[node name="Tiles115" type="MeshInstance3D" parent="."]
+position = Vector3(5.52, -0.147, -11.97)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bpaving_184_0414_166")
+
+[node name="Tiles116" type="MeshInstance3D" parent="."]
+position = Vector3(5.52, -0.147, -13.63)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bpaving_184_0414_166")
+
+[node name="Tiles117" type="MeshInstance3D" parent="."]
+position = Vector3(5.52, -0.147, -15.29)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bpaving_184_0414_166")
+
+[node name="Tiles118" type="MeshInstance3D" parent="."]
+position = Vector3(7.36, -0.147, -11.97)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bpaving_184_0414_166")
+
+[node name="Tiles119" type="MeshInstance3D" parent="."]
+position = Vector3(7.36, -0.147, -13.63)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bpaving_184_0414_166")
+
+[node name="Tiles120" type="MeshInstance3D" parent="."]
+position = Vector3(7.36, -0.147, -15.29)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Bpaving_184_0414_166")
+
+[node name="Shape121" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, -0.147, -13.63)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("C120")
+
+[node name="Slope122" type="MeshInstance3D" parent="."]
+position = Vector3(-7.36, -0.23, -16.93)
+rotation = Vector3(-0.16, 0, 0)
+mesh = SubResource("Bpaving_184_032_176")
+
+[node name="Slope123" type="MeshInstance3D" parent="."]
+position = Vector3(-5.52, -0.23, -16.93)
+rotation = Vector3(-0.16, 0, 0)
+mesh = SubResource("Bpaving_184_032_176")
+
+[node name="Slope124" type="MeshInstance3D" parent="."]
+position = Vector3(-3.68, -0.23, -16.93)
+rotation = Vector3(-0.16, 0, 0)
+mesh = SubResource("Bpaving_184_032_176")
+
+[node name="Slope125" type="MeshInstance3D" parent="."]
+position = Vector3(-1.84, -0.23, -16.93)
+rotation = Vector3(-0.16, 0, 0)
+mesh = SubResource("Bpaving_184_032_176")
+
+[node name="Slope126" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.23, -16.93)
+rotation = Vector3(-0.16, 0, 0)
+mesh = SubResource("Bpaving_184_032_176")
+
+[node name="Slope127" type="MeshInstance3D" parent="."]
+position = Vector3(1.84, -0.23, -16.93)
+rotation = Vector3(-0.16, 0, 0)
+mesh = SubResource("Bpaving_184_032_176")
+
+[node name="Slope128" type="MeshInstance3D" parent="."]
+position = Vector3(3.68, -0.23, -16.93)
+rotation = Vector3(-0.16, 0, 0)
+mesh = SubResource("Bpaving_184_032_176")
+
+[node name="Slope129" type="MeshInstance3D" parent="."]
+position = Vector3(5.52, -0.23, -16.93)
+rotation = Vector3(-0.16, 0, 0)
+mesh = SubResource("Bpaving_184_032_176")
+
+[node name="Slope130" type="MeshInstance3D" parent="."]
+position = Vector3(7.36, -0.23, -16.93)
+rotation = Vector3(-0.16, 0, 0)
+mesh = SubResource("Bpaving_184_032_176")
+
+[node name="Ramp" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, -0.23, -16.93)
+rotation = Vector3(-0.16, 0, 0)
+shape = SubResource("Ramp")
