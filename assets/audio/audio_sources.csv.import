@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://nsomyggsiji2"
+
+[deps]
+
+files=["res://assets/audio/audio_sources.author.translation", "res://assets/audio/audio_sources.title.translation", "res://assets/audio/audio_sources.license.translation", "res://assets/audio/audio_sources.license.translation", "res://assets/audio/audio_sources.source.translation", "res://assets/audio/audio_sources.changes.translation", "res://assets/audio/audio_sources.files.translation"]
+
+source_file="res://assets/audio/audio_sources.csv"
+dest_files=["res://assets/audio/audio_sources.author.translation", "res://assets/audio/audio_sources.title.translation", "res://assets/audio/audio_sources.license.translation", "res://assets/audio/audio_sources.license.translation", "res://assets/audio/audio_sources.source.translation", "res://assets/audio/audio_sources.changes.translation", "res://assets/audio/audio_sources.files.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

@@ -1,0 +1,218 @@
+"""Готовит звуки игры из записей Freesound, взятых из набора FSD50K.
+
+Запуск: pip install numpy scipy && python tools/audio/build_audio.py
+Записи скачиваются в raw_data/audio. Нужен ffmpeg. Результат: assets/audio и assets/audio/audio_sources.csv.
+"""
+import csv
+import subprocess
+import urllib.request
+from pathlib import Path
+
+import numpy as np
+from scipy.io import wavfile
+from scipy.ndimage import uniform_filter
+from scipy.signal import butter, istft, sosfiltfilt, stft
+
+SR = 44100
+RAW = Path("raw_data/audio")
+OUT = Path("assets/audio")
+CLIPS = "https://huggingface.co/datasets/Fhrozen/FSD50K/resolve/main/clips/dev/%s.wav"
+CC0 = ("CC0 1.0", "https://creativecommons.org/publicdomain/zero/1.0/")
+BY = ("CC BY 3.0", "https://creativecommons.org/licenses/by/3.0/")
+SOURCES = {  # номер записи на Freesound: (автор, название, лицензия)
+    "162514": ("Chippy569", "21_500_Distant.wav", CC0),
+    "162507": ("Chippy569", "19_500_4062.wav", CC0),
+    "162510": ("Chippy569", "19_2500_4062.wav", CC0),
+    "162513": ("Chippy569", "20_6500_4062.wav", CC0),
+    "162520": ("Chippy569", "21_6500_Distant.wav", CC0),
+    "173062": ("Zabuhailo", "startCarMoskwich412.wav", BY),
+    "387675": ("Jagadamba", "Car engine stopping", BY),
+    "387983": ("DCPoke", "Car Door Open and Close 01.wav", CC0),
+    "71739": ("audible-edge", "Chrysler LHS tire squeal 04 (04-25-2009).wav", BY),
+    "273113": ("sturmankin", "paving_10c_startassneakers_run.wav", CC0),
+    "278925": ("sturmankin", "soil_11c_sneakers_run.wav", CC0),
+    "401346": ("GiocoSound", "SFX_Steps_Gravel_Run.wav", CC0),
+    "395564": ("SoundsForHim", "Running in forest/grass.MP3", CC0),
+    "411846": ("SamuelGremaud", "WIND CROSSING REEDS - 2", CC0),
+    "323629": ("klankbeeld", "reed-grass in wind 02.wav", BY),
+    "194515": ("Zabuhailo", "birds_early_morning_5.flac", BY),
+    "342254": ("Baldirideltasona", "Tortola Turca- Ariadna i Nerea.wav", BY),
+    "66018": ("ERH", "House Martin 4.wav", BY),
+    "122764": ("Grigore", "Birds.wav", BY),
+    "204522": ("klankbeeld", "Skylark 02 130720_00.wav", BY),
+    "395222": ("AGC66", "crickets2.wav", CC0),
+    "392636": ("dobroide", "20170507_rooster.crowing.wav", BY),
+    "391313": ("cabled_mess", "Rooster Crowing_27112016 [Processed]", CC0),
+    "433697": ("dersuperanton", "Barking dog far away", BY),
+    "120583": ("dobroide", "20110503_clucking.01.wav", BY),
+}
+rng = np.random.default_rng(2103)
+used = {}
+
+
+def clip(number, start=0.0, end=None):
+    path = RAW / f"{number}.wav"
+    if not path.exists():
+        RAW.mkdir(parents=True, exist_ok=True)
+        (RAW.parent / ".gdignore").touch()  # чтобы Godot не импортировал исходники
+        urllib.request.urlretrieve(CLIPS % number, path)
+    rate, data = wavfile.read(path)
+    assert rate == SR and data.ndim == 1
+    return data[int(start * SR):None if end is None else int(end * SR)] / 32768.0
+
+
+def band(x, low=None, high=None, order=4):
+    if low:
+        x = sosfiltfilt(butter(order, low, "high", fs=SR, output="sos"), x)
+    if high:
+        x = sosfiltfilt(butter(order, high, "low", fs=SR, output="sos"), x)
+    return x
+
+
+def fade(x, fade_in=0.01, fade_out=0.05):
+    x = x.copy()
+    a, b = int(fade_in * SR), int(fade_out * SR)
+    x[:a] *= np.linspace(0, 1, a)
+    x[-b:] *= np.linspace(1, 0, b) ** 2
+    return x
+
+
+def level(x, rms_db, peak=0.97):
+    """Выравнивает громкость, выбросы мягко прижимает."""
+    x = (x - x.mean()) * 10 ** (rms_db / 20) / x.std()
+    return np.where(abs(x) > 0.7, np.sign(x) * (0.7 + (peak - 0.7) * np.tanh((abs(x) - 0.7) / (peak - 0.7))), x)
+
+
+def loop(x, seconds, tonal=False):
+    """Петля без щелчка: хвост плавно переходит в начало. Для мотора ищет совпадение фазы."""
+    n = int(seconds * SR)
+    length = len(x) - n
+    if tonal:
+        tail = x[:n]
+        best = max(range(length - SR // 15, length), key=lambda i: float(np.dot(tail, x[i:i + n])))
+        length = best
+    t = np.linspace(0, 1, n)
+    up, down = (t, 1 - t) if tonal else (np.sin(t * np.pi / 2), np.cos(t * np.pi / 2))
+    y = x[:length].copy()
+    y[:n] = x[:n] * up + x[length:length + n] * down
+    return y
+
+
+def denoise(x, strength=1.6):
+    """Убирает ровное шипение записи: оставляет только то, что громче обычного уровня в своей полосе."""
+    _, _, z = stft(x, SR, nperseg=1024)
+    power = uniform_filter(abs(z) ** 2, (3, 5))
+    floor = np.percentile(power, 30, axis=1, keepdims=True) * strength
+    gain = uniform_filter(np.clip(1 - floor / (power + 1e-15), 0.03, 1), (3, 3))
+    return istft(z * gain, SR, nperseg=1024)[1][:len(x)]
+
+
+def texture(parts, seconds, grain, density=2):
+    """Длинный ровный шум из случайных кусков записи."""
+    n, g = int(seconds * SR), int(grain * SR)
+    y, window = np.zeros(n + g), np.sin(np.linspace(0, np.pi, g))
+    for at in range(0, n, g // density):
+        x = parts[rng.integers(len(parts))]
+        i = rng.integers(0, len(x) - g)
+        y[at:at + g] += x[i:i + g] * window
+    y[:g] += y[n:n + g]
+    return y[:n]
+
+
+def save(name, x, sources, ogg=False):
+    path = OUT / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    wav = path.with_suffix(".wav")
+    wavfile.write(wav, SR, (np.clip(x, -1, 1) * 32767).astype("<i2"))
+    if ogg:
+        path = path.with_suffix(".ogg")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", wav, "-c:a", "libvorbis", "-q:a", "4",
+                        "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", path], check=True)
+        wav.unlink()
+    else:
+        path = wav
+    for number in sources:
+        used.setdefault(number, []).append(path.relative_to(OUT).as_posix())
+    print(f"{path.relative_to(OUT)}  {len(x) / SR:.1f} с")
+
+
+def steps(name, number, low, count=6, lead=0.03, length=0.3, rms=-20):
+    """Вырезает отдельные шаги: самые чёткие удары, по разным местам записи."""
+    x = band(clip(number), low)
+    hop = SR // 200
+    env = np.sqrt(np.convolve(x ** 2, np.ones(hop * 4) / (hop * 4), "same"))[::hop]
+    size = len(env)
+    order = np.argsort(-env)
+    clarity = {}
+    for i in order[:size // 3]:
+        if i < 20 or i + 70 >= size or any(abs(i - j) < 50 for j in clarity):
+            continue
+        before = env[i - 18:i - 6].mean()
+        after = env[i + int(length * 200) - 8:i + int(length * 200)].mean()
+        clarity[i] = env[i] / (before + after + 1e-6)
+    picked = sorted(clarity, key=clarity.get, reverse=True)[:count]
+    assert len(picked) == count, (name, len(picked))
+    for k, i in enumerate(sorted(picked)):
+        start = i * hop - int(lead * SR)
+        part = fade(x[start:start + int(length * SR)], 0.008, 0.12)
+        part = np.clip(part * 10 ** (rms / 20) / np.sqrt(np.mean(part ** 2)), -4, 4)
+        part *= min(1, 0.95 / abs(part).max())
+        save(f"steps/{name}_{k + 1}", part, [number])
+
+
+# Мотор. Рядом частота вспышек: обороты = частота * 30 (четыре цилиндра, четыре такта)
+save("car/engine_idle", level(loop(band(clip("162514"), 28, 9000), .25, True), -17), ["162514"])
+save("car/engine_load_low", level(loop(band(clip("162507"), 28), .2, True), -17), ["162507"])
+save("car/engine_load_mid", level(loop(band(clip("162510"), 28), .25, True), -17), ["162510"])
+save("car/engine_load_high", level(loop(band(clip("162513"), 28), .2, True), -17), ["162513"])
+save("car/engine_coast_mid", level(loop(band(clip("173062", 3.3, 6.8), 28), .25, True), -17), ["173062"])
+save("car/engine_coast_high", level(loop(band(clip("162520"), 28), .2, True), -17), ["162520"])
+save("car/engine_start", level(fade(clip("173062", 0, 2.2), .01, .9), -18), ["173062"])
+save("car/engine_stop", level(fade(clip("387675", 2.7, 4.6), .03, .4), -20), ["387675"])
+save("car/door_open", level(fade(clip("387983", .36, 1.3), .01, .25), -20), ["387983"])
+save("car/door_close", level(fade(clip("387983", 2.72, 3.25), .01, .2), -17), ["387983"])
+
+# Шины
+save("car/skid", level(loop(band(clip("71739", 3.5, 13.5), 480), 1.0), -17), ["71739"])
+gravel = band(clip("401346"), 150)
+save("car/gravel_roll", level(texture([gravel], 6, .18, 14), -20), ["401346"])
+noise = np.fft.irfft(np.fft.rfft(rng.standard_normal(6 * SR)) / np.sqrt(np.arange(3 * SR + 1) + 50.0))
+spectrum = np.fft.rfft(noise)
+f = np.fft.rfftfreq(len(noise), 1 / SR)
+noise = np.fft.irfft(spectrum * (f / 90) ** 2 / (1 + (f / 90) ** 2) / (1 + (f / 1100) ** 2))
+save("car/road_roll", level(noise, -20), [])  # шорох асфальта, сделан из шума
+
+# Шаги
+steps("asphalt", "273113", 60)
+steps("soil", "278925", 60)
+steps("gravel", "401346", 60, length=.34)
+steps("grass", "395564", 150, length=.34)
+
+# Фон
+reeds, gusts = band(clip("411846", .3, 9.9), 180), band(clip("323629"), 180)
+reeds, gusts = reeds / reeds.std(), gusts / gusts.std()
+save("ambience/wind_leaves", level(texture([reeds, reeds, gusts], 40, 4), -23), ["411846", "323629"], True)
+hum = band(clip("194515", 9, 17), 60, 900)
+save("ambience/village_hum", level(texture([hum], 30, 3.5), -23), ["194515"], True)
+save("ambience/crickets", level(loop(band(clip("395222"), 3300), 1.0), -25), ["395222"], True)
+
+# Отдельные голоса, игра сама расставляет их вокруг игрока
+for name, number, start, end, low, high, rms in [
+    ("sparrows_1", "194515", .1, 3.9, 2300, None, -20), ("sparrows_2", "194515", 3.6, 8.4, 2300, None, -20),
+    ("sparrows_3", "194515", 9.5, 13.2, 2500, None, -22),
+    ("dove", "342254", .1, 3.55, 380, 2200, -20), ("martins", "66018", .1, 4.9, 2300, None, -20),
+    ("songbird_1", "122764", .2, 6.0, 2300, None, -21), ("songbird_2", "122764", 9, 15.5, 2300, None, -21),
+    ("skylark_1", "204522", .8, 11.5, 2000, None, -20), ("skylark_2", "204522", 11.8, 22.8, 2000, None, -20),
+    ("rooster_1", "392636", .75, 2.85, 450, None, -18), ("rooster_2", "391313", 0.0, 2.3, 400, None, -18),
+    ("dog", "433697", .15, 2.8, 200, None, -18), ("hen", "120583", 0.0, 1.38, 250, None, -18),
+]:
+    voice = denoise(band(clip(number, start, end), low, high))
+    voice = fade(voice, .12 if end - start > 3 else .02, .4)
+    save(f"voices/{name}", level(voice, rms), [number], True)
+
+with open(OUT / "audio_sources.csv", "w", newline="", encoding="utf-8") as out:
+    table = csv.writer(out, lineterminator="\n")
+    table.writerow(["freesound_id", "author", "title", "license", "license_url", "source_url", "changes", "files"])
+    for number, (author, title, (license_name, license_url)) in SOURCES.items():
+        table.writerow([number, author, title, license_name, license_url, f"https://freesound.org/s/{number}/",
+                        "вырезано, отфильтровано, выровнена громкость", " ".join(used[number])])

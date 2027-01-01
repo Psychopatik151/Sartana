@@ -1,0 +1,100 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/car_audio.gd" id="script"]
+[ext_resource type="AudioStream" path="res://assets/audio/car/engine_load_low.wav" id="engine_load_low"]
+[ext_resource type="AudioStream" path="res://assets/audio/car/engine_load_mid.wav" id="engine_load_mid"]
+[ext_resource type="AudioStream" path="res://assets/audio/car/engine_load_high.wav" id="engine_load_high"]
+[ext_resource type="AudioStream" path="res://assets/audio/car/engine_idle.wav" id="engine_idle"]
+[ext_resource type="AudioStream" path="res://assets/audio/car/engine_coast_mid.wav" id="engine_coast_mid"]
+[ext_resource type="AudioStream" path="res://assets/audio/car/engine_coast_high.wav" id="engine_coast_high"]
+[ext_resource type="AudioStream" path="res://assets/audio/car/skid.wav" id="skid"]
+[ext_resource type="AudioStream" path="res://assets/audio/car/gravel_roll.wav" id="gravel_roll"]
+[ext_resource type="AudioStream" path="res://assets/audio/car/road_roll.wav" id="road_roll"]
+[ext_resource type="AudioStream" path="res://assets/audio/car/engine_start.wav" id="engine_start"]
+[ext_resource type="AudioStream" path="res://assets/audio/car/engine_stop.wav" id="engine_stop"]
+
+[node name="CarAudio" type="Node3D"]
+script = ExtResource("script")
+
+[node name="LoadLow" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 1.1)
+stream = ExtResource("engine_load_low")
+unit_size = 6.0
+max_distance = 250.0
+bus = &"Машина"
+
+[node name="LoadMid" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 1.1)
+stream = ExtResource("engine_load_mid")
+unit_size = 6.0
+max_distance = 250.0
+bus = &"Машина"
+
+[node name="LoadHigh" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 1.1)
+stream = ExtResource("engine_load_high")
+unit_size = 6.0
+max_distance = 250.0
+bus = &"Машина"
+
+[node name="Idle" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 1.1)
+stream = ExtResource("engine_idle")
+unit_size = 6.0
+max_distance = 250.0
+bus = &"Машина"
+
+[node name="CoastMid" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 1.1)
+stream = ExtResource("engine_coast_mid")
+unit_size = 6.0
+max_distance = 250.0
+bus = &"Машина"
+
+[node name="CoastHigh" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 1.1)
+stream = ExtResource("engine_coast_high")
+unit_size = 6.0
+max_distance = 250.0
+bus = &"Машина"
+
+[node name="Skid" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -0.8)
+stream = ExtResource("skid")
+unit_size = 6.0
+max_distance = 250.0
+bus = &"Машина"
+
+[node name="Gravel" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+stream = ExtResource("gravel_roll")
+unit_size = 6.0
+max_distance = 250.0
+bus = &"Машина"
+
+[node name="Road" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+stream = ExtResource("road_roll")
+unit_size = 6.0
+max_distance = 250.0
+bus = &"Машина"
+
+[node name="Start" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 1.1)
+stream = ExtResource("engine_start")
+unit_size = 6.0
+max_distance = 250.0
+bus = &"Машина"
+
+[node name="Stop" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 1)
+stream = ExtResource("engine_stop")
+unit_size = 6.0
+max_distance = 250.0
+bus = &"Машина"
+
+[node name="Door" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.7, 0)
+unit_size = 6.0
+max_distance = 250.0
+bus = &"Машина"
