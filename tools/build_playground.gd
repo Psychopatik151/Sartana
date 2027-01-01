@@ -1,5 +1,5 @@
 extends SceneTree
-## Собирает world/school_playground.tscn: турники у торца длинного корпуса рядом с беговой дорожкой,
+## Собирает world/school_playground.tscn: турники у бетонного забора рядом с беговой дорожкой,
 ## детскую площадку у северного забора школы и скамейки.
 ## Запуск из корня проекта после tools/models/build_playground.py и импорта моделей:
 ##     godot --script res://tools/build_playground.gd

@@ -3,10 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
+uid="uid://dyikr8p5jhg50"
+path="res://.godot/imported/fence_concrete_post.glb-566c9daa4aa7c71122b37f9eb4fe2067.scn"
 
 [deps]
 
 source_file="res://assets/models/yard/fence_concrete_post.glb"
+dest_files=["res://.godot/imported/fence_concrete_post.glb-566c9daa4aa7c71122b37f9eb4fe2067.scn"]
 
 [params]
 

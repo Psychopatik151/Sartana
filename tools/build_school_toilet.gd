@@ -12,12 +12,13 @@ const REGION := "res://world/terrain/terrain3d_00_00.res"
 const MODEL := "res://assets/models/toilet/%s.glb"
 ## Как в build_school_green.gd: S метров вдоль стены корпуса с севера на юг, U метров от стены к дороге.
 const WALL := [Vector2(450.9, 209.6), Vector2(476.8, 307.3)]
-## Имя, модель, S, U, поворот в градусах: 0 лицом на юг, к школе.
+## Имя, модель, S, U, поворот в градусах: 0 лицом на юг, -90 к щебёночной дороге.
 const ITEMS := [
-	["Туалет", "toilet_old", 15.7, 17.0, 0.0], ["БетонныйБлок", "concrete_block", 10.8, 17.3, 3.0],
-	["Рюкзак", "school_bag_blue", 11.25, 18.45, 12.0], ["Рюкзак", "school_bag_black", 10.9, 16.25, 200.0],
+	["Туалет", "toilet_old", 10.7, 21.9, -90.0], ["БетонныйБлок", "concrete_block", 10.8, 16.6, -87.0],
+	["Рюкзак", "school_bag_blue", 9.65, 17.05, -78.0], ["Рюкзак", "school_bag_black", 11.85, 16.7, 110.0],
 ]
-## Сцена жителя, место относительно блока (на юг, к дороге), поворот, сидит ли.
+const TOILET_HALF := Vector2(5.5, 1.6)  # половина длины и глубины
+## Сцена жителя, место относительно блока (к туалету, на север), поворот, сидит ли.
 const SENIORS := [
 	["SeniorWhite", 0.75, 0.36, 0.0, true], ["SeniorTee", 0.75, -0.38, 0.0, true],
 	["SeniorTrack", 2.0, 0.85, 205.0, false], ["SeniorGirl", 1.95, -0.75, 155.0, false],
@@ -38,6 +39,11 @@ func _initialize() -> void:
 		var p: Vector2 = WALL[0] + along * item[2] + out * item[3]
 		var node: Node3D = (load(MODEL % item[1]) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
 		node.position = Vector3(snappedf(p.x, 0.001), snappedf(_height(p), 0.001), snappedf(p.y, 0.001))
+		if item[1] == "toilet_old":  # длинный, стоит по самому высокому углу
+			for corner: Vector2 in [Vector2(-1, -1), Vector2(-1, 1), Vector2(1, -1), Vector2(1, 1), Vector2(0, -1), Vector2(0, 1)]:
+				var at := p + along * corner.x * TOILET_HALF.x + out * corner.y * TOILET_HALF.y
+				print("земля под туалетом ", _height(at))
+				node.position.y = maxf(node.position.y, snappedf(_height(at), 0.001))
 		node.rotation.y = snappedf(south + deg_to_rad(item[4]), 0.001)
 		node.name = item[0]
 		root.add_child(node, true)
@@ -45,7 +51,7 @@ func _initialize() -> void:
 		if item[1] == "concrete_block":
 			block = node
 	for person: Array in SENIORS:
-		# в модели блока юг это +Z, а сторона дороги это -X
+		# в модели блока туалет со стороны +Z, а север это -X
 		var at := block.transform * Vector3(-person[2], 0, person[1])
 		if not person[4]:
 			at.y = _height(Vector2(at.x, at.z))
@@ -71,8 +77,8 @@ func _clear_street(along: Vector2, out: Vector2) -> void:
 			var at := node.position + multi.get_instance_transform(i).origin
 			var from := Vector2(at.x, at.z) - WALL[0]
 			var spot := Vector2(from.dot(along), from.dot(out))
-			var toilet := Rect2(14.0, 14.9, 4.2, 4.2).has_point(spot)
-			if not toilet and spot.distance_to(Vector2(11.4, 17.3)) > 2.5:
+			var toilet := Rect2(4.8, 19.8, 11.8, 4.7).has_point(spot)
+			if not toilet and spot.distance_to(Vector2(10.8, 17.8)) > 2.6:
 				keep.append(multi.get_instance_transform(i))
 		if keep.size() == multi.instance_count:
 			continue

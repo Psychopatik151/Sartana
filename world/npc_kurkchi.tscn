@@ -186,20 +186,20 @@ start = 0.85
 backwards = true
 
 [node name="SeniorWhite" parent="." instance=ExtResource("senior_white")]
-position = Vector3(436.832, 14.708, 225.296)
-rotation = Vector3(0, 0.311, 0)
+position = Vector3(436.798, 14.710, 224.180)
+rotation = Vector3(0, -1.259, 0)
 
 [node name="SeniorTee" parent="." instance=ExtResource("senior_tee")]
-position = Vector3(437.536, 14.708, 225.070)
-rotation = Vector3(0, 0.311, 0)
+position = Vector3(437.025, 14.710, 224.885)
+rotation = Vector3(0, -1.259, 0)
 
 [node name="SeniorTrack" parent="." instance=ExtResource("senior_track")]
-position = Vector3(436.748, 14.717, 226.636)
-rotation = Vector3(0, -2.394, 0)
+position = Vector3(435.458, 14.700, 224.098)
+rotation = Vector3(0, 2.319, 0)
 
 [node name="SeniorGirl" parent="." instance=ExtResource("senior_girl")]
-position = Vector3(438.256, 14.721, 226.099)
-rotation = Vector3(0, 3.016, 0)
+position = Vector3(435.996, 14.709, 225.605)
+rotation = Vector3(0, 1.446, 0)
 
 [node name="Разговоры" type="Node" parent="."]
 
