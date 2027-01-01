@@ -736,7 +736,7 @@ road = wide.intersection(inside).difference(unary_union([shoulder.difference(kno
 shoulder = shoulder.difference(unary_union([road, walk, drives, paving, houses.buffer(.2)]))
 asphalt_yard = asphalt.difference(unary_union([wide, walk, *[f.buffer(1.15) for f in foot]]).buffer(.01))  # отмостка и прочее
 asphalt_yard = unary_union([p for p in polys(asphalt_yard) if p.intersects(school["poly"].buffer(4))])
-paving = paving.difference(unary_union([wide, walk, drives]))
+paving = unary_union([paving, front_yard.difference(houses.buffer(.02))]).difference(unary_union([wide, walk, drives]))  # сплошь от дороги до площади
 gravel = unary_union([gravel, shoulder, tracks]).difference(unary_union([road, walk, drives, paving, asphalt_yard, houses.buffer(.2)]))
 
 # клумбы: участки по 7-14 м с промежутками травы
