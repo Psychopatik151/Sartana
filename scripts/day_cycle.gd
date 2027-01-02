@@ -49,7 +49,7 @@ var _sky_left := 0.0
 
 @onready var _environment: Environment = world.environment
 @onready var _sky := ShaderMaterial.new()
-@onready var shadow_distance := sun.directional_shadow_max_distance  # на слабом компьютере уменьшает graphics.gd
+@onready var shadow_distance := sun.directional_shadow_max_distance  # на слабом компьютере уменьшает graphics_quality.gd
 @onready var _day_ambient := _environment.ambient_light_energy
 
 
