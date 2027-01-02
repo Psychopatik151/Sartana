@@ -40,6 +40,8 @@ const SHOUT_REACH := 12.0  # м, если не подойти вплотную, 
 const CATCH_REACH := 1.5
 const HEAD_START := 1.5  # с форы у беглеца
 const DRIVE_LIMIT := 150.0  # с, застрявшая в пути машина уезжает
+const NEAR_ENOUGH := 25.0  # м до места: если дальше не проехать, выходят и идут пешком
+const BLOCKED_TIME := 1.2  # с, меньше, чем ждёт сам CarPilot перед объездом
 const LEAVE_LIMIT := 90.0
 const HIDE_DISTANCE := 130.0  # м, дальше машину можно убрать
 const TURN_TIME := 0.6  # с, за сколько герой поворачивается к полицейскому
@@ -63,6 +65,7 @@ var _crowds: Array[NpcCrowd] = []  # у школы, у «Спарты» и др�
 var _car: PoliceCar
 var _pilot: CarPilot
 var _officers: Array[PoliceOfficer] = []
+var _blocked := 0.0  # сколько машина стоит рядом с местом и не может проехать
 var _boarding := false
 var _held: Node3D  # кого держит разговор: герой, машина или велосипед
 var _choices: Array[StringName] = []
@@ -127,6 +130,8 @@ func _physics_process(delta: float) -> void:
 		State.DRIVING:
 			if _timer <= 0.0:
 				_leave(&"gone")
+			elif _is_blocked_near(delta):
+				_on_arrived()
 		State.SEARCH:
 			_search()
 		State.TALK:
@@ -179,6 +184,7 @@ func _send_car() -> void:
 		_finish(&"gone")
 		return
 	_car.beacon = true
+	_blocked = 0.0
 	state = State.DRIVING
 	_timer = DRIVE_LIMIT
 
@@ -192,6 +198,13 @@ func _put_out_of_sight() -> bool:
 		if done and not camera.is_position_in_frustum(_car.global_position):
 			break
 	return done
+
+
+## Дорогу у самого места перегородили: в объезд по всему посёлку ехать незачем.
+func _is_blocked_near(delta: float) -> bool:
+	var near := _car.global_position.distance_to(_place) < NEAR_ENOUGH
+	_blocked = _blocked + delta if near and absf(_car.forward_speed()) < 0.6 else 0.0
+	return _blocked > BLOCKED_TIME
 
 
 func _on_arrived() -> void:
