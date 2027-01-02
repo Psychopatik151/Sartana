@@ -4,7 +4,7 @@ extends Node
 ## Светит всегда один источник, поэтому ночь не дороже дня. Время видно в hour, например 21.5 это 21:30.
 ## Это единственные часы игры. Найти их из любого места: get_tree().get_first_node_in_group(&"day_cycle").
 
-@export var day_minutes := 24.0  # сколько настоящих минут длятся игровые сутки, 0 останавливает время
+@export var day_minutes := 48.0  # сколько настоящих минут длятся игровые сутки, как в GTA 5; 0 останавливает время
 @export_range(0.0, 24.0) var hour := 16.0  # с этого часа начинается игра
 @export_enum("Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье") var first_weekday := 4  # с этого дня недели начинается игра
 @export var sun: DirectionalLight3D
@@ -134,6 +134,11 @@ func total_minutes() -> float:
 	return (days * 24.0 + hour) * 60.0
 
 
+## Сколько игровых часов проходит за столько настоящих секунд. Нужно тому, кто в пути: шагает он в настоящем времени.
+func hours_in(seconds: float) -> float:
+	return seconds * 24.0 / (day_minutes * 60.0) if day_minutes > 0.0 else seconds / 120.0
+
+
 ## Идёт ли сейчас время от часа from до часа to. Промежуток может переходить через полночь.
 func is_between(from: float, to: float) -> bool:
 	return hour >= from and hour < to if from <= to else hour >= from or hour < to
@@ -177,7 +182,7 @@ func _update_sky() -> void:
 	_sky.set_shader_parameter("horizon",horizon)
 	_sky.set_shader_parameter("ground",_mix(DAY_GROUND,DAY_GROUND*.6,NIGHT_GROUND,day,night))
 	_sky.set_shader_parameter("ivory",_mix(Color("fff7e6"),Color("ffb28e"),Color("1b2339"),day,night))
-	_sky.set_shader_parameter("wind",total_minutes()*.00068)
+	_sky.set_shader_parameter("wind",total_minutes()*.00136)
 	_sky.set_shader_parameter("glare",lerpf(DAY_GLARE,1.0,night))
 	_environment.fog_density = lerpf(DAY_HAZE, NIGHT_HAZE, night)
 	_environment.fog_light_color = horizon

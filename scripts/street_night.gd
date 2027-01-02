@@ -134,8 +134,8 @@ func _physics_process(delta: float) -> void:
 	for npc in crowd.people:
 		if npc.route and npc.name != &"Sweeper": continue
 		# У дальних турников путь длиннее. Остальные расходятся группами.
-		var early := 2.3 if npc.name in [&"Strong",&"Tank",&"Chubby"] else 1.45
-		var start := gate.closes_at - early + (npc.get_index() % 11) * 0.055
+		var early := 138.0 if npc.name in [&"Strong",&"Tank",&"Chubby"] else 87.0  # секунд на дорогу до закрытия
+		var start := gate.closes_at - clock.hours_in(early - (npc.get_index() % 11) * 3.3)
 		npc.school_schedule(target > 0.0, clock.is_between(start,gate.closes_at), delta)
 	if _open != target:
 		_open = move_toward(_open,target,delta / gate.swing_time)
