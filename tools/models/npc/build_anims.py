@@ -119,6 +119,19 @@ CLIPS, INFO, ERR = {}, {}, {}
 clip('Stand', 4, stand)
 
 
+def dance(u):
+    """120 ударов в минуту, клип это 8 долей: шаг в сторону и обратно, колени пружинят, руки у пояса, потом вверху"""
+    beat = u * 8; dip = .5 - .5 * np.cos(beat * 2 * np.pi); side = np.sin(beat * np.pi / 2); up = ease(np.sin(u * 2 * np.pi) * 1.6)
+    p = T.copy(); p.hips = p.hips + [.055 * side, -.035 - .035 * dip, .004]; spine(p, 5 + 3 * dip, 11 * side, -3 + 5 * dip)
+    for sd, s in SIDES:
+        sh = p.p('upper_arm.' + sd); k = .05 * np.sin(beat * np.pi + (s > 0) * np.pi)
+        low = sh + [s * .10, -.22 + k, .27]; high = sh + [s * .17, .30 + k - .03 * dip, .16]
+        p.ik('upper_arm.' + sd, 'forearm.' + sd, 'hand.' + sd, low * (1 - up) + high * up, (s * 1, -.55, -.25), ry(s * -25) * rx(-60 - 25 * up) * rz(s * -90) * REST['hand.' + sd])
+    fingers(p, .7); lift = {'L': max(side, 0), 'R': max(-side, 0)}
+    return legs(p, {sd: (FEET[sd][0] + .03 * (1 if sd == 'L' else -1), FEET[sd][1] + .03 * (1 - lift[sd]) * dip, FEET[sd][2]) for sd in 'LR'}, 12, .2)
+clip('Dance', 4, dance)
+
+
 # ---------- ходьба
 def walk(u): return fingers(src('Walk_Loop', u * dur('Walk_Loop')), .45)
 clip('Walk', dur('Walk_Loop'), walk)

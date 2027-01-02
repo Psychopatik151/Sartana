@@ -255,24 +255,24 @@ def seesaw(b):
 
 # ---------------------------------------------------------------- скамейки
 
-def bench_worn(b, seed, bare=()):
+def bench_worn(b, seed, bare=(), half=1.0, legs=(-.68, .68)):
     """Лавка без спинки: четыре бруса на чёрной раме. Краска облезла, у каждого бруса свой рисунок потёртостей."""
     rng = random.Random(seed)
-    for x in (-.68, .68):
+    for x in legs:
         b.box(x - .02, x + .02, -.08, .035, -.24, .24, "metal_worn", solid=True)
         b.box(x - .02, x + .02, .035, .39, -.02, .02, "metal_worn", skip="yY", solid=True)
         b.box(x - .02, x + .02, .39, .425, -.2, .2, "metal_worn")
-    b.box(-.66, .66, .17, .2, -.015, .015, "metal_worn", skip="xX", solid=True)
+    b.box(legs[0] + .02, legs[-1] - .02, .17, .2, -.015, .015, "metal_worn", skip="xX", solid=True)
     for k in range(4):
         z, start = -.165 + k * .11, len(b.uv)
         lift, end = rng.uniform(-.003, .004), rng.uniform(-.012, .012)
-        with b.at(0, lift, z, rz=rng.uniform(-.25, .25)):
-            b.box(-1 + end, 1 + end, .425, .47, -.046, .046, "wood_dark" if k in bare else "wood_worn_green")
-            for x in (-.68, .68):
+        with b.at(0, lift, z, rz=rng.uniform(-.25, .25) / half):
+            b.box(-half + end, half + end, .425, .47, -.046, .046, "wood_dark" if k in bare else "wood_worn_green")
+            for x in legs:
                 b.tube([(x, .468, 0), (x, .474, 0)], .009, "metal_grey", 6, cap=True)
         du, dv = rng.random(), rng.random()
         b.uv[start:] = [(u + du, v + dv) for u, v in b.uv[start:]]
-    b.solid(-1, 1, .425, .47, -.215, .215)
+    b.solid(-half, half, .425, .47, -.215, .215)
 
 
 @item
@@ -283,6 +283,17 @@ def bench_worn_a(b):
 @item
 def bench_worn_b(b):
     bench_worn(b, 21, bare=(2,))
+
+
+@item
+def bench_long_a(b):
+    """Длинные лавки, 4 м, на трёх опорах."""
+    bench_worn(b, 5, half=2.0, legs=(-1.6, 0, 1.6))
+
+
+@item
+def bench_long_b(b):
+    bench_worn(b, 34, half=2.0, legs=(-1.6, 0, 1.6))
 
 
 def main():
