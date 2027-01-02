@@ -11,6 +11,7 @@ const SCENE := "res://world/memorial.tscn"
 const OUT := "res://world/memorial/"
 const TERRAIN := "res://world/terrain/terrain3d%s%s.res"
 const REGION := 512
+const WIDE := Vector3(1.4, 0.95, 1.4)  # тополя у памятника раскидистее обычных
 const CELL := 48.0  # м, ячейка MultiMesh
 
 const KERB := preload("res://assets/materials/kerb_white.tres")
@@ -20,14 +21,14 @@ const BULB := preload("res://assets/materials/facade_lamp.tres")
 
 ## Покрытия: материал, подъём над землёй, есть ли опора, глубина боковины.
 const SURFACES := {
-	"asphalt": ["asphalt_worn", 0.04, true, 0.3],
+	"asphalt": ["asphalt_dark", 0.04, true, 0.3],
 	"patches": ["asphalt_patch", 0.047, false, 0.0],
 	"gravel": ["gravel", 0.034, true, 0.0],
 	"walk": ["asphalt_walk", 0.06, true, 0.25],
-	"dirt": ["dirt_yard", 0.025, false, 0.0],
+	"dirt": ["dirt_verge", 0.025, false, 0.0],
 	"bed": ["soil", 0.11, true, 0.0],
-	"slab": ["concrete_old", 0.17, true, 0.3],
-	"tile": ["paving", 0.16, true, 0.3],
+	"slab": ["concrete_old_grey", 0.17, true, 0.3],
+	"tile": ["paving_grey", 0.16, true, 0.3],
 }
 
 var _heights := {}
@@ -81,7 +82,7 @@ func _surface(title: String) -> void:
 			for i in ring.size() - 1:
 				var a := Vector2(ring[i][0], ring[i][1])
 				var b := Vector2(ring[i + 1][0], ring[i + 1][1])
-				for step: Array in [[a, 0], [b, 0], [b, 1], [a, 0], [b, 1], [a, 1]]:
+				for step: Array in [[a, 0], [b, 0], [b, 1], [a, 0], [b, 1], [a, 1], [b, 0], [a, 0], [b, 1], [b, 1], [a, 0], [a, 1]]:
 					_vertex(tool, step[0], rule[1] - step[1] * rule[3], [], true)
 	tool.index()
 	tool.generate_normals()
@@ -110,7 +111,7 @@ func _vertex(tool: SurfaceTool, q: Vector2, lift: float, rim: Array, side: bool)
 				var a := Vector2(ring[i][0], ring[i][1])
 				near = minf(near, q.distance_to(Geometry2D.get_closest_point_to_segment(q, a, Vector2(ring[i + 1][0], ring[i + 1][1]))))
 		tool.set_color(Color(clampf(near / 4.0 + 0.1, 0.0, 1.0), 0.5, 0.0))
-		tool.set_uv2(Vector2(3.5, 20.0))
+		tool.set_uv2(Vector2(1.8, 20.0))
 	else:
 		tool.set_uv2(q)
 	tool.set_uv(q)
@@ -299,7 +300,7 @@ func _green() -> void:
 	list = []
 	for p: Array in _layout.hedge:
 		list.append(Transform3D(Basis(Vector3.UP, p[2]).scaled(Vector3(p[3], p[3] * 1.18, p[3])), _at(Vector2(p[0], p[1]), 0.05)))
-	_multi(list, "res://assets/models/vegetation/bush_a.glb", "Изгородь", 0.0, null, true)
+	_multi(list, "res://assets/models/vegetation/bush_a.glb", "Изгородь", 0.0, load("res://assets/materials/leaves_hedge.tres"), true)
 	var hedge: Array = _layout.hedge
 	for i in range(0, hedge.size() - 6, 6):
 		var a := _at(Vector2(hedge[i][0], hedge[i][1]))
@@ -323,10 +324,10 @@ func _green() -> void:
 	for i in _layout.trees.size():
 		var t: Array = _layout.trees[i]
 		var node := _instance("res://assets/models/vegetation/%s.glb" % t[0])
-		node.transform = Transform3D(Basis(Vector3.UP, i * 1.9).scaled(Vector3.ONE * t[3]), _at(Vector2(t[1], t[2])))
+		node.transform = Transform3D(Basis(Vector3.UP, i * 1.9).scaled(Vector3.ONE * t[3] * (WIDE if t[0] == "tree_poplar" else Vector3.ONE)), _at(Vector2(t[1], t[2]), 0.85 if t[0] == "tree_poplar" else 0.0))
 		_add(poplars if t[0] == "tree_poplar" else group, node, t[0])
 		if t[0] == "tree_poplar":  # побелка на стволе
-			_pile.lathe(LIME, node.transform, PackedVector2Array([Vector2(0.33, -0.1), Vector2(0.27, 0.35), Vector2(0.25, 1.15)]), 12)
+			_pile.lathe(LIME, node.transform, PackedVector2Array([Vector2(0.37, -1.0), Vector2(0.31, -0.5), Vector2(0.28, 0.45)]), 12)
 	_mesh("Побелка", "lime", false, poplars)
 
 

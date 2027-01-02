@@ -75,7 +75,7 @@ patches = unary_union([area((745, 300), (790, 285), (806, 330), (760, 344)), are
 gravel = unary_union([SOUTH_LANE.buffer(1.6, cap_style="flat"), LYCEUM_LANE.buffer(1.75, cap_style="flat")]).difference(unary_union([asphalt, homes.buffer(.6)]))
 walk = WALK.buffer(.9, cap_style="flat").difference(unary_union([asphalt, gravel]))
 # утоптанная обочина к югу, с неё сделан общий снимок
-dirt = area((640, 502), (700, 483), (800, 452), (880, 440), (938, 443), (972, 466), (1006, 520), (985, 560), (960, 482), (800, 524), (640, 568))
+dirt = area((640, 502), (700, 483), (800, 452), (880, 440), (938, 443), (972, 466), (1006, 520), (985, 560), (960, 482), (800, 524), (640, 568)).difference(unary_union([asphalt.buffer(.05), ISLAND]))
 
 # ---------- островок ----------
 slab = unary_union([plate(1.15, 3.7, -1.85, -.95), plate(3.6, 8.1, -1.85, 2.15), plate(-1.95, 1.95, -1.95, 1.95), plate(2.2, 3.7, 1.95, 2.95)])

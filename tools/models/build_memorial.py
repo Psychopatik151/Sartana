@@ -354,10 +354,10 @@ def plaque():
 def yucca():
     """Куст юкки: розетка узких жёстких листьев."""
     pile, rnd = Pile(), random.Random(3)
-    for i in range(64):
-        k = (i + .5) / 64
+    for i in range(110):
+        k = (i + .5) / 110
         a, up = i * 2.39996 + rnd.uniform(-.1, .1), math.radians(84 - 76 * k ** .8 + rnd.uniform(-5, 5))
-        L, w = rnd.uniform(.62, .82) * (1 - .12 * k), rnd.uniform(.017, .024)
+        L, w = rnd.uniform(.7, .95) * (1 - .12 * k), rnd.uniform(.02, .029)
         d, s = Vector((math.cos(a), 0, math.sin(a))), Vector((-math.sin(a), 0, math.cos(a)))
         pts, sag = [], rnd.uniform(.02, .14) * k
         for t, wide in ((0, .8), (.45, 1.0), (1, .05)):

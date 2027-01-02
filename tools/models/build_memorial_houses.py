@@ -68,7 +68,15 @@ def main():
     both = near + far
     bpy.ops.wm.read_factory_settings(use_empty=True)
     plain_look = H.look
-    H.look = lambda s: (plain_look(s)[0], "roof_metal_green") if s.b["id"].startswith("3f330951") else plain_look(s)
+    white = {"w775763262", "w775763261", "w775763263", "233d2be9-a57a-4f"}  # на фото 2021 года за памятником белёные дома под шифером
+
+    def look(s):
+        walls, roof = plain_look(s)
+        if s.b["id"].startswith("3f330951"):
+            roof = "roof_metal_green"
+        return ("plaster_white", "slate") if s.b["id"] in white else (walls, roof)
+
+    H.look = look
     for b in near:
         s, m, c = H.Site(b, both), H.M(), H.M()
         (H.dwelling if H.is_dwelling(b) else H.outbuilding)(s, m, c)
