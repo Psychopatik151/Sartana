@@ -151,8 +151,8 @@ func _physics_process(delta: float) -> void:
 	var turn := 0.0
 	var handbrake := true  # пустая машина стоит на ручнике
 	if active:
-		gas = _axis(KEY_S, KEY_W) + _axis(KEY_DOWN, KEY_UP)
-		turn = _axis(KEY_D, KEY_A) + _axis(KEY_RIGHT, KEY_LEFT)
+		gas = _axis(KEY_S, KEY_W) + _axis(KEY_DOWN, KEY_UP) * Player.arrows
+		turn = _axis(KEY_D, KEY_A) + _axis(KEY_RIGHT, KEY_LEFT) * Player.arrows
 		handbrake = Input.is_physical_key_pressed(KEY_SPACE)
 	_drive(clampf(gas, -1.0, 1.0), clampf(turn, -1.0, 1.0), handbrake, speed, delta)
 	# севшая на брюхо машина должна суметь съехать сама

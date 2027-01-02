@@ -5,6 +5,7 @@
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/car_2103.tscn" id="7_car"]
+[ext_resource type="PackedScene" path="res://scenes/car_2101.tscn" id="7_car2101"]
 [ext_resource type="Script" path="res://scripts/fly_camera.gd" id="2_cam"]
 [ext_resource type="Terrain3DAssets" path="res://world/terrain_assets.tres" id="3_assets"]
 [ext_resource type="PackedScene" path="res://world/street_kurkchi.tscn" id="4_street"]
@@ -29,6 +30,8 @@
 [ext_resource type="PackedScene" path="res://world/sparta.tscn" id="21_sparta"]
 [ext_resource type="PackedScene" path="res://world/school_lights.tscn" id="22_school_lights"]
 [ext_resource type="PackedScene" path="res://world/school_moped.tscn" id="16_moped"]
+
+[ext_resource type="PackedScene" path="res://scenes/phone.tscn" id="15_phone"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.29, 0.5, 0.78, 1)
@@ -119,6 +122,12 @@ rotation = Vector3(0, -2.806, 0)
 terrain = NodePath("../Terrain3D")
 player = NodePath("../Player")
 
+[node name="Car2101" parent="." node_paths=PackedStringArray("terrain", "player") instance=ExtResource("7_car2101")]
+position = Vector3(361.6, 13.9, 311.0)
+rotation = Vector3(0, -2.806, 0)
+terrain = NodePath("../Terrain3D")
+player = NodePath("../Player")
+
 [node name="FlyCamera" type="Camera3D" parent="." node_paths=PackedStringArray("terrain")]
 physics_interpolation_mode = 2
 position = Vector3(480, 230, 1500)
@@ -137,6 +146,8 @@ terrain = NodePath("../Terrain3D")
 [node name="NpcKurkchi" parent="." instance=ExtResource("8_npc")]
 
 [node name="TractorYard" parent="." instance=ExtResource("9_yard")]
+
+[node name="Phone" parent="." instance=ExtResource("15_phone")]
 
 [node name="HUD" type="CanvasLayer" parent="."]
 

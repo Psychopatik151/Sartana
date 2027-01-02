@@ -2,6 +2,8 @@
 
 Машина (`assets/models/car_2103`): [Soviet Car. VAZ-2103 Zhiguli](https://sketchfab.com/3d-models/0afaec0b8352486b836e921c77381859), автор [assg709](https://sketchfab.com/assg709), лицензия [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Изменено: размер, материалы и цвета, отдельные колёса и руль, убраны шторки, добавлен вымышленный украинский номер.
 
+Копейка (`assets/models/car_2101`) сделана из той же модели assg709, лицензия та же, CC BY 4.0. Изменено: фары, решётка, подфарники, задние фонари, отделка, цвета и номер, добавлена наклейка.
+
 | Что | Источник | Лицензия |
 | --- | --- | --- |
 | Дороги, здания, вода, поля (раскраска земли, контрольные точки) | © участники [OpenStreetMap](https://www.openstreetmap.org/copyright), [Overture Maps Foundation](https://overturemaps.org), выпуск 2026-12-16. Часть контуров зданий: Microsoft ML Buildings | [ODbL](https://opendatacommons.org/licenses/odbl/) |
