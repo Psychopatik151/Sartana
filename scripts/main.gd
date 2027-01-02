@@ -26,6 +26,9 @@ var _yablochko: Car = preload("res://world/yablochko.tscn").instantiate()
 ## Велосипеды и доступ к машинам лежат отдельной сценой, чтобы не мешать правкам карты.
 var _transport: Transport = preload("res://world/transport.tscn").instantiate()
 var _minimap: Minimap = preload("res://scenes/minimap.tscn").instantiate()
+var _weather: Weather = preload("res://scenes/weather/weather.tscn").instantiate()
+var _lamps: VillageLamps = preload("res://world/village_lamps.tscn").instantiate()
+var _night_people: NightWalkers = preload("res://world/npc_night.tscn").instantiate()
 var _police: Police = preload("res://scenes/police/police.tscn").instantiate()
 var _wallet: Wallet = preload("res://scenes/wallet.tscn").instantiate()
 var _body: BodyShape = preload("res://scenes/body_shape.tscn").instantiate()
@@ -47,6 +50,13 @@ func _ready() -> void:
 	_minimap.places = CONTROL_POINTS
 	add_child(_minimap)
 	add_child(_wallet)
+	_weather.day = _day
+	add_child(_weather)
+	_lamps.terrain = _terrain
+	add_child(_lamps)
+	_night_people.day_crowd = $NpcKurkchi
+	add_child(_night_people)
+	move_child(_night_people, 0)  # телефон берёт последнюю толпу на карте, это не должны быть ночные прохожие
 	_police.terrain = _terrain
 	_police.player = _player
 	_police.transport = _transport
