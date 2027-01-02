@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RadioStation" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/radio_station.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/audio/radio/jingle_kavun.ogg" id="2"]
+
+[resource]
+script = ExtResource("1")
+title = "Радіо Кавун"
+wave = "98,4 FM"
+slogan = "Стигле, солодке, наше!"
+color = Color(0.55, 1, 0.5, 1)
+jingle = ExtResource("2")
+songs = PackedStringArray("kavunova_polka.ogg | Ансамбль «Скибка» | Кавунова полька", "vechir_nad_kalmiusom.ogg | Ансамбль «Скибка» | Вечір над Кальміусом", "vesillia_na_kurkchi.ogg | Ансамбль «Скибка» | Весілля на Куркчі", "insomnia.ogg | Дмитрий Криштовчук | Insomnia", "folklore_allure.ogg | Kara Square | Folklore Allure")
+lines = PackedStringArray("Ви слухаєте «Радіо Кавун». Постукайте по приймачу: якщо дзвенить, значить, стигле.", "Вітаємо бабу Галю з ювілеєм! Скільки років, не скажемо: баба Галя просила, а вона сувора.", "Реклама. Весільний гурт «Гірко!». Граємо, доки не попросять перестати, і ще годину потому.", "Порада дня: вареники не рахують. Їх їдять.", "Прогноз погоди: сонце, сонце, сусід поливає город, місцями калюжі.", "Загубився півень. Особливі прикмети: співає о четвертій ранку. Прохання не повертати.", "Реклама. Кавуни з машини біля траси. Вибираємо всією родиною, сперечаємось безкоштовно.", "Передача «Город і доля» одразу після пісні. Тема: кабачки нікому віддати.")
