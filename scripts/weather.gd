@@ -24,7 +24,7 @@ const SOUND_SPEED := 340.0
 const ROADS := "res://assets/materials/"
 ## Материалы, которые темнеют и блестят в дождь. Сами файлы не меняются, только картинка в игре.
 const WET_MATERIALS: Array[String] = ["asphalt_street", "asphalt", "asphalt_worn", "asphalt_walk", "asphalt_patch",
-		"asphalt_broken", "asphalt_crumb", "paving", "soil"]
+		"asphalt_dark", "asphalt_broken", "asphalt_crumb", "paving", "soil"]
 const WET_CODE := """
 	ALBEDO *= mix(1.0, 0.58, wetness);
 	ROUGHNESS = mix(ROUGHNESS, 0.3, wetness * 0.85);

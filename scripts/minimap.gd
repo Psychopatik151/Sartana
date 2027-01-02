@@ -19,6 +19,7 @@ const SIGNS := {
 	"Школа №8": "школа",
 	"Аграрный лицей": "школа",
 	"Детсад №166": "сад",
+	"Братская могила": "памятник",
 }
 
 var terrain: Terrain3D  # рельеф, часы, героя и места даёт main.gd
@@ -228,6 +229,9 @@ func _draw_place(at: Vector2, kind: String) -> void:
 			_signs.draw_line(Vector2(0, -9), Vector2(0, -3), GOLD, 1.6, true)
 			_signs.draw_line(Vector2(-2.5, -7), Vector2(2.5, -7), GOLD, 1.6, true)
 			_signs.draw_colored_polygon(PackedVector2Array([Vector2(0, -4), Vector2(4.5, 0), Vector2(4.5, 7), Vector2(-4.5, 7), Vector2(-4.5, 0)]), Color.WHITE)
+		"памятник":
+			_signs.draw_colored_polygon(PackedVector2Array([Vector2(-1.6, -7.5), Vector2(1.6, -7.5), Vector2(3, 3), Vector2(-3, 3)]), Color.WHITE)
+			_signs.draw_rect(Rect2(-5, 3.5, 10, 3), GOLD)
 		"школа":
 			_signs.draw_colored_polygon(PackedVector2Array([Vector2(0, -6), Vector2(9, -2), Vector2(0, 2), Vector2(-9, -2)]), Color.WHITE)
 			_signs.draw_colored_polygon(PackedVector2Array([Vector2(-5, 1), Vector2(0, 3.4), Vector2(5, 1), Vector2(5, 5), Vector2(0, 7), Vector2(-5, 5)]), Color.WHITE)
