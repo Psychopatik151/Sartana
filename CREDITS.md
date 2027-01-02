@@ -2,6 +2,10 @@
 
 Машина (`assets/models/car_2103`): [Soviet Car. VAZ-2103 Zhiguli](https://sketchfab.com/3d-models/0afaec0b8352486b836e921c77381859), автор [assg709](https://sketchfab.com/assg709), лицензия [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Изменено: размер, материалы и цвета, отдельные колёса и руль, убраны шторки, добавлен вымышленный украинский номер.
 
+Копейка (`assets/models/car_2101`) сделана из той же модели assg709, лицензия та же, CC BY 4.0. Изменено: фары, решётка, подфарники, задние фонари, отделка, цвета и номер, добавлена наклейка.
+
+Машина (`assets/models/car_2114`): сделана из [Lada Samara Vaz 2108](https://sketchfab.com/3d-models/8fea11575f0845fa99e7db14ecb23fe2), автор [CristianMFQ](https://sketchfab.com/cristianFQ), лицензия [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Изменено: пять дверей вместо трёх, передок, бамперы, молдинги и спойлер как у ВАЗ-2114, материалы и цвета, отдельные колёса и руль, меньше треугольников, добавлен вымышленный украинский номер.
+
 | Что | Источник | Лицензия |
 | --- | --- | --- |
 | Дороги, здания, вода, поля (раскраска земли, контрольные точки) | © участники [OpenStreetMap](https://www.openstreetmap.org/copyright), [Overture Maps Foundation](https://overturemaps.org), выпуск 2026-12-16. Часть контуров зданий: Microsoft ML Buildings | [ODbL](https://opendatacommons.org/licenses/odbl/) |
@@ -12,7 +16,7 @@
 | Тон земли и травы у школы (`tools/street_tone.png`) | Снимки Sentinel-2 L2A за июль и август 2021 года, изменены: медиана четырёх дат | [Лицензия Copernicus Sentinel](https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice) |
 | Манекен и анимации (`assets/models/mannequin`) | [Universal Animation Library (Standard)](https://quaternius.itch.io/universal-animation-library), Quaternius | CC0 1.0 |
 | Музыка «Спарты» (`assets/audio/music`) | Сделана для этой игры скриптом `tools/audio/make_club_music.py`, чужих записей нет | |
-| Звуки (`assets/audio`) | 31 запись [Freesound](https://freesound.org) из набора [FSD50K](https://zenodo.org/records/4060432), изменены: вырезаны куски, убран шум, выровнена громкость, сделаны петли. Полный список в [audio_sources.csv](assets/audio/audio_sources.csv), авторы с обязательной подписью ниже | CC0 1.0 и CC BY 3.0 |
+| Звуки (`assets/audio`) | 33 записи [Freesound](https://freesound.org) из набора [FSD50K](https://zenodo.org/records/4060432), изменены: вырезаны куски, убран шум, выровнена громкость, сделаны петли. Полный список в [audio_sources.csv](assets/audio/audio_sources.csv), авторы с обязательной подписью ниже | CC0 1.0 и CC BY 3.0 |
 | Плагин Terrain3D 1.1.0 | Cory Petkovsek, Roope Palmroos и соавторы | MIT, текст в `addons/terrain_3d/LICENSE.txt` |
 
 Рельеф: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Организации, которые выпускают Copernicus DEM, не отвечают за использование этих данных.
@@ -23,6 +27,7 @@
 
 - [startCarMoskwich412.wav](https://freesound.org/s/173062/), Zabuhailo
 - [Car engine stopping](https://freesound.org/s/387675/), Jagadamba
+- [Crunching, Wooden Fence, A.wav](https://freesound.org/s/352207/), [InspectorJ](https://www.jshaw.co.uk)
 - [Chrysler LHS tire squeal 04 (04-25-2009).wav](https://freesound.org/s/71739/), audible-edge
 - [reed-grass in wind 02.wav](https://freesound.org/s/323629/), klankbeeld
 - [birds_early_morning_5.flac](https://freesound.org/s/194515/), Zabuhailo

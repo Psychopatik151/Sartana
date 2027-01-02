@@ -222,8 +222,8 @@ func _physics_process(delta: float) -> void:
 	var skid := false
 	var sprint := false
 	if active:
-		gas = clampf(_axis(KEY_S, KEY_W) + _axis(KEY_DOWN, KEY_UP), -1.0, 1.0)
-		turn = clampf(_axis(KEY_D, KEY_A) + _axis(KEY_RIGHT, KEY_LEFT), -1.0, 1.0)
+		gas = clampf(_axis(KEY_S, KEY_W) + _axis(KEY_DOWN, KEY_UP) * Player.arrows, -1.0, 1.0)
+		turn = clampf(_axis(KEY_D, KEY_A) + _axis(KEY_RIGHT, KEY_LEFT) * Player.arrows, -1.0, 1.0)
 		skid = Input.is_physical_key_pressed(KEY_SPACE)
 		sprint = Input.is_physical_key_pressed(KEY_SHIFT)
 	if _stopping:

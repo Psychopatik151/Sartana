@@ -5,7 +5,7 @@ extends Node3D
 ## Найти из любого места: get_tree().get_first_node_in_group(&"weather").
 
 @export var day: DayCycle
-@export var quality: GraphicsQuality  # на слабом компьютере капель меньше
+@export var drops := 1600  # капель вокруг камеры в самый ливень
 @export var first_storm := Vector2(3.0, 6.0)  # через сколько игровых часов после начала игры первая гроза
 @export var pause := Vector2(10.0, 26.0)  # сколько игровых часов ясно между грозами
 @export var length := Vector2(1.5, 3.0)  # сколько игровых часов льёт
@@ -19,7 +19,6 @@ const CLOUDS_GO := 35.0
 const RAIN_COMES := 6.0
 const RAIN_GOES := 10.0
 const WETTING := 25.0  # с, за сколько дорога становится мокрой
-const DROPS: Array[int] = [2600, 1900, 1200, 700]  # капель на каждом уровне качества
 const WIND := Vector2(2.2, 1.1)  # м/с, куда сносит капли
 const SOUND_SPEED := 340.0
 const ROADS := "res://assets/materials/"
@@ -162,8 +161,7 @@ func _update_rain(delta: float) -> void:
 	if _roof_wait <= 0.0 and camera:
 		_roof_wait = 0.2
 		_roof = 1.0 if _under_roof(camera) else 0.0
-		var level := quality.level if quality else 0
-		_drops.multimesh.visible_instance_count = int(DROPS[level] * rain)
+		_drops.multimesh.visible_instance_count = int(drops * rain)
 		_drop_material.set_shader_parameter(&"gap", lerpf(0.5, 3.0, _roof))
 		# капли того же цвета, что небо у горизонта, поэтому ночью не светятся
 		var tint := day.sky_horizon_color.lightened(0.16)
@@ -244,7 +242,7 @@ func _make_drops() -> void:
 	many.transform_format = MultiMesh.TRANSFORM_3D
 	many.use_custom_data = true
 	many.mesh = drop
-	many.instance_count = DROPS[0]
+	many.instance_count = drops
 	for i in many.instance_count:
 		many.set_instance_transform(i, Transform3D.IDENTITY)
 		many.set_instance_custom_data(i, Color(randf(), randf(), randf(), randf()))

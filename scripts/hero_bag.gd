@@ -1,3 +1,4 @@
+class_name HeroBag
 extends SkeletonModifier3D
 ## Сумка через плечо: висит вниз под своим весом и не проходит сквозь бёдра при беге и посадке.
 
@@ -6,9 +7,13 @@ extends SkeletonModifier3D
 @export var half_width := 0.088
 @export var half_depth := 0.032
 @export var return_speed := 7.0
+@export var belly := 0.155  # м, насколько самое большое пузо выталкивает сумку вперёд
+@export var fat_thigh := 0.03  # м, насколько толще становится бедро
 
 const MAX_ANGLE := 1.9
 const STEPS := 12
+
+var fat := 0.0  # от 0 до 1, задаёт HeroBody
 
 var _angle := 0.0
 
@@ -22,6 +27,7 @@ var _angle := 0.0
 
 func _process_modification_with_delta(delta: float) -> void:
 	var rest := _skeleton.get_bone_global_pose(_bag)
+	rest.origin += rest.basis.z.normalized() * belly * fat
 	var side := rest.basis.x.normalized()
 	var down := -rest.basis.y.normalized()
 	# при наклоне корпуса сумка отвисает вперёд, назад её держит живот
@@ -52,6 +58,7 @@ func _clear_angle(rest: Transform3D, side: Vector3) -> float:
 
 func _touches(rest: Transform3D, turn: Basis) -> bool:
 	var basis := turn * rest.basis.orthonormalized()
+	var radius := thigh_radius + fat_thigh * fat
 	for leg in _legs:
 		var hip := _skeleton.get_bone_global_pose(leg[0]).origin
 		var knee := _skeleton.get_bone_global_pose(leg[1]).origin
@@ -59,6 +66,6 @@ func _touches(rest: Transform3D, turn: Basis) -> bool:
 			for y: float in [-0.35, -0.7, -1.0]:
 				var point := rest.origin + basis * Vector3(x, y * drop, -half_depth)
 				var near := Geometry3D.get_closest_point_to_segment(point, hip, knee)
-				if point.distance_squared_to(near) < thigh_radius * thigh_radius:
+				if point.distance_squared_to(near) < radius * radius:
 					return true
 	return false

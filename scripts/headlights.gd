@@ -1,6 +1,6 @@
 class_name Headlights
 extends SpotLight3D
-## Фары машины: сами включаются в темноте и в грозу, пока в машине кто-то есть.
+## Фары машины: сами включаются в темноте и в грозу, пока за рулём кто-то есть.
 ## Один источник света без тени на обе фары, поэтому почти ничего не стоят. Добавляет car.gd.
 ## Светит с высоты капота: от настоящих низких фар дорога почти не видна.
 
@@ -48,7 +48,7 @@ func _process(delta: float) -> void:
 	if _wait > 0.0:
 		return
 	_wait = 0.25
-	var on := car.occupied and _clock != null and (_clock.darkness() > 0.2 or _clock.overcast > 0.6)
+	var on := car.is_running() and _clock != null and (_clock.darkness() > 0.2 or _clock.overcast > 0.6)
 	if on == visible:
 		return
 	visible = on
