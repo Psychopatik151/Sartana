@@ -9,7 +9,7 @@ const IN := "res://raw_data/relief/"
 const REGION := 512
 const HALF := 2048
 const WATER := "res://world/water/"
-const SKIP := ["Дорога", "ДомаНаФоне", "Terrain3D", "Water"]
+const SKIP := ["Дорога", "ДомаНаФоне", "Terrain3D", "Water", "Memorial"]
 const EPS := 0.002
 
 var _delta: PackedFloat32Array

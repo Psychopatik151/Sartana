@@ -2383,7 +2383,7 @@ transform = Transform3D(0.77052, 0, 0.2114238, 0, 0.799, 0, -0.2114238, 0, 0.770
 transform = Transform3D(-0.92372125, 0, -0.51585174, 0, 1.058, 0, 0.51585174, 0, -0.92372125, 349.002, 12.707, 467.189)
 
 [node name="tree_apricot22" parent="Деревья" unique_id=357411460 instance=ExtResource("24_onweb")]
-transform = Transform3D(-0.962792, 0, -0.37155807, 0, 1.032, 0, 0.37155807, 0, -0.962792, 269.535, 20.8702, 12.371)
+transform = Transform3D(-0.962792, 0, -0.37155807, 0, 1.032, 0, 0.37155807, 0, -0.962792, 269.535, 20.8757, 12.371)
 
 [node name="tree_cherry31" parent="Деревья" unique_id=774858405 instance=ExtResource("23_ubwrv")]
 transform = Transform3D(-0.99847716, 0, -0.29449004, 0, 1.041, 0, 0.29449004, 0, -0.99847716, 522.489, 14.136, 279.656)
@@ -2683,7 +2683,7 @@ transform = Transform3D(0.7933826, 0, -0.5528409, 0, 0.967, 0, 0.5528409, 0, 0.7
 transform = Transform3D(0.87534034, 0, 0.37681332, 0, 0.953, 0, -0.37681332, 0, 0.87534034, 247.929, 14.5744, 208.609)
 
 [node name="tree_apricot49" parent="Деревья" unique_id=389315296 instance=ExtResource("24_onweb")]
-transform = Transform3D(0.86015856, 0, 0.25088507, 0, 0.896, 0, -0.25088507, 0, 0.86015856, 285.008, 21.2545, 11.522)
+transform = Transform3D(0.86015856, 0, 0.25088507, 0, 0.896, 0, -0.25088507, 0, 0.86015856, 285.008, 21.2564, 11.522)
 
 [node name="tree_walnut14" parent="Деревья" unique_id=1605628422 instance=ExtResource("26_fgb4o")]
 transform = Transform3D(0.8111356, 0, -0.5078466, 0, 0.957, 0, 0.5078466, 0, 0.8111356, 418.395, 13.1228, 413.745)
@@ -5757,19 +5757,19 @@ transform = Transform3D(-0.93882537, 0, -0.3443935, 0, 1, 0, 0.3443935, 0, -0.93
 shape = SubResource("BoxShape3D_0rkf3")
 
 [node name="Забор76" type="CollisionShape3D" parent="СтеныЗаборов" unique_id=732349267]
-transform = Transform3D(0.3276322, 0, -0.9448053, 0, 1, 0, 0.9448053, 0, 0.3276322, 263.634, 21.8004, 5.728)
+transform = Transform3D(0.3276322, 0, -0.9448053, 0, 1, 0, 0.9448053, 0, 0.3276322, 263.634, 21.8145, 5.728)
 shape = SubResource("BoxShape3D_j6a2o")
 
 [node name="Забор77" type="CollisionShape3D" parent="СтеныЗаборов" unique_id=706179136]
-transform = Transform3D(0.3276322, 0, -0.9448053, 0, 1, 0, 0.9448053, 0, 0.3276322, 266.28, 21.3992, 13.358)
+transform = Transform3D(0.3276322, 0, -0.9448053, 0, 1, 0, 0.9448053, 0, 0.3276322, 266.28, 21.4044, 13.358)
 shape = SubResource("BoxShape3D_yk1u7")
 
 [node name="Забор78" type="CollisionShape3D" parent="СтеныЗаборов" unique_id=188395271]
-transform = Transform3D(0.3276322, 0, -0.9448053, 0, 1, 0, 0.9448053, 0, 0.3276322, 268.925, 21.0305, 20.987)
+transform = Transform3D(0.3276322, 0, -0.9448053, 0, 1, 0, 0.9448053, 0, 0.3276322, 268.925, 21.0325, 20.987)
 shape = SubResource("BoxShape3D_0f2tn")
 
 [node name="Забор79" type="CollisionShape3D" parent="СтеныЗаборов" unique_id=1570210574]
-transform = Transform3D(0.3276322, 0, -0.9448053, 0, 1, 0, 0.9448053, 0, 0.3276322, 271.24, 20.7196, 27.662)
+transform = Transform3D(0.3276322, 0, -0.9448053, 0, 1, 0, 0.9448053, 0, 0.3276322, 271.24, 20.7204, 27.662)
 shape = SubResource("BoxShape3D_fc8mq")
 
 [node name="Забор80" type="CollisionShape3D" parent="СтеныЗаборов" unique_id=263511174]
@@ -6429,7 +6429,7 @@ transform = Transform3D(0.9907662, 0, 0.13558115, 0, 1, 0, -0.13558115, 0, 0.990
 shape = SubResource("BoxShape3D_kd0u3")
 
 [node name="Забор244" type="CollisionShape3D" parent="СтеныЗаборов" unique_id=242675904]
-transform = Transform3D(0.96350366, 0, 0.26769507, 0, 1, 0, -0.26769507, 0, 0.96350366, 372.353, 16.4416, 98.438)
+transform = Transform3D(0.96350366, 0, 0.26769507, 0, 1, 0, -0.26769507, 0, 0.96350366, 372.353, 16.4412, 98.438)
 shape = SubResource("BoxShape3D_4mtjy")
 
 [node name="Забор245" type="CollisionShape3D" parent="СтеныЗаборов" unique_id=601292827]

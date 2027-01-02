@@ -323,6 +323,7 @@ python tools/relief/build_relief.py
 python tools/relief/apply_scenes.py
 godot --headless --script res://tools/relief/apply_terrain.gd
 godot --script res://tools/relief/apply_terrain.gd -- copies     # без --headless, иначе трава и заборы пропадут
+godot --script res://tools/build_memorial.gd     # братская могила берёт высоты с новой земли
 godot --headless --import
 ```
 

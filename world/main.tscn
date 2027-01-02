@@ -30,6 +30,7 @@
 [ext_resource type="PackedScene" path="res://world/sparta.tscn" id="21_sparta"]
 [ext_resource type="PackedScene" path="res://world/school_lights.tscn" id="22_school_lights"]
 [ext_resource type="PackedScene" path="res://world/school_moped.tscn" id="16_moped"]
+[ext_resource type="PackedScene" path="res://world/water.tscn" id="23_water"]
 [ext_resource type="PackedScene" path="res://world/memorial.tscn" id="23_memorial"]
 
 [ext_resource type="PackedScene" path="res://scenes/phone.tscn" id="15_phone"]

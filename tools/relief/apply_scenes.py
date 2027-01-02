@@ -200,7 +200,7 @@ if __name__ == "__main__":
     moved, used = shift_scene(MAIN, False)
     print("main.tscn", moved)
     for source, whole in used:
-        if source.startswith("res://world/") and not whole and not source.endswith("water.tscn"):
+        if source.startswith("res://world/") and not whole and not source.endswith(("water.tscn", "memorial.tscn")):
             file = Path(source.removeprefix("res://"))
             print(file.name, shift_scene(file, False)[0])
     for file in EXTRA:

@@ -28,112 +28,112 @@
 [ext_resource type="ArrayMesh" path="res://world/water/water_2_3.res" id="26_vpk4m"]
 [ext_resource type="ArrayMesh" path="res://world/water/water_-1_3.res" id="27_esj6n"]
 
-[node name="Water" type="Node3D" unique_id=1008047199]
+[node name="Water" type="Node3D" unique_id=534820555]
 
-[node name="Вода_0_-4" type="MeshInstance3D" parent="." unique_id=962517659]
+[node name="Вода_0_-4" type="MeshInstance3D" parent="." unique_id=2007139718]
 cast_shadow = 0
 mesh = ExtResource("1_usjk3")
 
-[node name="Вода_3_-4" type="MeshInstance3D" parent="." unique_id=75035882]
+[node name="Вода_3_-4" type="MeshInstance3D" parent="." unique_id=611729783]
 cast_shadow = 0
 mesh = ExtResource("2_c20j6")
 
-[node name="Вода_3_-3" type="MeshInstance3D" parent="." unique_id=871696481]
+[node name="Вода_3_-3" type="MeshInstance3D" parent="." unique_id=1213959941]
 cast_shadow = 0
 mesh = ExtResource("3_p1uwf")
 
-[node name="Вода_-3_-3" type="MeshInstance3D" parent="." unique_id=680493447]
+[node name="Вода_-3_-3" type="MeshInstance3D" parent="." unique_id=1530921822]
 cast_shadow = 0
 mesh = ExtResource("4_ovfat")
 
-[node name="Вода_1_-3" type="MeshInstance3D" parent="." unique_id=1995550696]
+[node name="Вода_1_-3" type="MeshInstance3D" parent="." unique_id=150112293]
 cast_shadow = 0
 mesh = ExtResource("5_xqrc0")
 
-[node name="Вода_-2_-3" type="MeshInstance3D" parent="." unique_id=1642510533]
+[node name="Вода_-2_-3" type="MeshInstance3D" parent="." unique_id=974966283]
 cast_shadow = 0
 mesh = ExtResource("6_3spum")
 
-[node name="Вода_3_-2" type="MeshInstance3D" parent="." unique_id=1454260685]
+[node name="Вода_3_-2" type="MeshInstance3D" parent="." unique_id=489187049]
 cast_shadow = 0
 mesh = ExtResource("7_yr5bx")
 
-[node name="Вода_-2_-2" type="MeshInstance3D" parent="." unique_id=2106381179]
+[node name="Вода_-2_-2" type="MeshInstance3D" parent="." unique_id=1707515131]
 cast_shadow = 0
 mesh = ExtResource("8_su0h1")
 
-[node name="Вода_-1_-2" type="MeshInstance3D" parent="." unique_id=2024043586]
+[node name="Вода_-1_-2" type="MeshInstance3D" parent="." unique_id=123195140]
 cast_shadow = 0
 mesh = ExtResource("9_m8ijw")
 
-[node name="Вода_2_-2" type="MeshInstance3D" parent="." unique_id=1928810136]
+[node name="Вода_2_-2" type="MeshInstance3D" parent="." unique_id=1182912859]
 cast_shadow = 0
 mesh = ExtResource("10_ml33f")
 
-[node name="Вода_-1_-1" type="MeshInstance3D" parent="." unique_id=663166759]
+[node name="Вода_-1_-1" type="MeshInstance3D" parent="." unique_id=2099803292]
 cast_shadow = 0
 mesh = ExtResource("11_iyaab")
 
-[node name="Вода_2_-1" type="MeshInstance3D" parent="." unique_id=1085879455]
+[node name="Вода_2_-1" type="MeshInstance3D" parent="." unique_id=427799458]
 cast_shadow = 0
 mesh = ExtResource("12_5klu1")
 
-[node name="Вода_3_-1" type="MeshInstance3D" parent="." unique_id=1062897563]
+[node name="Вода_3_-1" type="MeshInstance3D" parent="." unique_id=1956347165]
 cast_shadow = 0
 mesh = ExtResource("13_03p75")
 
-[node name="Вода_2_0" type="MeshInstance3D" parent="." unique_id=387506148]
+[node name="Вода_2_0" type="MeshInstance3D" parent="." unique_id=1989587770]
 cast_shadow = 0
 mesh = ExtResource("14_2in7g")
 
-[node name="Вода_2_1" type="MeshInstance3D" parent="." unique_id=1354554252]
+[node name="Вода_2_1" type="MeshInstance3D" parent="." unique_id=1516558774]
 cast_shadow = 0
 mesh = ExtResource("15_cel1d")
 
-[node name="Вода_2_2" type="MeshInstance3D" parent="." unique_id=753821647]
+[node name="Вода_2_2" type="MeshInstance3D" parent="." unique_id=2096541294]
 cast_shadow = 0
 mesh = ExtResource("16_bj2aq")
 
-[node name="Вода_-4_2" type="MeshInstance3D" parent="." unique_id=326002142]
+[node name="Вода_-4_2" type="MeshInstance3D" parent="." unique_id=438340305]
 cast_shadow = 0
 mesh = ExtResource("17_1ebiv")
 
-[node name="Вода_3_2" type="MeshInstance3D" parent="." unique_id=860358320]
+[node name="Вода_3_2" type="MeshInstance3D" parent="." unique_id=1088456966]
 cast_shadow = 0
 mesh = ExtResource("18_wxf1f")
 
-[node name="Вода_-3_2" type="MeshInstance3D" parent="." unique_id=1231426466]
+[node name="Вода_-3_2" type="MeshInstance3D" parent="." unique_id=1866353751]
 cast_shadow = 0
 mesh = ExtResource("19_p4q8w")
 
-[node name="Вода_-2_2" type="MeshInstance3D" parent="." unique_id=36871095]
+[node name="Вода_-2_2" type="MeshInstance3D" parent="." unique_id=292147861]
 cast_shadow = 0
 mesh = ExtResource("20_kubij")
 
-[node name="Вода_0_2" type="MeshInstance3D" parent="." unique_id=1152132478]
+[node name="Вода_0_2" type="MeshInstance3D" parent="." unique_id=1487881274]
 cast_shadow = 0
 mesh = ExtResource("21_0ic0q")
 
-[node name="Вода_1_2" type="MeshInstance3D" parent="." unique_id=1570694946]
+[node name="Вода_1_2" type="MeshInstance3D" parent="." unique_id=865989346]
 cast_shadow = 0
 mesh = ExtResource("22_ubmkk")
 
-[node name="Вода_-2_3" type="MeshInstance3D" parent="." unique_id=651452161]
+[node name="Вода_-2_3" type="MeshInstance3D" parent="." unique_id=1076707930]
 cast_shadow = 0
 mesh = ExtResource("23_orsf7")
 
-[node name="Вода_0_3" type="MeshInstance3D" parent="." unique_id=1892640482]
+[node name="Вода_0_3" type="MeshInstance3D" parent="." unique_id=2027988952]
 cast_shadow = 0
 mesh = ExtResource("24_yj21k")
 
-[node name="Вода_1_3" type="MeshInstance3D" parent="." unique_id=516384374]
+[node name="Вода_1_3" type="MeshInstance3D" parent="." unique_id=1664929603]
 cast_shadow = 0
 mesh = ExtResource("25_4g5cd")
 
-[node name="Вода_2_3" type="MeshInstance3D" parent="." unique_id=1048968904]
+[node name="Вода_2_3" type="MeshInstance3D" parent="." unique_id=943508505]
 cast_shadow = 0
 mesh = ExtResource("26_vpk4m")
 
-[node name="Вода_-1_3" type="MeshInstance3D" parent="." unique_id=1215411892]
+[node name="Вода_-1_3" type="MeshInstance3D" parent="." unique_id=122745056]
 cast_shadow = 0
 mesh = ExtResource("27_esj6n")
