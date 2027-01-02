@@ -56,6 +56,7 @@ var _line := 0
 
 
 func _ready() -> void:
+	add_to_group(&"crowd")
 	process_physics_priority = -1  # места людей нужны раньше, чем они пойдут
 	add_child(_panel)
 	get_tree().node_added.connect(_on_node_added)
@@ -158,6 +159,14 @@ func is_free(npc: Npc, margin: float) -> bool:
 	if player_head != Vector3.INF and player_head.distance_to(npc.global_position + Vector3.UP * 1.65) < 0.65:
 		return false
 	return not cars.any(func(car: Vehicle) -> bool: return car.touches(npc.global_position, npc.height, 0.4 + margin))
+
+
+## Стоит ли кто-нибудь, кроме самого жителя, ближе margin к этому месту.
+func is_taken(npc: Npc, at: Vector2, margin: float) -> bool:
+	for i in obstacles.size():
+		if owners[i] != npc and obstacles[i].distance_to(at) < margin:
+			return true
+	return false
 
 
 # --- разговор с игроком ---

@@ -18,6 +18,9 @@ text = "Здорово. Чего смотришь? Татуировку?
 [node name="Strong" instance=ExtResource("1")]
 height = 1.84
 dialogue = SubResource("dialogue")
+temper = 0
+toughness = 1.6
+punch = 20.0
 walk_stride = 1.41
 
 [node name="Model" parent="Visual" index="0" instance=ExtResource("2")]

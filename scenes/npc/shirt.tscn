@@ -18,6 +18,7 @@ text = "Здорово!
 [node name="Shirt" instance=ExtResource("1")]
 height = 1.8
 dialogue = SubResource("dialogue")
+temper = 0
 walk_stride = 1.41
 walk_between = Vector2(40, 90)
 busy_time = Vector2(4, 8)

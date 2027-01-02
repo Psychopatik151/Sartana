@@ -1,13 +1,21 @@
 class_name Npc
 extends AnimatableBody3D
 ## Прохожий: ходит по своему пути, останавливается и чем-то занят, обходит людей, отскакивает от машин.
-## Если машина всё же сбила, падает, лежит и встаёт. Лицо смотрит по +Z. Всеми управляет NpcCrowd.
+## Если машина всё же сбила, падает, лежит и встаёт. Драка описана в NpcBrawl.
+## Лицо смотрит по +Z. Всеми управляет NpcCrowd.
 
-enum State { WALK, BUSY, DODGE, CHAT, FALL, LIE, RISE }
+enum State { WALK, BUSY, DODGE, CHAT, FIGHT, FLEE, FALL, LIE, RISE }
+## Смелый даёт сдачи, робкий убегает. Детей и стариков герой не бьёт: дети убегают, старики ругаются.
+## Спокойного драка не касается.
+enum Temper { BRAVE, TIMID, CHILD, ELDER, CALM }
 
 @export var height := 1.7  # рост без головного убора, м
 @export var head_scale := 1.0  # у детей голова крупнее относительно тела
 @export var dialogue: NpcDialogue  # что говорит игроку
+@export_group("Драка")
+@export var temper := Temper.TIMID
+@export var toughness := 1.0  # во сколько раз крепче обычного
+@export var punch := 14.0  # сколько здоровья отнимает удар, у героя 100
 @export_group("Путь")
 @export var route: Path3D  # без пути сидит или стоит на месте
 @export var start := 0.0  # где на пути начинает, доля длины 0..1
@@ -39,6 +47,7 @@ enum State { WALK, BUSY, DODGE, CHAT, FALL, LIE, RISE }
 const SMOKING: Array[StringName] = [&"Smoke", &"Sit_Smoke"]  # в клипе две затяжки
 const DRAG := Vector2(0.06, 0.56)  # доля затяжки, когда рука у рта и голову поворачивать нельзя
 const LIBRARY := "res://assets/models/npc/npc_anims.res"
+const FIGHT_LIBRARY := "res://assets/models/npc/fight_anims.res"
 const MODEL_HEIGHT := 1.768  # рост моделей до масштаба
 const RADIUS := 0.28
 const PERSONAL := 0.75  # м между серединами тел при обходе
@@ -52,6 +61,9 @@ const PATIENCE := 6.0  # сколько ждёт, если дорогу заго
 
 var crowd: NpcCrowd
 var state := State.WALK
+var brawl: NpcBrawl  # появляется, когда жителя задели
+var fall_cause := &""  # отчего упал в последний раз: &"car" или &"fight"
+var slide := Vector2.ZERO  # м/с, куда скользит от толчка
 var tier := 0  # 0 рядом, 1 вдали, 2 не видно
 
 var _length := 0.0
@@ -66,12 +78,12 @@ var _facing := 0.0
 var _ground := 0.0
 var _probed := Vector2.INF
 var _goal := Vector2.ZERO
-var _slide := Vector2.ZERO
 var _clip := &""
 var _lag := 0.0
 var _partner: Npc
 var _talked := false
 var _bubble: Label3D
+var _shout_left := 0.0
 var _home := Vector2.ZERO  # место и поворот того, кто стоит без пути
 var _home_facing := 0.0
 var _points := PackedFloat32Array()
@@ -100,6 +112,7 @@ func _ready() -> void:
 	_animation.root_node = _animation.get_path_to(_model)
 	if not _animation.has_animation_library(&"") and ResourceLoader.exists(LIBRARY):
 		_animation.add_animation_library(&"", load(LIBRARY))
+	_animation.add_animation_library(&"fight", load(FIGHT_LIBRARY))
 	_ray.collision_mask = 1
 	set_process(false)  # до setup не знает ни пути, ни соседей
 	set_physics_process(false)
@@ -171,6 +184,10 @@ func _process(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	_timer -= delta
+	if _shout_left > 0.0:
+		_shout_left -= delta
+		if _shout_left <= 0.0:
+			hush()
 	match state:
 		State.WALK:
 			_walk(delta)
@@ -180,6 +197,8 @@ func _physics_process(delta: float) -> void:
 			_dodge(delta)
 		State.CHAT:
 			_chat(delta)
+		State.FIGHT, State.FLEE:
+			brawl.step(delta)
 		State.FALL:
 			_fall(delta)
 		State.LIE:
@@ -191,7 +210,8 @@ func _physics_process(delta: float) -> void:
 		State.RISE:
 			if _timer <= 0.0 and crowd.is_free(self, 0.1):
 				collision_layer = 1
-				_resume()
+				if not (brawl and brawl.go_on(true)):
+					_resume()
 	if state < State.FALL:
 		_watch_cars()
 		_watch_player()
@@ -430,6 +450,11 @@ func chatter(line: String, listener: Npc) -> void:
 	if pose == &"":
 		pose = &"Sit" if listener.seated else &"Stand"
 	listener._play(pose)
+	_show_bubble(line)
+
+
+func _show_bubble(line: String) -> void:
+	_shout_left = 0.0
 	if not _bubble:
 		_bubble = Label3D.new()
 		_bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -444,6 +469,12 @@ func chatter(line: String, listener: Npc) -> void:
 	var parts := NpcDialogue.phrase(line)
 	_bubble.text = parts[0] if parts[1].is_empty() else "%s\n(%s)" % [parts[0], parts[1]]
 	_bubble.show()
+
+
+## Короткий возглас над головой.
+func say(line: String, time: float) -> void:
+	_show_bubble(line)
+	_shout_left = time
 
 
 func hush() -> void:
@@ -465,6 +496,7 @@ func _watch_cars() -> void:
 		var ahead := motion / fast
 		if fast > hit_speed and car.touches(global_position, height, RADIUS + fast * 0.034):
 			if not seated:
+				fall_cause = &"car"
 				_knock_down(motion)
 			return
 		if state == State.DODGE or seated:
@@ -503,7 +535,7 @@ func _dodge(delta: float) -> void:
 	elif _clip != &"Stand":
 		_play(&"Stand")
 	_move_to(at, delta)
-	if _timer <= 0.0:
+	if _timer <= 0.0 and not (brawl and brawl.go_on(false)):
 		_resume()
 
 
@@ -513,19 +545,19 @@ func _knock_down(motion: Vector2) -> void:
 	hush()
 	_head.target = Vector3.INF
 	state = State.FALL
-	_slide = motion.limit_length(9.0) * 0.55
+	slide = motion.limit_length(9.0) * 0.55
 	_facing = atan2(-motion.x, -motion.y) if falls_back else atan2(motion.x, motion.y)
 	rotation.y = _facing
-	if not _is_open(_slide.normalized(), _slide.length() * 0.4 + 0.5):
-		_slide = Vector2.ZERO
+	if not _is_open(slide.normalized(), slide.length() * 0.4 + 0.5):
+		slide = Vector2.ZERO
 	_play(&"Fall", 0.08)
 	_timer = _clip_length(&"Fall")
 
 
 func _fall(delta: float) -> void:
-	_slide = _slide.move_toward(Vector2.ZERO, 7.0 * delta)
-	_move_to(Vector2(global_position.x, global_position.z) + _slide * delta, delta)
-	if _timer <= 0.0 and _slide.is_zero_approx():
+	slide = slide.move_toward(Vector2.ZERO, 7.0 * delta)
+	_move_to(Vector2(global_position.x, global_position.z) + slide * delta, delta)
+	if _timer <= 0.0 and slide.is_zero_approx():
 		state = State.LIE
 		_timer = randf_range(lie_time.x, lie_time.y)
 
@@ -547,6 +579,74 @@ func _is_open(way: Vector2, distance: float) -> bool:
 	_ray.to = _ray.from + Vector3(way.x, 0.0, way.y) * (distance + RADIUS)
 	var hit := get_world_3d().direct_space_state.intersect_ray(_ray)
 	return hit.is_empty() or hit.normal.y > 0.7
+
+
+# --- драка: этим пользуется NpcBrawl ---
+
+func leave_company() -> void:
+	hush()
+	if _partner:
+		_partner._partner = null
+		_partner = null
+
+
+func fall(motion: Vector2) -> void:
+	_knock_down(motion)
+
+
+func resume() -> void:
+	_resume()
+
+
+func sit_down(place: Vector3, facing: float) -> void:
+	global_position = place
+	reset_physics_interpolation()
+	_ground = place.y
+	_facing = facing
+	rotation.y = facing
+	seated = true
+
+
+func is_open(way: Vector2, distance: float) -> bool:
+	return _is_open(way, distance)
+
+
+func step_to(at: Vector2, delta: float) -> void:
+	_move_to(at, delta)
+
+
+func face(way: Vector2) -> void:
+	_facing = atan2(way.x, way.y)
+	rotation.y = _facing
+
+
+func face_to(way: Vector2, delta: float) -> void:
+	if way != Vector2.ZERO:
+		_turn(way, delta)
+
+
+## Повторный вызов не начинает клип заново, если не просить.
+func play_clip(clip: StringName, blend := 0.35, again := false) -> void:
+	if again and _clip == clip:
+		_animation.stop(true)
+	elif _clip == clip:
+		return
+	_play(clip, blend)
+
+
+## Сколько циклов клипа в секунду для модели своего роста.
+func pace_clip(cycles: float) -> void:
+	_animation.speed_scale = cycles / _visual.scale.x * _animation.current_animation_length
+
+
+func walk_at(pace: float) -> void:
+	_pace = pace
+	play_clip(walk_clip)
+	_animate_walk()
+
+
+func head_bone() -> Skeleton3D:
+	return _head.get_skeleton()
 
 
 # --- общее ---
