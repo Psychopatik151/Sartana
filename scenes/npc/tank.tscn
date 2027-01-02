@@ -17,6 +17,7 @@ text = "Здорова! Ты с какого района?
 [node name="Tank" instance=ExtResource("1")]
 height = 1.6
 dialogue = SubResource("dialogue")
+temper = 2
 walk_stride = 1.41
 head_scale = 1.06
 hit_speed = inf

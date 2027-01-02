@@ -21,6 +21,7 @@ text = "О, здорова. Тебя завуч не видела?
 
 [node name="SeniorWhite" instance=ExtResource("1")]
 dialogue = SubResource("dialogue")
+temper = 2
 height = 1.77
 walk_stride = 1.41
 hit_speed = inf

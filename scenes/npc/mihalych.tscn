@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/npc/mihalych.glb" id="2"]
+[ext_resource type="Script" path="res://scripts/npc/npc_dialogue.gd" id="dialogue"]
+[ext_resource type="PackedScene" path="res://scenes/npc/cigarette.tscn" id="3"]
+
+[sub_resource type="Resource" id="dialogue"]
+script = ExtResource("dialogue")
+title = "Михалыч"
+text = "{Калос урісіт!|Добро пожаловать!} Загоняй машину в гараж, поглядим, что у тебя там.
+Заезжай по центру и глуши мотор. Остановишься, тогда и тюнинговать начнём.
+Снаружи накрасим, внутри настроим. Главное, в гараж заедь, на улице не работаю, там куры.
+Жигули как борщ: рецепт один, а у каждого хозяина свои.
+Стучит? Это хорошо. Вот когда перестанет стучать, тогда беги.
+Лишних деталей не бывает. Бывают те, что после сборки остались.
+{Вуй, како!|Ой, беда!} Кто ж тебе так зажигание выставил? Сосед? Понятно.
+Я мотор на слух проверяю. Радио выключу и проверяю.
+{На мі каньсь хасавєть!|Не переживай!} Не такие ласточки на ноги ставил.
+Жена говорит: выбирай, я или гараж. Вот чайник сюда перенёс, обживаюсь.
+Копейку помню, шестёрку помню, а куда ключ на десять положил, не помню.
+{Хаірлидьку т’ страта сас ас ен!|Счастливой дороги!} А надумаешь тюнинг, ворота открыты: заехал, встал, и за дело."
+
+[node name="Mihalych" instance=ExtResource("1")]
+height = 1.74
+dialogue = SubResource("dialogue")
+walk_stride = 1.35
+busy_clips = Array[StringName]([&"Stand", &"Smoke", &"Stand"])
+
+[node name="Model" parent="Visual" index="0" instance=ExtResource("2")]
+
+[node name="Hand" type="BoneAttachment3D" parent="Visual/Model/Rig/Skeleton3D" index="1"]
+bone_name = "DEF-hand.R"
+
+[node name="Cigarette" parent="Visual/Model/Rig/Skeleton3D/Hand" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0298, 0.1706, 0.0169)

@@ -12,7 +12,7 @@ const CONTROL_POINTS := {
 	"Въездной знак": Vector2(-1951, 664),
 }
 const LABEL_HEIGHT := 25.0
-const PLAYER_HELP := "WASD бег, Shift быстрее, Ctrl шагом, пробел прыжок, колесо камера, P в туалет\nE сесть в машину, на велосипед или мопед, F говорить с жителями, T телефон, F2 полёт над картой, Esc меню"
+const PLAYER_HELP := "WASD бег, Shift быстрее, Ctrl шагом, пробел прыжок, колесо камера, P в туалет\nЛевая кнопка мыши удар, правая блок, Q перекат\nE сесть в машину, на велосипед или мопед, F говорить с жителями, T телефон, F2 полёт над картой, Esc меню"
 const CAR_HELP := "WASD ехать, пробел ручник, V вид из салона, R поставить на колёса\nРадио: Q и Z станция, C другая песня, [ ] громкость\nE выйти, F2 полёт над картой, Esc меню"
 const BIKE_HELP := "WASD ехать, Shift быстрее, пробел задний тормоз и занос\nE сойти, F2 полёт над картой, Esc меню"
 const MOPED_HELP := "WASD ехать, пробел задний тормоз и занос, L фара\nE сойти, F2 полёт над картой, Esc меню"
@@ -51,7 +51,10 @@ func _ready() -> void:
 	add_child(_transport)
 	_minimap.terrain = _terrain
 	_minimap.day = _day
-	_minimap.places = CONTROL_POINTS
+	_minimap.places = CONTROL_POINTS.duplicate()
+	var garage := get_tree().get_first_node_in_group(&"tuning_garage") as Node3D
+	if garage:
+		_minimap.places["Михалыч"] = Vector2(garage.global_position.x, garage.global_position.z)
 	add_child(_minimap)
 	add_child(_wallet)
 	_needs.player = _player

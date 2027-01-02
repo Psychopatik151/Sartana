@@ -27,6 +27,10 @@ const FALL_DELAY := 0.12  # столько секунд без опоры ещё
 const CLIMB_TIME := 0.5
 const MAX_SINK := 3.0
 
+var downed := false  # лежит после драки и не слушается. Эти четыре поля меняет HeroFists
+var slow := 1.0  # множитель скорости
+var dash := Vector3.ZERO  # м/с, рывок вместо обычного движения
+var face := Vector3.ZERO  # куда повёрнут в драке, ноль: куда идёт
 var can_sprint := true  # HeroNeeds запрещает, когда кончились силы
 var frozen := false  # стоит на месте и не слушает WASD и пробел, камера работает
 
@@ -125,6 +129,16 @@ func look_along(direction: Vector3) -> void:
 	_model.rotation.y = atan2(direction.x, direction.z)
 
 
+## Куда смотрит модель.
+func model_direction() -> Vector3:
+	return Vector3(sin(_model.rotation.y), 0.0, cos(_model.rotation.y))
+
+
+## Куда игрок ведёт героя клавишами. Ноль, если стоит.
+func wanted_direction() -> Vector3:
+	return _input_direction()
+
+
 ## Откуда и куда смотрит герой. Для камеры телефона.
 func view() -> Transform3D:
 	return _pivot.global_transform
@@ -181,11 +195,13 @@ func _physics_process(delta: float) -> void:
 
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
 	var rate := acceleration if grounded else air_acceleration
-	horizontal = horizontal.move_toward(direction * _target_speed(), rate * delta)
+	horizontal = horizontal.move_toward(direction * _target_speed() * slow, rate * delta)
+	if dash != Vector3.ZERO:
+		horizontal = dash
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
 
-	_jump_left = 0.0 if frozen else _jump_left - delta
+	_jump_left = _jump_left - delta if dash == Vector3.ZERO and not downed and not frozen else 0.0
 	if _jump_left > 0.0 and (grounded or (_air_time < FALL_DELAY and not _airborne)):
 		# половина шага гравитации: иначе прыжок ниже заданного
 		velocity.y = sqrt(2.0 * gravity * jump_height) + gravity * delta * 0.5
@@ -221,7 +237,9 @@ func _process(delta: float) -> void:
 	_visual.global_position = _previous_position.lerp(
 			global_position, Engine.get_physics_interpolation_fraction()) + Vector3.UP * _step_offset
 	var horizontal := Vector2(velocity.x, velocity.z)
-	if horizontal.length() > 0.3:
+	if face != Vector3.ZERO:
+		_model.rotation.y = lerp_angle(_model.rotation.y, atan2(face.x, face.z), 1.0 - exp(-18.0 * delta))
+	elif horizontal.length() > 0.3:
 		_model.rotation.y = lerp_angle(
 				_model.rotation.y, atan2(horizontal.x, horizontal.y), 1.0 - exp(-turn_speed * delta))
 	_arm.spring_length = lerpf(_arm.spring_length, _zoom, 1.0 - exp(-12.0 * delta))
@@ -253,7 +271,7 @@ func _set_airborne(on: bool) -> void:
 
 
 func _input_direction() -> Vector3:
-	if not active or frozen:
+	if not active or downed or frozen:
 		return Vector3.ZERO
 	var input := Vector3(
 			_axis(KEY_A, KEY_D) + _axis(KEY_LEFT, KEY_RIGHT) * arrows, 0.0,

@@ -16,6 +16,7 @@ text = "Тихо! А, это ты. Я думал, директор.
 
 [node name="SeniorTrack" instance=ExtResource("1")]
 dialogue = SubResource("dialogue")
+temper = 2
 height = 1.79
 walk_stride = 1.41
 hit_speed = inf

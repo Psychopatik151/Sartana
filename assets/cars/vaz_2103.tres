@@ -5,3 +5,4 @@
 [resource]
 script = ExtResource("1")
 title = "ВАЗ-2103"
+tuning_parts = "res://assets/models/tuning/parts_2103.glb"

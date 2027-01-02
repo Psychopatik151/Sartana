@@ -18,6 +18,9 @@ text = "{Калос урісіт!|Добро пожаловать!}
 [node name="Dancer" instance=ExtResource("1")]
 height = 1.82
 dialogue = SubResource("dialogue")
+temper = 0
+toughness = 0.9
+punch = 12.0
 walk_stride = 1.41
 
 [node name="Model" parent="Visual" index="0" instance=ExtResource("2")]

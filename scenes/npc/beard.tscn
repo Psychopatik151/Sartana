@@ -18,6 +18,7 @@ text = "Привет, {уртаху-м|друг мой}!
 [node name="Beard" instance=ExtResource("1")]
 height = 1.82
 dialogue = SubResource("dialogue")
+temper = 0
 walk_stride = 1.41
 walk_between = Vector2(40, 80)
 busy_time = Vector2(4, 8)

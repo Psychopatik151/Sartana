@@ -11,3 +11,4 @@ drive_force = 3900.0
 max_speed = 140.0
 body_roll = 0.3
 final_drive = 4.3
+tuning_parts = "res://assets/models/tuning/parts_2101.glb"

@@ -18,6 +18,9 @@ text = "{Ора калі!|Добрый час!}
 [node name="Boss" instance=ExtResource("1")]
 height = 1.78
 dialogue = SubResource("dialogue")
+temper = 0
+toughness = 1.3
+punch = 17.0
 walk_stride = 1.35
 
 [node name="Model" parent="Visual" index="0" instance=ExtResource("2")]
