@@ -19,6 +19,7 @@ text = "О, здорово! {Ти кансь?|Как дела?}
 [node name="Vest" instance=ExtResource("1")]
 height = 1.7
 dialogue = SubResource("dialogue")
+temper = 0
 walk_stride = 1.35
 
 [node name="Model" parent="Visual" index="0" instance=ExtResource("2")]

@@ -22,6 +22,7 @@ text = "А? Извини, в телефоне сидел.
 
 [node name="Polo" instance=ExtResource("1")]
 dialogue = SubResource("dialogue")
+temper = 0
 height = 1.76
 walk_stride = 1.41
 speed = 1.2

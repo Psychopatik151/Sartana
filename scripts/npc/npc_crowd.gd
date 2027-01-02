@@ -223,7 +223,7 @@ func _stop_talk() -> void:
 
 ## Игрок ушёл, сел в машину или житель отскочил: разговор кончился. Иначе ищет, с кем заговорить.
 func _update_talk() -> void:
-	var here: bool = player_head != Vector3.INF and _player.get("active") != false
+	var here: bool = player_head != Vector3.INF and _player.get("active") != false and _player.get("downed") != true
 	if _speaker:
 		if not here or _speaker.state != Npc.State.CHAT \
 				or _flat_distance(_speaker) > Npc.CHAT_LEAVE:

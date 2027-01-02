@@ -20,6 +20,7 @@ text = "{Калімера! Ти кансь?|Доброе утро! Как дел
 [node name="Uncle" instance=ExtResource("1")]
 height = 1.72
 dialogue = SubResource("dialogue")
+temper = 0
 walk_stride = 1.35
 busy_clips = Array[StringName]([&"Stand"])
 
