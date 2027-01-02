@@ -28,6 +28,8 @@ SOURCES = {  # номер записи на Freesound: (автор, назван
     "173062": ("Zabuhailo", "startCarMoskwich412.wav", BY),
     "387675": ("Jagadamba", "Car engine stopping", BY),
     "387983": ("DCPoke", "Car Door Open and Close 01.wav", CC0),
+    "420356": ("Eponn", "Crash.wav", CC0),
+    "352207": ("InspectorJ", "Crunching, Wooden Fence, A.wav", BY),
     "71739": ("audible-edge", "Chrysler LHS tire squeal 04 (04-25-2009).wav", BY),
     "273113": ("sturmankin", "paving_10c_startassneakers_run.wav", CC0),
     "278925": ("sturmankin", "soil_11c_sneakers_run.wav", CC0),
@@ -203,6 +205,9 @@ save("car/door_open", level(fade(clip("387983", .36, 1.3), .01, .25), -20), ["38
 save("car/door_close", level(fade(clip("387983", 2.72, 3.25), .01, .2), -17), ["387983"])
 
 # Шины
+bang, planks = clip("420356", 0, 1.3), clip("352207", .45, .95) * .5  # удар в забор: железо и доски
+bang[int(.03 * SR):][:len(planks)] += planks
+save("car/crash", level(fade(bang, .002, .5), -15), ["420356", "352207"])
 save("car/skid", level(loop(band(clip("71739", 3.5, 13.5), 480), 1.0), -17), ["71739"])
 gravel = band(clip("401346"), 150)
 save("car/gravel_roll", level(texture([gravel], 6, .18, 14), -20), ["401346"])

@@ -2,8 +2,14 @@
 
 [ext_resource type="PackedScene" path="res://assets/models/hero/hero.glb" id="1"]
 [ext_resource type="Script" path="res://scripts/hero_bag.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/hero_body.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/hero_arms.gd" id="4"]
 
 [node name="Hero" instance=ExtResource("1")]
+script = ExtResource("3")
 
-[node name="BagSway" type="SkeletonModifier3D" parent="Rig/Skeleton3D" index="1"]
+[node name="BagSway" type="SkeletonModifier3D" parent="Rig/Skeleton3D" index="2"]
 script = ExtResource("2")
+
+[node name="ArmSpread" type="SkeletonModifier3D" parent="Rig/Skeleton3D" index="3"]
+script = ExtResource("4")

@@ -4,7 +4,7 @@ extends Node
 ## Светит всегда один источник, поэтому ночь не дороже дня. Время видно в hour, например 21.5 это 21:30.
 ## Это единственные часы игры. Найти их из любого места: get_tree().get_first_node_in_group(&"day_cycle").
 
-@export var day_minutes := 24.0  # сколько настоящих минут длятся игровые сутки, 0 останавливает время
+@export var day_minutes := 48.0  # сколько настоящих минут длятся игровые сутки, как в GTA 5; 0 останавливает время
 @export_range(0.0, 24.0) var hour := 16.0  # с этого часа начинается игра
 @export_enum("Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье") var first_weekday := 4  # с этого дня недели начинается игра
 @export var sun: DirectionalLight3D
@@ -22,14 +22,14 @@ const LOWEST := 15.0  # ниже этого угла свет не опуска�
 const LOW_SHADOWS := 0.4  # доля дальности теней при самом низком солнце
 const SKY_STEP := 0.5  # с, как часто перекрашивается небо: это дороже, чем повернуть солнце
 
-const SUN_COLOR := Color(1.0, 0.96, 0.88)
+const SUN_COLOR := Color(1.0, 0.915, 0.79)
 const LOW_SUN_COLOR := Color(1.0, 0.62, 0.36)
 const MOON_COLOR := Color(0.62, 0.74, 1.0)
-const DAY_TOP := Color(0.29, 0.5, 0.78)
-const DAY_HORIZON := Color(0.74, 0.81, 0.87)
+const DAY_TOP := Color(0.31, 0.54, 0.78)
+const DAY_HORIZON := Color(0.94, 0.865, 0.765)
 const DAY_GROUND := Color(0.45, 0.45, 0.38)
 const DUSK_TOP := Color(0.2, 0.27, 0.48)
-const DUSK_HORIZON := Color(0.9, 0.56, 0.38)
+const DUSK_HORIZON := Color(0.99, 0.62, 0.45)
 const NIGHT_TOP := Color(0.015, 0.025, 0.065)
 const NIGHT_HORIZON := Color(0.06, 0.085, 0.15)
 const NIGHT_GROUND := Color(0.03, 0.035, 0.05)
@@ -37,10 +37,12 @@ const NIGHT_LIGHT := Color(0.3, 0.4, 0.62)
 
 var days := 0  # сколько полуночей прошло с начала игры
 
+var sky_top_color := DAY_TOP
+var sky_horizon_color := DAY_HORIZON
 var _sky_left := 0.0
 
 @onready var _environment: Environment = world.environment
-@onready var _sky: ProceduralSkyMaterial = world.environment.sky.sky_material
+@onready var _sky := ShaderMaterial.new()
 @onready var _shadow_distance := sun.directional_shadow_max_distance
 @onready var _day_ambient := _environment.ambient_light_energy
 
@@ -50,6 +52,45 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	var noise := FastNoiseLite.new()
+	noise.frequency = .014
+	noise.fractal_octaves = 6
+	var clouds := NoiseTexture2D.new()
+	clouds.seamless = true
+	clouds.noise = noise
+	var shader := Shader.new()
+	shader.code = """
+shader_type sky;
+uniform sampler2D clouds : repeat_enable, filter_linear_mipmap;
+uniform vec3 zenith : source_color;
+uniform vec3 horizon : source_color;
+uniform vec3 ground : source_color;
+uniform vec3 ivory : source_color;
+uniform float wind;
+void sky() {
+	vec3 d = EYEDIR;
+	vec3 sky_color = mix(horizon, zenith, pow(max(d.y,0.0),.48));
+	if (d.y > .012) {
+		vec2 p = d.xz * .19 / (d.y+.12) + vec2(wind,wind*.38);
+		float billow = texture(clouds,p).r;
+		float detail = texture(clouds,p*3.5).r;
+		float field = billow*.82 + detail*.18;
+		float cover = smoothstep(.49,.65,field) * smoothstep(.015,.22,d.y);
+		float shade = smoothstep(.42,.66,texture(clouds,p+vec2(.01,.014)).r);
+		vec3 puff = mix(ivory, mix(ivory,zenith,.45),shade);
+		sky_color = mix(sky_color,puff,cover*.94);
+		if (LIGHT0_ENABLED) {
+			float alignment = max(dot(d,LIGHT0_DIRECTION),0.0);
+			sky_color += LIGHT0_COLOR * LIGHT0_ENERGY * (.25*pow(alignment,24.0)+1.8*smoothstep(.99992,.99998,alignment))*(1.0-cover*.9);
+		}
+	}
+	COLOR = mix(sky_color,ground,smoothstep(.0,.48,-d.y));
+}
+"""
+	_sky.shader = shader
+	_sky.set_shader_parameter("clouds",clouds)
+	_environment.sky.sky_material = _sky
+	sun.shadow_blur = 1.65
 	_update_light()
 	_update_sky()
 
@@ -87,6 +128,11 @@ func total_minutes() -> float:
 	return (days * 24.0 + hour) * 60.0
 
 
+## Сколько игровых часов проходит за столько настоящих секунд. Нужно тому, кто в пути: шагает он в настоящем времени.
+func hours_in(seconds: float) -> float:
+	return seconds * 24.0 / (day_minutes * 60.0) if day_minutes > 0.0 else seconds / 120.0
+
+
 ## Идёт ли сейчас время от часа from до часа to. Промежуток может переходить через полночь.
 func is_between(from: float, to: float) -> bool:
 	return hour >= from and hour < to if from <= to else hour >= from or hour < to
@@ -105,8 +151,8 @@ func _update_light() -> void:
 	var at := _sun_place()
 	var height := rad_to_deg(at.x)
 	if height > -1.0:
-		sun.light_energy = smoothstep(-1.0, 12.0, height)
-		sun.light_color = LOW_SUN_COLOR.lerp(SUN_COLOR, smoothstep(2.0, 25.0, height))
+		sun.light_energy = .84 * smoothstep(-1.0, 12.0, height)
+		sun.light_color = LOW_SUN_COLOR.lerp(SUN_COLOR, smoothstep(2.0, 37.0, height))
 		# без поворота свет идёт на север, то есть солнце на юге
 		sun.rotation = Vector3(-maxf(at.x, deg_to_rad(LOWEST)), -at.y, 0.0)
 	else:
@@ -122,15 +168,19 @@ func _update_sky() -> void:
 	var day := smoothstep(-2.0, 14.0, height)
 	var night := smoothstep(0.0, -10.0, height)
 	var horizon := _mix(DAY_HORIZON, DUSK_HORIZON, NIGHT_HORIZON, day, night)
-	_sky.sky_top_color = _mix(DAY_TOP, DUSK_TOP, NIGHT_TOP, day, night)
-	_sky.sky_horizon_color = horizon
-	_sky.ground_horizon_color = horizon
-	_sky.ground_bottom_color = _mix(DAY_GROUND, DAY_GROUND * 0.6, NIGHT_GROUND, day, night)
+	sky_top_color = _mix(DAY_TOP,DUSK_TOP,NIGHT_TOP,day,night)
+	sky_horizon_color = horizon
+	_sky.set_shader_parameter("zenith",sky_top_color)
+	_sky.set_shader_parameter("horizon",horizon)
+	_sky.set_shader_parameter("ground",_mix(DAY_GROUND,DAY_GROUND*.6,NIGHT_GROUND,day,night))
+	_sky.set_shader_parameter("ivory",_mix(Color("fff7e6"),Color("ffb28e"),Color("1b2339"),day,night))
+	_sky.set_shader_parameter("wind",total_minutes()*.00136)
+	_environment.fog_density = lerpf(.00068,.0004,night)
 	_environment.fog_light_color = horizon
 	_environment.ambient_light_color = NIGHT_LIGHT
 	# тёмное небо почти не светит, поэтому ночью рассеянный свет задаёт цвет, а не небо
 	_environment.ambient_light_sky_contribution = 1.0 - night
-	_environment.ambient_light_energy = lerpf(_day_ambient, night_ambient, night)
+	_environment.ambient_light_energy = lerpf(_day_ambient*1.1, night_ambient, night)
 
 
 func _mix(by_day: Color, by_dusk: Color, by_night: Color, day: float, night: float) -> Color:

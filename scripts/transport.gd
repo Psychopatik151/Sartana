@@ -122,7 +122,7 @@ func _find_offered() -> void:
 	for car in _cars:
 		# у машины расстояние до кузова, у велосипеда до середины
 		var distance := car.distance_to(player.global_position) + 0.5
-		if not car.occupied and distance < Car.REACH + 0.5 and distance < best and (car.available or offered == null):
+		if not car.occupied and not car.pilot and distance < Car.REACH + 0.5 and distance < best and (car.available or offered == null):
 			best = distance
 			offered = car
 

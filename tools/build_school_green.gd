@@ -1,5 +1,5 @@
 extends SceneTree
-## Собирает world/school_green.tscn: деревья, кусты и трава между щебёночной дорогой и длинным корпусом
+## Собирает world/school_green.tscn: деревья, кусты и трава между щебёночной дорогой и бетонным забором
 ## за школой №8 и деревья у скамеек возле беговой дорожки.
 ## Запуск из корня проекта после импорта моделей:
 ##     godot --script res://tools/build_school_green.gd
@@ -12,9 +12,8 @@ const REGION := "res://world/terrain/terrain3d_00_00.res"  # оба места �
 const STEP := 1.0  # шаг сетки газона
 const CELL := 32.0  # ячейка MultiMesh в метрах
 
-## Стена корпуса, вдоль неё всё и размечено: S метров вдоль стены с севера на юг, U метров от стены к дороге.
+## Бетонный забор по линии снесённого корпуса, вдоль него всё и размечено: S метров вдоль стены с севера на юг, U метров от стены к дороге.
 const WALL := [Vector2(450.9, 209.6), Vector2(476.8, 307.3)]
-const DOORS := [20.1, 80.9]  # входы в корпус, S
 ## Середина щебёночной дороги, как в tools/build_gravel_road.gd.
 const ROAD := [Vector2(421.1, 206.0), Vector2(426.8, 225.0), Vector2(432.9, 245.0), Vector2(440.4, 270.0), Vector2(446.4, 290.0), Vector2(449.2, 299.5)]
 const FROM := 7.0  # газон вдоль стены: от школьной ограды до турников
@@ -28,14 +27,21 @@ const TREES := [
 	["tree_cherry", 69.0, 9.0, 1.15], ["tree_acacia", 75.5, 16.0, 0.85],
 ]
 ## Большие деревья у бетонного блока за туалетом: вместе с первой акацией накрывают его тенью.
-const SMOKE_TREES := [["tree_walnut", 8.9, 21.3, 0.95]]
+const SMOKE_TREES := [["tree_walnut", 6.8, 14.3, 0.95]]
 ## Туалет и блок из tools/build_school_toilet.gd: там трава вытоптана. Середина S, U и половина размера.
-const TOILET := [Vector2(16.0, 17.0), Vector2(1.8, 2.0)]
-const BLOCK := Vector2(11.4, 17.3)
+const TOILET := [Vector2(10.7, 22.0), Vector2(5.6, 2.1)]
+const BLOCK := Vector2(10.8, 17.6)
 ## Группы кустов: S, U, сколько.
 const BUSHES := [[16.0, 13.0, 3], [27.0, 7.0, 4], [35.5, 18.0, 3], [38.0, 7.0, 3], [47.0, 18.0, 3], [51.0, 7.0, 4], [57.0, 15.5, 3], [64.5, 7.0, 3], [70.0, 17.0, 3], [75.0, 7.0, 3]]
 ## Деревья у скамеек: модель, X, Z, размер.
 const BENCH_TREES := [["tree_walnut", 466.3, 318.9, 0.75], ["tree_acacia", 456.9, 319.6, 0.8], ["tree_apricot", 439.2, 324.4, 1.05]]
+## Ещё деревья вдоль беговой дорожки, по обе стороны щебёночной ветки: X, Z, размер как выше. Ставятся последними, чтобы не сдвинуть остальное.
+const TRACK_TREES := [
+	["tree_cherry", 454.9, 304.3, 1.1], ["tree_walnut", 460.6, 306.0, 0.75], ["tree_acacia", 467.6, 304.6, 0.85], ["tree_acacia", 455.0, 312.0, 0.75],
+	["tree_apricot", 461.4, 313.2, 1.05], ["tree_cherry", 467.2, 311.3, 1.15], ["tree_acacia", 473.0, 311.6, 0.9], ["tree_cherry", 471.9, 317.0, 1.0],
+	["tree_cherry", 433.3, 326.2, 1.15], ["tree_acacia", 427.0, 324.8, 0.85], ["tree_apricot", 427.4, 331.6, 1.0],
+	["tree_walnut", 420.8, 328.9, 0.75], ["tree_apricot", 414.4, 327.6, 1.1], ["tree_acacia", 409.6, 332.0, 0.9],
+]
 
 var _heights: Image
 var _along: Vector2
@@ -79,6 +85,8 @@ func _initialize() -> void:
 			var lilac := i == 0
 			_plant(root, bushes, "bush_lilac" if lilac else "bush_a", p, _rng.randf_range(0.6, 0.8) if lilac else _rng.randf_range(0.7, 1.05), "Куст")
 	_grass(root)
+	for t: Array in TRACK_TREES:
+		_plant(root, shade, t[0], Vector2(t[1], t[2]), t[3], "Дерево")
 	var scene := PackedScene.new()
 	scene.pack(root)
 	print(SCENE, " ", error_string(ResourceSaver.save(scene, SCENE)))
@@ -109,16 +117,13 @@ func _lush(p: Vector2) -> float:
 		if p.distance_to(near) < absf(road):
 			road = p.distance_to(near) * signf(p.x - near.x)  # за дорогой, у школы, меньше нуля
 	var edge := minf(minf(s - FROM, TO - s), minf(u - 1.5, road - 2.6))
-	var path := 1e3  # протоптано от дороги к дверям
-	for door: float in DOORS:
-		path = minf(path, absf(s - door + _noise.get_noise_1d(u * 2.0) * 0.8))
 	var spot := Vector2(s, u)
 	var off: Vector2 = ((spot - TOILET[0]).abs() - TOILET[1]).max(Vector2.ZERO)
 	var worn := smoothstep(0.1, 0.9, off.length())
 	worn *= smoothstep(2.1, 3.6, spot.distance_to(BLOCK) + _noise.get_noise_2dv(p) * 0.8)
-	var round_corner := Geometry2D.get_closest_point_to_segment(spot, Vector2(12.0, 19.9), Vector2(20.0, 20.1))  # обходят туалет
+	var round_corner := Geometry2D.get_closest_point_to_segment(spot, Vector2(12.0, 18.9), Vector2(18.4, 19.6))  # обходят туалет
 	worn *= smoothstep(0.25, 0.9, spot.distance_to(round_corner) + _noise.get_noise_2dv(p) * 0.4)
-	return smoothstep(0.0, 2.5, edge + _noise.get_noise_2dv(p) * 1.5) * smoothstep(0.5, 1.5, path) * worn
+	return smoothstep(0.0, 2.5, edge + _noise.get_noise_2dv(p) * 1.5) * worn
 
 
 func _lawn() -> Mesh:

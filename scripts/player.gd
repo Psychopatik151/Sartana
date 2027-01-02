@@ -3,6 +3,8 @@ extends CharacterBody3D
 ## Игрок от третьего лица: WASD или стрелки, Shift бег, Ctrl/Alt шаг, пробел прыжок,
 ## мышь обзор, колесо приближение, Esc отпускает мышь.
 
+static var arrows := 1.0  # 0, пока стрелками листают телефон
+
 @export var active := true
 @export var terrain: Node  # Terrain3D, необязательно: защита от падения под землю
 @export var walk_speed := 1.6
@@ -119,6 +121,16 @@ func look_along(direction: Vector3) -> void:
 	_model.rotation.y = atan2(direction.x, direction.z)
 
 
+## Откуда и куда смотрит герой. Для камеры телефона.
+func view() -> Transform3D:
+	return _pivot.global_transform
+
+
+## Поворачивает тело туда же, куда смотрит герой.
+func face_view() -> void:
+	_model.rotation.y = _pivot.rotation.y + PI
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_pivot.rotation.y -= event.relative.x * mouse_sensitivity
@@ -220,8 +232,8 @@ func _input_direction() -> Vector3:
 	if not active or frozen:
 		return Vector3.ZERO
 	var input := Vector3(
-			_axis(KEY_A, KEY_D) + _axis(KEY_LEFT, KEY_RIGHT), 0.0,
-			_axis(KEY_W, KEY_S) + _axis(KEY_UP, KEY_DOWN))
+			_axis(KEY_A, KEY_D) + _axis(KEY_LEFT, KEY_RIGHT) * arrows, 0.0,
+			_axis(KEY_W, KEY_S) + _axis(KEY_UP, KEY_DOWN) * arrows)
 	return input.rotated(Vector3.UP, _pivot.rotation.y).normalized()
 
 
