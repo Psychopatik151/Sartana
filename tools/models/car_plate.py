@@ -1,4 +1,4 @@
-"""Украинский номер для моделей машин. Все номера вымышленные."""
+"""Рисует украинский номер для машин. Вызывают build_car_2103.py и build_car_2101.py."""
 from PIL import Image, ImageDraw, ImageFont
 
 
@@ -24,9 +24,8 @@ def draw_plate(path, text):
         tile = tile.resize(((right - left) * s, 76 * s), Image.LANCZOS)
         image.paste((15, 15, 15), (left * s, 18 * s), tile)
 
-    first, digits, last = text.split()
     x = 62
-    for part in (first, digits, last):
+    for part in text.split():
         for letter in part:
             sign(letter, x + (8 if letter == "1" else 0), x + (30 if letter == "1" else 42))
             x += 50

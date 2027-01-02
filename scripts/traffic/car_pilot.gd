@@ -23,7 +23,9 @@ const GAP := 3.0  # м, останавливается за столько до 
 const PATIENCE := 5.0  # с, сколько ждёт, пока освободят дорогу
 const STUCK_TIME := 1.6
 const HARD_HIT := 2.5  # м/с, потеря скорости за кадр при ударе
-const TRIES := 4  # неудачных попыток выбраться, после этого машина переставляется
+const MORE_BACK := 2.5  # с, на столько дольше сдаёт назад, если нос ещё не смотрит на дорогу
+const TRIES := 3  # неудачных попыток выбраться, после этого машина переставляется
+const OFF_PATH_SPEED := 4.5  # м/с, так возвращается на дорогу, если съехал или стоит к ней боком
 const HALF_LENGTH := 2.1
 
 var road_map: RoadMap
@@ -47,6 +49,7 @@ var _waiting := 0.0
 var _stuck := 0.0
 var _fails := 0
 var _timer := 0.0
+var _reroute_left := 0.0
 var _tilted := 0.0
 var _back_turn := 0.0
 var _was := Vector3.ZERO  # скорость в прошлом кадре
@@ -55,6 +58,7 @@ var _lag := 0.0
 var _pace := 0.0  # м/с, пока скользит
 var _shift := Vector3.ZERO  # на сколько машина стояла в стороне от пути, когда начала скользить
 var _shape := BoxShape3D.new()
+var _bumper := BoxShape3D.new()
 
 @onready var car: Car = get_parent()
 
@@ -64,6 +68,7 @@ func _ready() -> void:
 	car.show_driver.call_deferred(true)
 	process_physics_priority = -1  # решение нужно раньше, чем поедет машина
 	_shape.size = Vector3(2.0, 1.0, 2.6)
+	_bumper.size = Vector3(1.5, 0.8, 0.5)
 
 
 ## Едет по дорогам к ближайшему к point месту. false, если дороги туда нет.
@@ -111,6 +116,8 @@ func back_off(seconds := 1.8) -> void:
 	if _path.size() > 1:
 		var to := car.to_local(_point(_along + 6.0))
 		_back_turn = -signf(to.x) * clampf(absf(to.x) / 3.0, 0.3, 1.0)
+	if _fails % 2 == 0 and _fails > 0:
+		_back_turn = -_back_turn  # в ту сторону не вышло, пробует в другую
 
 
 ## Ставит машину на дорогу примерно в distance метрах от near, носом вдоль дороги.
@@ -183,6 +190,8 @@ func _allowed_speed() -> float:
 	var best := cruise_speed / 3.6
 	var left := _length() - _along
 	best = minf(best, sqrt(2.0 * COMFORT * maxf(left - 0.5, 0.0)))
+	if _is_off_path():
+		best = minf(best, OFF_PATH_SPEED)
 	if _free < INF:
 		best = minf(best, sqrt(2.0 * COMFORT * maxf(_free - GAP, 0.0)))
 	for ahead: float in [0.0, 6.0, 12.0, 20.0, 28.0]:
@@ -220,13 +229,19 @@ func _back(delta: float) -> void:
 	_timer -= delta
 	handbrake = false
 	turn = _back_turn
-	var behind := _look_at(car.global_transform.translated_local(Vector3(0.0, 0.0, -HALF_LENGTH - 1.5)), true)
+	var behind := _is_touching(-1.0)
 	gas = -0.5 if car.forward_speed() > -2.5 else 0.0
 	if behind:
 		gas = 1.0 if car.forward_speed() < -0.3 else 0.0
 		_timer -= delta  # сзади кто-то есть, ждать долго не будет
-	if _timer <= 0.0:
+	if _timer <= 0.0 and (_timer < -MORE_BACK or behind or _is_facing_path()):
 		_resume()
+
+
+## Можно ли уже ехать вперёд, или нос всё ещё смотрит в забор.
+func _is_facing_path() -> bool:
+	var to := car.to_local(_point(_closest_along(8.0) + 7.0))
+	return absf(atan2(to.x, to.z)) < deg_to_rad(55.0)
 
 
 func _resume() -> void:
@@ -248,8 +263,20 @@ func _look(delta: float) -> void:
 		return
 	_look_left = LOOK_TIME
 	_free = INF
+	# прямо перед бампером: машина могла встать не вдоль пути
+	if not gliding and _is_touching(1.0):
+		_free = 0.0
+		return
 	var speed := maxf(car.forward_speed(), 0.0)
 	var reach := HALF_LENGTH + GAP + speed * speed / (2.0 * COMFORT) + speed * 0.4
+	# съехал с пути: важно и то, что прямо по ходу, хотя бы на тормозной путь
+	if _is_off_path():
+		var far := HALF_LENGTH + 2.0
+		while far < reach - GAP + 1.0:
+			if _look_at(car.global_transform.translated_local(Vector3(0.0, 0.0, far))):
+				_free = far - HALF_LENGTH - 1.3
+				return
+			far += 2.4
 	var at := HALF_LENGTH + 1.4
 	while at < reach + 1.5:
 		var here := _point(_along + at)
@@ -262,10 +289,22 @@ func _look(delta: float) -> void:
 		at += 2.4
 
 
+## Есть ли что-то у самого бампера, спереди (1) или сзади (-1). Уже машины: вдоль забора проехать можно.
+func _is_touching(side: float) -> bool:
+	return _look_at(car.global_transform.translated_local(Vector3(0.0, 0.0, side * (HALF_LENGTH + 0.2))), false, _bumper)
+
+
+func _is_off_path() -> bool:
+	if gliding:
+		return false
+	var to := car.to_local(_point(_along + 5.0))
+	return _flat(_point(_along) - car.global_position) > 1.5 or absf(atan2(to.x, to.z)) > deg_to_rad(40.0)
+
+
 ## Есть ли что-то в коробке перед машиной. moving: только люди и машины, без стен.
-func _look_at(place: Transform3D, moving := false) -> bool:
+func _look_at(place: Transform3D, moving := false, shape := _shape) -> bool:
 	var query := PhysicsShapeQueryParameters3D.new()
-	query.shape = _shape
+	query.shape = shape
 	query.transform = place.translated(Vector3.UP * 1.05)
 	query.collision_mask = 1
 	query.exclude = [car.get_rid()]
@@ -287,7 +326,7 @@ func _check_progress(delta: float) -> void:
 		return
 	var slow := absf(car.forward_speed()) < 0.6
 	if _free < GAP + 1.0 and slow:
-		_waiting += delta
+		_waiting += delta * (2.5 if _free == 0.0 else 1.0)
 		if _waiting > PATIENCE:
 			_give_up()
 	elif slow and gas > 0.1:
@@ -300,19 +339,24 @@ func _check_progress(delta: float) -> void:
 		if car.forward_speed() > 4.0:
 			_fails = 0
 	# выкинуло с дороги: прокладывает путь заново
-	if _flat(_point(_along) - car.global_position) > 9.0:
+	_reroute_left -= delta
+	if _reroute_left <= 0.0 and not slow and _flat(_point(_along) - car.global_position) > 9.0:
+		_reroute_left = 2.0
 		_resume()
 
 
 ## Дальше не проехать: назад и в объезд. Если не выходит раз за разом, встаёт на дорогу неподалёку.
 func _give_up() -> void:
 	_fails += 1
-	if _fails > TRIES and not _is_seen() or _fails > TRIES * 2:
+	if _fails > (0 if gliding else TRIES) and not _is_seen() or _fails > TRIES * 2:
 		_fails = 0
 		place_on_road(car.global_position, 30.0)
 		_resume()
 		return
 	road_map.avoid(_point(_along + 6.0))
+	if gliding:  # вдали от героя разворот никто не увидит
+		_resume()
+		return
 	back_off(1.5 + 0.5 * _fails)
 
 
@@ -344,7 +388,15 @@ func _watch_hits() -> void:
 		if found:
 			hit.emit(found.position, found.collider)
 			return
-	hit.emit(car.to_global(Vector3(0.0, 0.6, HALF_LENGTH)), null)
+	# задел углом, луч прошёл мимо
+	var nose := car.to_global(Vector3(0.0, 0.7, HALF_LENGTH))
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = _shape
+	query.transform = Transform3D(car.global_basis, nose)
+	query.collision_mask = 1
+	query.exclude = [car.get_rid()]
+	var touched := space.intersect_shape(query, 1)
+	hit.emit(nose, touched[0].collider if touched else null)
 
 
 # --- вдали от героя ---
@@ -406,7 +458,7 @@ func _ground(at: Vector3) -> float:
 
 
 func _put(spot: Vector3) -> bool:
-	var exits := road_map.exits(spot)
+	var exits := Array(road_map.exits(spot)).filter(func(to: Vector3) -> bool: return _flat(to - spot) > 1.0)
 	if exits.is_empty():
 		return false
 	var land := road_map.height(spot, [car.get_rid()])
