@@ -66,7 +66,8 @@ WALK = LineString([(238.1, -61.5), (217.1, -126.7), (190.0, -180.3)])
 ISLAND = area((453, 430), (545, 367), (570, 358), (660, 327), (705, 441), (595, 472), (545, 483), (502, 487), (474, 490))
 junction = area((846, 128), (836, 172), (822, 192), (765, 232), (660, 268), (560, 302), (400, 385), (250, 470), (150, 503), (150, 581),
                 (250, 548), (400, 524), (560, 505), (700, 480), (800, 449), (880, 437), (940, 440), (975, 462), (1030, 560), (1080, 540), (1000, 250), (900, 100))
-asphalt = unary_union([KURKCHI.buffer(4.0, cap_style="flat"), WEST.buffer(3.2, cap_style="flat"), EAST.buffer(3.1, cap_style="flat"),
+asphalt = unary_union([KURKCHI.buffer(4.0, cap_style="flat"), LineString([(235.0, -19.9), *KURKCHI.coords[:2]]).buffer(4.3, cap_style="flat"),  # до улицы у школы
+                        WEST.buffer(3.2, cap_style="flat"), EAST.buffer(3.1, cap_style="flat"),
                        *[l.buffer(2.9, cap_style="flat") for l in FRIENDS], Point(135, -244.6).buffer(4), junction]).buffer(1.5).buffer(-3).buffer(1.5)
 asphalt = asphalt.simplify(.06).difference(ISLAND.buffer(-.12))
 # заплаты и старые стыки на развилке
