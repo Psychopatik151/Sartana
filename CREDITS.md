@@ -21,6 +21,7 @@
 | Радио в машине (`assets/audio/radio`) | 15 песен из [Free Music Archive](https://freemusicarchive.org) и [Jamendo](https://www.jamendo.com), авторы ниже | CC BY 3.0 и CC BY 4.0 |
 | Ещё четыре песни («Кавунова полька», «Вечір над Кальміусом», «Весілля на Куркчі», «Танец у клуба»), позывные станций и помехи | Написаны для этой игры: `tools/audio/make_radio_songs.py`. «Ансамбль «Скибка»» и «Оркестр сартанского двора» вымышлены. Инструменты из набора [FluidR3 GM](https://packages.debian.org/stable/fluid-soundfont-gm), Frank Wen | Набор инструментов: MIT |
 | Мопеды и мотоциклы (`assets/models/mopeds`) | Сделаны для этой игры скриптами `tools/models/build_scooters.py` и `build_soviet_motos.py`, без логотипов и чужих моделей | |
+| Шрифт Yeseva One в меню (`assets/fonts`) | [Yeseva One](https://fonts.google.com/specimen/Yeseva+One), Jovanny Lemonad | OFL 1.1, текст в `assets/fonts/yeseva_one_license.txt` |
 | Плагин Terrain3D 1.1.0 | Cory Petkovsek, Roope Palmroos и соавторы | MIT, текст в `addons/terrain_3d/LICENSE.txt` |
 
 Рельеф: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Организации, которые выпускают Copernicus DEM, не отвечают за использование этих данных.

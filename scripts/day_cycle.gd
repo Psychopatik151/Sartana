@@ -57,6 +57,7 @@ var _sky_left := 0.0
 
 func _enter_tree() -> void:
 	add_to_group(&"day_cycle")
+	add_to_group(&"saved")
 
 
 func _ready() -> void:
@@ -115,6 +116,21 @@ func _process(delta: float) -> void:
 	if _sky_left <= 0.0:
 		_sky_left = SKY_STEP
 		_update_sky()
+
+
+func save_key() -> String:
+	return "day"
+
+
+func save_state() -> Dictionary:
+	return {"hour": hour, "days": days}
+
+
+func load_state(state: Dictionary) -> void:
+	hour = state.get("hour", hour)
+	days = state.get("days", days)
+	_update_light()
+	_update_sky()
 
 
 ## Часы для экрана, например 07:05.

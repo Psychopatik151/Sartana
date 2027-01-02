@@ -12,11 +12,11 @@ const CONTROL_POINTS := {
 	"Въездной знак": Vector2(-1951, 664),
 }
 const LABEL_HEIGHT := 25.0
-const PLAYER_HELP := "WASD бег, Shift быстрее, Ctrl шагом, пробел прыжок, колесо камера, P в туалет\nЛевая кнопка мыши удар, правая блок, Q перекат\nE сесть в машину, на велосипед или мопед, F говорить с жителями, T телефон, F2 полёт над картой, Esc отпустить мышь"
-const CAR_HELP := "WASD ехать, пробел ручник, V вид из салона, L фары, R поставить на колёса, держать R починить\nРадио: Q и Z станция, C другая песня, [ ] громкость\nE выйти, F2 полёт над картой, Esc отпустить мышь"
-const BIKE_HELP := "WASD ехать, Shift быстрее, пробел задний тормоз и занос\nE сойти, F2 полёт над картой, Esc отпустить мышь"
-const MOPED_HELP := "WASD ехать, пробел задний тормоз и занос, L фара\nE сойти, F2 полёт над картой, Esc отпустить мышь"
-const FLY_HELP := "WASD движение, Q/E ниже и выше, Shift быстрее\nF2 вернуться на землю, Esc отпустить мышь"
+const PLAYER_HELP := "WASD бег, Shift быстрее, Ctrl шагом, пробел прыжок, колесо камера, P в туалет\nЛевая кнопка мыши удар, правая блок, Q перекат\nE сесть в машину, на велосипед или мопед, F говорить с жителями, T телефон, F2 полёт над картой, Esc меню"
+const CAR_HELP := "WASD ехать, пробел ручник, V вид из салона, L фары, R поставить на колёса, держать R починить\nРадио: Q и Z станция, C другая песня, [ ] громкость\nE выйти, F2 полёт над картой, Esc меню"
+const BIKE_HELP := "WASD ехать, Shift быстрее, пробел задний тормоз и занос\nE сойти, F2 полёт над картой, Esc меню"
+const MOPED_HELP := "WASD ехать, пробел задний тормоз и занос, L фара\nE сойти, F2 полёт над картой, Esc меню"
+const FLY_HELP := "WASD движение, Q/E ниже и выше, Shift быстрее\nF2 вернуться на землю, Esc меню"
 
 var _flying := false
 var _labels := Node3D.new()
@@ -34,6 +34,8 @@ var _police: Police = preload("res://scenes/police/police.tscn").instantiate()
 var _wallet: Wallet = preload("res://scenes/wallet.tscn").instantiate()
 var _needs: HeroNeeds = preload("res://scenes/needs.tscn").instantiate()
 var _body: BodyShape = preload("res://scenes/body_shape.tscn").instantiate()
+var _save := SaveGame.new()
+var _pause: PauseMenu = preload("res://scenes/pause_menu.tscn").instantiate()
 
 @onready var _terrain: Terrain3D = $Terrain3D
 @onready var _player: Player = $Player
@@ -90,6 +92,9 @@ func _ready() -> void:
 	var start := _player.global_position
 	_player.global_position.y = _terrain.data.get_height(start) + 0.3
 	_set_flying(false)
+	add_child(_save)
+	_pause.save_game = _save
+	add_child(_pause)
 
 
 func _add_yablochko() -> void:

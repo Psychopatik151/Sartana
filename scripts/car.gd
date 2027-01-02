@@ -497,6 +497,19 @@ func _enter() -> void:
 	set_active(true)
 
 
+## Ставит машину туда, где её сохранили. Пустая сразу закреплена, иначе упадёт: земли под ней ещё нет.
+func restore(at: Transform3D, with_hero: bool) -> void:
+	global_transform = at
+	linear_velocity = Vector3.ZERO
+	angular_velocity = Vector3.ZERO
+	_safe = at
+	freeze = not with_hero
+	reset_physics_interpolation()
+	if with_hero:
+		player.global_position = at.origin
+		_enter()
+
+
 func _try_exit() -> void:
 	if linear_velocity.length() > EXIT_SPEED:
 		_hint.text = "Сначала остановитесь"

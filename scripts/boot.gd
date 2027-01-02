@@ -1,11 +1,11 @@
 extends Control
-## Первая сцена игры. Проверяет, что Godot обработал все файлы проекта, и только потом открывает карту.
+## Первая сцена игры. Проверяет, что Godot обработал все файлы проекта, и только потом открывает главное меню.
 ##
 ## После Pull новые модели и скрипты ещё не импортированы. Если запустить игру сразу, карта откроется
 ## без героя, земли и надписей. Поэтому игра сама запускает импорт, а если не может, пишет, что делать.
 ## Скрипт не должен ссылаться на другие классы проекта и на Terrain3D: он нужен, когда они не загрузились.
 
-const MAIN_SCENE := "res://world/main.tscn"
+const MENU_SCENE := "res://scenes/main_menu.tscn"
 const SCRIPTS := "res://scripts"
 const SKIP := ["res://.godot", "res://addons", "res://raw_data", "res://build"]
 const RETRY := "--after-import"  # метка второго запуска, чтобы не импортировать по кругу
@@ -105,7 +105,7 @@ func _process(_delta: float) -> void:
 
 
 func _open_game() -> void:
-	get_tree().change_scene_to_file.call_deferred(MAIN_SCENE)
+	get_tree().change_scene_to_file.call_deferred(MENU_SCENE)
 
 
 func _show(text: String, details: String) -> void:
