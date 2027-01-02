@@ -24,6 +24,7 @@ var terrain: Terrain3D
 var _graph := AStar3D.new()
 var _checked := {}  # звенья, про которые уже известно, что заборов на них нет
 var _blocked := {}  # звено и время, когда его можно попробовать снова
+var _closed := {}  # точки, у которых кто-то стоит и не пускает, и время, когда их откроют
 var _main := PackedInt64Array()  # точки самой большой связной части: отсюда можно доехать куда угодно
 var _task := -1
 
@@ -69,6 +70,10 @@ func random_place(at: Vector3, near: float, far: float) -> Vector3:
 ## Путь по дорогам из from в to: точки через 2 м, по правой стороне. Пустой, если проехать нельзя.
 ## Запоминает, где стоят заборы и стены, поэтому вызывайте из _physics_process.
 func find_path(from: Vector3, to: Vector3) -> PackedVector3Array:
+	for id: int in _closed.keys():
+		if Time.get_ticks_msec() > _closed[id]:
+			_closed.erase(id)
+			_graph.set_point_disabled(id, false)
 	var start := _closest(from)
 	var goal := _closest(to)
 	if start < 0 or goal < 0 or start == goal:
@@ -105,8 +110,8 @@ func exits(at: Vector3) -> PackedVector3Array:
 func avoid(at: Vector3) -> void:
 	var id := _closest(at)
 	if id >= 0:
-		for other in _graph.get_point_connections(id):
-			_block(id, other)
+		_graph.set_point_disabled(id)
+		_closed[id] = Time.get_ticks_msec() + int(RETRY_BLOCKED * 1000.0)
 
 
 ## Высота дороги или земли в этом месте. Под колёсами дороги чуть выше рельефа.
@@ -137,7 +142,7 @@ func _block(a: int, b: int) -> void:
 	_checked.erase(_key(a, b))
 
 
-## Нет ли на звене забора, стены или столба. Машины, люди и створки ворот не в счёт: они двигаются.
+## Нет ли на звене забора, стены, столба или закрытых ворот. Машины и люди не в счёт: они уедут и уйдут.
 func _is_clear(a: int, b: int) -> bool:
 	if _checked.has(_key(a, b)):
 		return true
@@ -155,7 +160,7 @@ func _is_clear(a: int, b: int) -> bool:
 	query.collision_mask = 1
 	query.transform = Transform3D(Basis.looking_at(to - from), (from + to) * 0.5 + Vector3.UP * (0.6 + CLEAR.y * 0.5))
 	for hit in terrain.get_world_3d().direct_space_state.intersect_shape(query, 8):
-		if hit.collider is StaticBody3D and not hit.collider is AnimatableBody3D:
+		if hit.collider is StaticBody3D and not hit.collider is Npc:
 			_block(a, b)
 			return false
 	_checked[_key(a, b)] = true
@@ -172,7 +177,7 @@ func _smooth(ids: PackedInt64Array) -> PackedVector3Array:
 		for k in parts:
 			line.append(a.lerp(b, float(k) / parts))
 	line.append(_flat(_graph.get_point_position(ids[-1])))
-	for turn in 6:
+	for turn in 10:
 		var old := line.duplicate()
 		for i in range(1, line.size() - 1):
 			line[i] = (old[i - 1] + old[i] * 2.0 + old[i + 1]) * 0.25
@@ -230,6 +235,7 @@ func _finish(cells: Dictionary, graph: AStar3D, main: PackedInt64Array) -> void:
 	_main = main
 	_checked.clear()
 	_blocked.clear()
+	_closed.clear()
 	ready_to_use = not main.is_empty()
 	built.emit()
 
@@ -298,24 +304,20 @@ func _make_graph(cells: Dictionary) -> Array:
 		by_count[cells[cell]].append(cell)
 	var graph := AStar3D.new()
 	var buckets := {}
-	var size := LINK
 	for count in range(25, 0, -1):
 		for cell: Vector2i in by_count[count]:
-			var at := _middle_of_road(cell, cells)
-			var bucket := Vector2i((at / size).floor())
-			var free := true
-			for x in range(-1, 2):
-				for z in range(-1, 2):
-					for id: int in buckets.get(bucket + Vector2i(x, z), []):
-						if _flat(graph.get_point_position(id)).distance_squared_to(at) < STEP * STEP:
-							free = false
-			if free:
+			var at := (Vector2(cell) + Vector2(0.5, 0.5)) * CELL
+			if not _is_free(at, STEP - 1.5, graph, buckets):
+				continue
+			at = _middle_of_road(at, cells)
+			var bucket := Vector2i((at / LINK).floor())
+			if _is_free(at, STEP - 1.5, graph, buckets):
 				var id := graph.get_point_count()
 				graph.add_point(id, Vector3(at.x, 0.0, at.y))
 				buckets.get_or_add(bucket, []).append(id)
 	for id in graph.get_point_ids():
 		var at := _flat(graph.get_point_position(id))
-		var bucket := Vector2i((at / size).floor())
+		var bucket := Vector2i((at / LINK).floor())
 		for x in range(-1, 2):
 			for z in range(-1, 2):
 				for other: int in buckets.get(bucket + Vector2i(x, z), []):
@@ -332,15 +334,30 @@ func _make_graph(cells: Dictionary) -> Array:
 	return [graph, main]
 
 
-func _middle_of_road(cell: Vector2i, cells: Dictionary) -> Vector2:
-	var sum := Vector2.ZERO
-	var count := 0
-	for x in range(-2, 3):
-		for z in range(-2, 3):
-			if cells.has(cell + Vector2i(x, z)):
-				sum += Vector2(cell.x + x, cell.y + z) + Vector2(0.5, 0.5)
-				count += 1
-	return sum / count * CELL
+func _is_free(at: Vector2, radius: float, graph: AStar3D, buckets: Dictionary) -> bool:
+	var bucket := Vector2i((at / LINK).floor())
+	for x in range(-1, 2):
+		for z in range(-1, 2):
+			for id: int in buckets.get(bucket + Vector2i(x, z), []):
+				if _flat(graph.get_point_position(id)).distance_squared_to(at) < radius * radius:
+					return false
+	return true
+
+
+## Середина дороги рядом с at. Второй проход нужен широким улицам: первый до середины не дотягивается.
+func _middle_of_road(at: Vector2, cells: Dictionary) -> Vector2:
+	for turn in 2:
+		var cell := _cell(at)
+		var sum := Vector2.ZERO
+		var count := 0
+		for x in range(-4, 5):
+			for z in range(-4, 5):
+				if x * x + z * z <= 17 and cells.has(cell + Vector2i(x, z)):
+					sum += Vector2(cell.x + x, cell.y + z) + Vector2(0.5, 0.5)
+					count += 1
+		if count > 0:
+			at = sum / count * CELL
+	return at
 
 
 func _is_road(a: Vector2, b: Vector2, cells: Dictionary) -> bool:
