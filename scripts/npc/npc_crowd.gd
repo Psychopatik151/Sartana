@@ -3,6 +3,8 @@ extends Node3D
 ## Прохожие квартала: знает, где игрок, машины и остановка, и раз в четверть секунды решает,
 ## кого обновлять каждый кадр, кого редко, а кого не показывать.
 
+signal person_hit(npc: Npc, car: VehicleBody3D, speed: float)  # скорость в м/с
+
 @export var bus_stop_route: Path3D  # путь в координатах остановки, встаёт на ближайшую к нему
 
 const TIER_TIME := 0.25
@@ -55,6 +57,7 @@ var _near: Npc  # с кем можно заговорить
 var _speaker: Npc  # с кем игрок говорит сейчас
 var _lines := PackedStringArray()
 var _line := 0
+var _thud: AudioStreamPlayer3D
 
 
 func _enter_tree() -> void:
@@ -167,6 +170,24 @@ func _add_obstacle(node: Node, at: Vector3, velocity := Vector2.ZERO) -> void:
 	velocities.append(velocity)
 	obstacles.append(Vector2(at.x, at.z))
 	owners.append(node)
+
+
+## Машина сбила жителя: глухой удар, вмятина на кузове, остальным частям игры сигнал.
+func hit_person(npc: Npc, car: VehicleBody3D, speed: float) -> void:
+	if not _thud:
+		_thud = AudioStreamPlayer3D.new()
+		_thud.stream = preload("res://assets/audio/car/body.wav")
+		_thud.unit_size = 8.0
+		add_child(_thud)
+	_thud.global_position = npc.global_position + Vector3.UP * 0.8
+	_thud.play()
+	var damage: CarDamage = car.get("damage")
+	if damage:
+		var at := car.to_local(npc.global_position)
+		at = Vector3(clampf(at.x, -0.75, 0.75), 0.65, clampf(at.z, -2.1, 1.75))
+		damage.hit(at, Vector3(0.0, 0.0, -signf(at.z)), minf(1.0 + speed * 0.11, 3.6))
+	car.linear_velocity *= 0.95
+	person_hit.emit(npc, car, speed)
 
 
 func land_height(at: Vector3) -> float:

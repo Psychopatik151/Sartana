@@ -24,6 +24,7 @@ text = "Привет. Я с ними просто за компанию.
 dialogue = SubResource("dialogue")
 temper = 2
 height = 1.67
+female = true
 walk_stride = 1.41
 hit_speed = inf
 busy_time = Vector2(10, 24)

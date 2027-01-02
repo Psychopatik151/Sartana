@@ -1,0 +1,118 @@
+{
+	"man": [
+		{
+			"text": "Бля-а-а, нога!",
+			"file": "man_1.ogg"
+		},
+		{
+			"text": "Куда прёшь, сука?!",
+			"file": "man_2.ogg"
+		},
+		{
+			"text": "Ты шо, охуел?!",
+			"file": "man_3.ogg"
+		},
+		{
+			"text": "Ёб твою мать! Глаза разуй!",
+			"file": "man_4.ogg"
+		},
+		{
+			"text": "Права купил, а ездить не купил, блядь!",
+			"file": "man_5.ogg"
+		},
+		{
+			"text": "Шоб у тебя колёса поотваливались, падла!",
+			"file": "man_6.ogg"
+		},
+		{
+			"text": "Я ж за хлебом вышел, ёпта!",
+			"file": "man_7.ogg"
+		},
+		{
+			"text": "Пиздец, рёбра! Всё, больничный!",
+			"file": "man_8.ogg"
+		},
+		{
+			"text": "Стой, гандон! Я номера запомнил!",
+			"file": "man_9.ogg"
+		},
+		{
+			"text": "Та шоб тебе кабачки не родили, мудак!",
+			"file": "man_10.ogg"
+		}
+	],
+	"woman": [
+		{
+			"text": "Ой, мамо, вбивають!",
+			"file": "woman_1.ogg"
+		},
+		{
+			"text": "Та шоб тебе підняло й гепнуло, скотина!",
+			"file": "woman_2.ogg"
+		},
+		{
+			"text": "Куди преш, сука, тут люди ходять!",
+			"file": "woman_3.ogg"
+		},
+		{
+			"text": "Йоб твою мать, мої яйця! Десяток був!",
+			"file": "woman_4.ogg"
+		},
+		{
+			"text": "Я твою матір знаю, падлюко!",
+			"file": "woman_5.ogg"
+		}
+	],
+	"near_man": [
+		{
+			"text": "Э, блядь! Тут люди ходят!",
+			"file": "near_man_1.ogg"
+		},
+		{
+			"text": "Гонщик хуев!",
+			"file": "near_man_2.ogg"
+		},
+		{
+			"text": "Совсем ёбнулся?!",
+			"file": "near_man_3.ogg"
+		}
+	],
+	"near_woman": [
+		{
+			"text": "Та ти шо, здурів, паразит?!",
+			"file": "near_woman_1.ogg"
+		},
+		{
+			"text": "Тихіше, йолоп!",
+			"file": "near_woman_2.ogg"
+		}
+	],
+	"scream_man": [
+		{
+			"text": "",
+			"file": "scream_man_1.ogg"
+		},
+		{
+			"text": "",
+			"file": "scream_man_2.ogg"
+		},
+		{
+			"text": "",
+			"file": "scream_man_3.ogg"
+		},
+		{
+			"text": "",
+			"file": "scream_man_4.ogg"
+		}
+	],
+	"scream_woman": [
+		{
+			"text": "",
+			"file": "scream_woman_1.ogg"
+		},
+		{
+			"text": "",
+			"file": "scream_woman_2.ogg"
+		}
+	]
+}

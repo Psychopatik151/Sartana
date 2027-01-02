@@ -17,6 +17,7 @@ text = "Здравствуй, дорогой. {Ти кансь?|Как дела?
 
 [node name="Grey" instance=ExtResource("1")]
 height = 1.64
+female = true
 dialogue = SubResource("dialogue")
 walk_stride = 1.41
 

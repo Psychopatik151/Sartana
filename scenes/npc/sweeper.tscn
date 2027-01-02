@@ -52,6 +52,7 @@ text = "{Калімера|Доброе утро}, сынок!
 dialogue = SubResource("dialogue")
 temper = 3
 height = 1.58
+female = true
 speed = 0.7
 walk_stride = 0.87
 lane = 0.0
