@@ -11,6 +11,8 @@ extends VehicleBody3D
 @export var specs: CarSpecs  # характеристики этой модели, файл в assets/cars
 @export var mouse_sensitivity := 0.002
 @export var available := true  # герой может сесть; запертую машину откроет available = true
+@export var paint: Material  # другой цвет кузова вместо общего материала car_paint
+@export var driver_model: PackedScene  # кто за рулём, пусто: герой
 
 const REACH := 1.6  # м от кузова, с которых можно сесть
 const EXIT_SPEED := 2.0
@@ -31,6 +33,7 @@ const DRIFT_SPEED := 4.0  # м/с, медленнее заноса нет
 var transport: Transport  # решает, что герою ближе: машина или велосипед; без него машина работает сама
 var occupied := false
 var active := false  # машина слушает клавиши и показывает свою камеру
+var pilot: CarPilot  # если машину ведёт житель, герой в неё не сядет
 
 # для звука и дыма
 var rpm := 0.0
@@ -89,14 +92,44 @@ func _ready() -> void:
 		_box = _box.merge(part) if _box.has_volume() else part
 	_smoke.assign([$SmokeL, $SmokeR])
 	_prepare_brake_light()
+	_repaint()
 	_driver.visible = false
-	_driver.seat(load(player.get_node("Visual/Model").scene_file_path))
+	_driver.seat(driver_model if driver_model else load(player.get_node("Visual/Model").scene_file_path))
 	_hint.text = ""
 
 
 ## Скорость вперёд в м/с, назад отрицательная.
 func forward_speed() -> float:
 	return linear_velocity.dot(global_basis.z)
+
+
+## Работает ли мотор: за рулём герой или житель.
+func is_running() -> bool:
+	return occupied or (pilot != null and pilot.at_wheel)
+
+
+## Показывает или прячет водителя.
+func show_driver(on: bool) -> void:
+	_driver.visible = on
+	_driver.set_process(on)
+
+
+## Самый большой угол колёс на этой скорости, рад. Больше шины всё равно не держат.
+func steer_limit(speed: float) -> float:
+	var back := speed < 0.0  # задом рулят колёса, которые сзади по ходу: без запаса машину закрутит
+	var pull := specs.front_grip * GRAVITY * (0.4 if back else 1.0)
+	var needed := atan(_wheelbase * pull / maxf(speed * speed, 1.0))
+	return minf(deg_to_rad(specs.steer_angle), needed + (0.0 if back else deg_to_rad(specs.slip_angle)))
+
+
+## Машину двигают по дороге без физики: мотор звучит, колёса крутятся.
+func glide(delta: float) -> void:
+	var speed := forward_speed()
+	_update_rpm(speed, delta)
+	skid = 0.0
+	for wheel in _wheels:
+		wheel.position.y = wheel.wheel_radius
+		(wheel.get_child(0) as Node3D).rotate_x(speed / wheel.wheel_radius * delta)
 
 
 ## Отдаёт или забирает управление и камеру. Водитель при этом остаётся в машине.
@@ -122,7 +155,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_cabin_look = Vector2.ZERO
 			_use_camera()
 		elif active and event.physical_keycode == KEY_R:
-			_put_on_wheels(global_position)
+			put_on_wheels(global_position)
 	if not active:
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -146,6 +179,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if pilot and pilot.gliding:
+		return
 	var speed := forward_speed()
 	var gas := 0.0
 	var turn := 0.0
@@ -154,9 +189,13 @@ func _physics_process(delta: float) -> void:
 		gas = _axis(KEY_S, KEY_W) + _axis(KEY_DOWN, KEY_UP)
 		turn = _axis(KEY_D, KEY_A) + _axis(KEY_RIGHT, KEY_LEFT)
 		handbrake = Input.is_physical_key_pressed(KEY_SPACE)
+	elif pilot:
+		gas = pilot.gas
+		turn = pilot.turn
+		handbrake = pilot.handbrake
 	_drive(clampf(gas, -1.0, 1.0), clampf(turn, -1.0, 1.0), handbrake, speed, delta)
 	# севшая на брюхо машина должна суметь съехать сама
-	physics_material_override.friction = 0.3 if occupied and linear_velocity.length() < 4.0 else 1.0
+	physics_material_override.friction = 0.3 if is_running() and linear_velocity.length() < 4.0 else 1.0
 	_park(delta)
 	if occupied:
 		_guard_map()
@@ -182,7 +221,7 @@ func _drive(gas: float, turn: float, handbrake: bool, speed: float, delta: float
 
 	var stop := 0.0
 	if braking or (is_zero_approx(gas) and absf(speed) < 1.0):  # на склоне без газа машина стоит
-		stop = specs.braking
+		stop = specs.braking * (absf(gas) if braking else 1.0)
 	elif is_zero_approx(gas):
 		stop = ROLLING
 	var worst := 0.0
@@ -197,7 +236,7 @@ func _drive(gas: float, turn: float, handbrake: bool, speed: float, delta: float
 	_balance(turn, drifting, delta)
 	skid = move_toward(skid, worst, delta * 6.0)
 	_update_rpm(speed, delta)
-	_brake_light.emission_energy_multiplier = 2.5 if occupied and (braking or handbrake) else 0.0
+	_brake_light.emission_energy_multiplier = 2.5 if is_running() and (braking or handbrake) else 0.0
 
 
 ## Ручник срывает заднюю ось. Дальше занос держится, пока нажаты газ и поворот.
@@ -219,11 +258,7 @@ func _update_slide(gas: float, turn: float, handbrake: bool, speed: float, drift
 ## Нажатая клавиша добавляет угол, при котором шины держат лучше всего, и не больше.
 func _turn_wheels(turn: float, speed: float, drifting: float, delta: float) -> void:
 	var lock := deg_to_rad(specs.steer_angle)
-	var back := speed < 0.0  # задом рулят колёса, которые сзади по ходу: без запаса машину закрутит
-	var pull := specs.front_grip * GRAVITY * (0.4 if back else 1.0)
-	var needed := atan(_wheelbase * pull / maxf(speed * speed, 1.0))
-	var limit := minf(lock, needed + (0.0 if back else deg_to_rad(specs.slip_angle)))
-	_steer = move_toward(_steer, clampf(drifting + turn * limit, -lock, lock), specs.steer_rate * delta)
+	_steer = move_toward(_steer, clampf(drifting + turn * steer_limit(speed), -lock, lock), specs.steer_rate * delta)
 	steering = _steer
 	_steering_wheel.basis = _steering_rest * Basis(Vector3.UP, _steer * STEERING_RATIO)
 	_driver.turn = _steer * STEERING_RATIO
@@ -314,7 +349,7 @@ func _on_ground(from := 0) -> bool:
 
 ## Остановившуюся пустую машину закрепляет: без игрока рядом у земли под ней нет коллизии.
 func _park(delta: float) -> void:
-	if occupied or freeze:
+	if is_running() or freeze:
 		return
 	_still = _still + delta if _on_ground() and linear_velocity.length() < 0.05 else 0.0
 	if _still > 0.5:
@@ -351,7 +386,7 @@ func _process(delta: float) -> void:
 
 
 func _can_enter() -> bool:
-	if occupied or not player or not player.active or (transport and transport.offered != self):
+	if occupied or pilot or not player or not player.active or (transport and transport.offered != self):
 		return false
 	return distance_to(player.global_position) < REACH
 
@@ -426,14 +461,15 @@ func _guard_map() -> void:
 	var ground := terrain.data.get_height(global_position)
 	var outside := maxf(absf(global_position.x), absf(global_position.z)) > MAP_EDGE or is_nan(ground)
 	if outside:
-		_put_on_wheels(_safe.origin, _safe.basis)
+		put_on_wheels(_safe.origin, _safe.basis)
 	elif global_position.y < ground - MAX_SINK or global_position.y > ground + MAX_FALL:
-		_put_on_wheels(global_position)
+		put_on_wheels(global_position)
 	elif global_basis.y.y > 0.8 and maxf(absf(global_position.x), absf(global_position.z)) < MAP_EDGE - 15.0:
 		_safe = global_transform
 
 
-func _put_on_wheels(at: Vector3, facing := global_basis) -> void:
+## Ставит машину на колёса в точке at, носом вдоль facing.z.
+func put_on_wheels(at: Vector3, facing := global_basis) -> void:
 	var ahead := Vector3(facing.z.x, 0.0, facing.z.z)
 	if ahead.length() < 0.1:
 		ahead = Vector3.BACK
@@ -454,6 +490,15 @@ func _use_camera() -> void:
 	camera.make_current()
 	terrain.set_camera(camera)
 	_driver.visible = occupied and not _inside  # в салоне голова водителя закрыла бы обзор
+
+
+func _repaint() -> void:
+	if not paint:
+		return
+	for node: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
+		for i in node.mesh.get_surface_count():
+			if node.mesh.surface_get_material(i).resource_path.get_file().begins_with("car_paint"):
+				node.set_surface_override_material(i, paint)
 
 
 ## Своя копия материала: общий красный фонарь на других машинах загораться не должен.

@@ -60,7 +60,7 @@ var _timer := 0.0
 var _tick_left := 0.0
 var _down := {}  # жители, которые сейчас лежат
 var _crowd: NpcCrowd
-var _car: Car
+var _car: PoliceCar
 var _pilot: CarPilot
 var _officers: Array[PoliceOfficer] = []
 var _boarding := false
@@ -176,7 +176,7 @@ func _send_car() -> void:
 		officer.process_mode = Node.PROCESS_MODE_DISABLED
 		add_child(officer)
 		_officers.append(officer)
-	if not _pilot.place_on_road(_place, start_distance) or not _pilot.drive_to(_place):
+	if not _put_out_of_sight() or not _pilot.drive_to(_place):
 		_finish(&"gone")
 		return
 	_car.beacon = true
@@ -184,10 +184,22 @@ func _send_car() -> void:
 	_timer = DRIVE_LIMIT
 
 
+## Ставит машину на дорогу там, где герой не увидит, как она появилась.
+func _put_out_of_sight() -> bool:
+	var camera := get_viewport().get_camera_3d()
+	var done := false
+	for i in 8:
+		done = _pilot.place_on_road(_place, start_distance) or done
+		if done and not camera.is_position_in_frustum(_car.global_position):
+			break
+	return done
+
+
 func _on_arrived() -> void:
 	if state != State.DRIVING:
 		return
 	_pilot.stop()
+	_car.show_driver(false)
 	get_tree().call_group(&"fists", &"stop_fight")
 	state = State.SEARCH
 	_timer = search_time
@@ -419,6 +431,7 @@ func _drive_away() -> void:
 		if _officers.any(func(one: PoliceOfficer) -> bool: return one.visible):
 			return
 		_boarding = false
+		_car.show_driver(true)
 		_timer = LEAVE_LIMIT
 		_pilot.drive_to(_far_point())
 		return
