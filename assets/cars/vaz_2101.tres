@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CarSpecs" format=3]
+
+[ext_resource type="Script" path="res://scripts/car_specs.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "ВАЗ-2101"
+mass = 955.0
+power = 54000.0
+drive_force = 3900.0
+max_speed = 140.0
+body_roll = 0.3
+final_drive = 4.3

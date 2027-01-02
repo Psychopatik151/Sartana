@@ -1,7 +1,7 @@
 class_name CarAudio
 extends Node3D
 ## Звук машины: мотор, шины, двери. Лежит внутри машины и только читает у неё
-## occupied, rpm, throttle и skid. Для другой машины можно заменить записи и обороты в инспекторе.
+## is_running(), rpm, throttle и skid. Для другой машины можно заменить записи и обороты в инспекторе.
 
 @export_range(0.0, 2.0) var engine_volume := 1.0
 @export_range(0.0, 2.0) var tire_volume := 1.0
@@ -39,8 +39,8 @@ var _cutoffs := {"Машина": 1600.0, "Фон": 900.0}  # Гц, до скол
 
 
 func _process(delta: float) -> void:
-	if _car.occupied != _running:
-		_switch(_car.occupied)
+	if _car.is_running() != _running:
+		_switch(_car.is_running())
 	if not _running and _power <= 0.0 and _muffled <= 0.0:
 		return
 	_age += delta

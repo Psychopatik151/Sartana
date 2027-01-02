@@ -11,17 +11,20 @@ const CONTROL_POINTS := {
 	"Въездной знак": Vector2(-1951, 664),
 }
 const LABEL_HEIGHT := 25.0
-const PLAYER_HELP := "WASD бег, Shift быстрее, Ctrl шагом, пробел прыжок, колесо камера\nE сесть в машину или на велосипед, F говорить с жителями, F2 полёт над картой, Esc отпустить мышь"
+const PLAYER_HELP := "WASD бег, Shift быстрее, Ctrl шагом, пробел прыжок, колесо камера\nE сесть в машину или на велосипед, F говорить с жителями, T телефон, F2 полёт над картой, Esc отпустить мышь"
 const CAR_HELP := "WASD ехать, пробел ручник, V вид из салона, R поставить на колёса\nРадио: Q и Z станция, C другая песня, [ ] громкость\nE выйти, F2 полёт над картой, Esc отпустить мышь"
 const BIKE_HELP := "WASD ехать, Shift быстрее, пробел задний тормоз и занос\nE сойти, F2 полёт над картой, Esc отпустить мышь"
 const FLY_HELP := "WASD движение, Q/E ниже и выше, Shift быстрее\nF2 вернуться на землю, Esc отпустить мышь"
 
 var _flying := false
 var _labels := Node3D.new()
+## Сеть дорог и Яблочко на четырке, заборы после него чинит FenceDamage.
+var _roads := RoadMap.new()
+var _fences := FenceDamage.new()
+var _yablochko: Car = preload("res://world/yablochko.tscn").instantiate()
 ## Велосипеды и доступ к машинам лежат отдельной сценой, чтобы не мешать правкам карты.
 var _transport: Transport = preload("res://world/transport.tscn").instantiate()
 var _minimap: Minimap = preload("res://scenes/minimap.tscn").instantiate()
-var _quality := GraphicsQuality.new()
 var _wallet: Wallet = preload("res://scenes/wallet.tscn").instantiate()
 
 @onready var _terrain: Terrain3D = $Terrain3D
@@ -32,6 +35,7 @@ var _wallet: Wallet = preload("res://scenes/wallet.tscn").instantiate()
 
 
 func _ready() -> void:
+	_add_yablochko()
 	_transport.terrain = _terrain
 	_transport.player = _player
 	add_child(_transport)
@@ -40,9 +44,6 @@ func _ready() -> void:
 	_minimap.places = CONTROL_POINTS
 	add_child(_minimap)
 	add_child(_wallet)
-	_quality.day = _day
-	add_child(_quality)
-	DrawDistance.apply.call_deferred(self)  # после того, как все сцены расставят свои предметы
 	add_child(_labels)
 	for title: String in CONTROL_POINTS:
 		var point: Vector2 = CONTROL_POINTS[title]
@@ -60,6 +61,20 @@ func _ready() -> void:
 	_set_flying(false)
 
 
+func _add_yablochko() -> void:
+	_roads.add_to_group(&"road_map")
+	add_child(_roads)
+	add_child(_fences)
+	_yablochko.terrain = _terrain
+	_yablochko.player = _player
+	_yablochko.position = _player.position + Vector3(0.0, -50.0, 0.0)  # пока дороги не собраны, его не видно
+	var character: Yablochko = _yablochko.get_node("Character")
+	character.fence_damage = _fences
+	add_child(_yablochko)
+	_roads.built.connect(func() -> void: character.start(_roads))
+	_roads.build(self, _terrain)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F2:
 		_set_flying(not _flying)
@@ -71,7 +86,6 @@ func _process(_delta: float) -> void:
 	var p := hero.global_position
 	var help := FLY_HELP if _flying else _ground_help()
 	_info.text = "X %.0f   Z %.0f   %d кадров/с\n%s" % [p.x, p.z, Engine.get_frames_per_second(), help]
-	_info.text += "\n" + _quality.summary()
 	var ridden := _transport.ridden()
 	if ridden and not _flying:
 		_info.text += "\n%d км/ч" % roundi(absf(ridden.forward_speed()) * 3.6)
