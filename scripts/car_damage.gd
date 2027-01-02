@@ -159,6 +159,9 @@ func repair() -> void:
 	for part: Node3D in _rest_places:
 		part.transform = _rest_places[part]
 		part.visible = true
+	for part in _extras():
+		part.transform = Transform3D.IDENTITY
+		part.visible = true
 	_loose.clear()
 	for piece in _debris:
 		if is_instance_valid(piece):
@@ -368,6 +371,26 @@ func _push_plates(dent: Dictionary) -> void:
 				and plate.position.distance_to(dent.at) < dent.spread + dent.radius:
 			plate.position += dent.toward * dent.depth * 0.75 + Vector3.DOWN * 0.01
 			plate.rotate_object_local(Vector3.BACK, randf_range(-0.12, 0.12))
+	for part in _extras():
+		var box := part.transform * part.get_aabb()
+		if not part.name.begins_with("Spoiler") and part.position.length() < 0.2 \
+				and box.grow(dent.radius * 0.5).has_point(dent.at):
+			part.position += dent.toward * dent.depth * 0.75
+
+
+## Детали тюнинга поверх кузова: губы, пороги, спойлеры. Их ставит CarTuning, начало у них в нуле машины.
+func _extras() -> Array[MeshInstance3D]:
+	var extras: Array[MeshInstance3D] = []
+	for node in _model.get_children():
+		if node is MeshInstance3D and not node.name in PARTS and not node.name in ["Glass", "SteeringWheel"]:
+			extras.append(node)
+	return extras
+
+
+## Спойлер прикручен к багажнику: качается и отлетает вместе с ним.
+func _spoilers() -> Array[MeshInstance3D]:
+	return _extras().filter(func(part: MeshInstance3D) -> bool: return part.name.begins_with("Spoiler"))
+
 
 
 func _break_parts(place: Vector3, toward: Vector3, force: float) -> void:
@@ -416,6 +439,8 @@ func _throw_off(part: Node3D, title: String) -> void:
 	var plate: Node3D = _model.get_node_or_null("PlateFront")
 	if title == "BumperFront" and plate and plate.visible:
 		copies.append(plate)  # номер прикручен к бамперу
+	if title == "Trunk":
+		copies.append_array(_spoilers())
 	var box := AABB()
 	for node: MeshInstance3D in copies:
 		var copy := MeshInstance3D.new()
@@ -456,6 +481,9 @@ func _swing(delta: float) -> void:
 		var open := deg_to_rad(14.0 + shaking * (8.0 + 6.0 * sin(_flap * 1.7)))
 		var rest: Transform3D = _rest_places[part]
 		part.transform = Transform3D(Basis(Vector3.RIGHT, -open if title == "Hood" else open) * rest.basis, rest.origin)
+		if title == "Trunk":
+			for spoiler in _spoilers():
+				spoiler.transform = part.transform * rest.affine_inverse()
 
 
 # --- стёкла ---
@@ -500,7 +528,9 @@ func _read_glass() -> void:
 			facing.append(normals[i])
 		_panes.append({"places": at, "normals": facing, "state": 0})
 	if node.mesh != _originals[node]:
+		var tint := _tint(node)
 		node.mesh = _originals[node]
+		node.set_surface_override_material(0, tint)
 	node.material_override = null
 
 
@@ -529,6 +559,7 @@ func _break_glass(place: Vector3, force: float, dent: Dictionary) -> void:
 			_shatter.play()
 	if not changed:
 		return
+	var tint := _tint(node)
 	var mesh := ArrayMesh.new()
 	for state in 2:
 		var at := PackedVector3Array()
@@ -545,7 +576,38 @@ func _break_glass(place: Vector3, force: float, dent: Dictionary) -> void:
 		arrays[Mesh.ARRAY_NORMAL] = facing
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		mesh.surface_set_material(mesh.get_surface_count() - 1, _glass_material if state == 0 else _cracked())
+	# наклейка на заднем стекле держится, пока стекло не высыпалось
+	var source := _originals[node]
+	for i in range(1, source.get_surface_count()):
+		var middle := Vector3.ZERO
+		var spots: PackedVector3Array = source.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]
+		for spot in spots:
+			middle += spot / spots.size()
+		var holder: Dictionary = _panes[0]
+		for pane in _panes:
+			if _gap(pane, middle) < _gap(holder, middle):
+				holder = pane
+		if holder.state < 2:
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, source.surface_get_arrays(i))
+			mesh.surface_set_material(mesh.get_surface_count() - 1, source.surface_get_material(i))
 	node.mesh = mesh
+	for i in mesh.get_surface_count():
+		node.set_surface_override_material(i, tint if mesh.surface_get_material(i) == _glass_material else null)
+
+
+func _gap(pane: Dictionary, place: Vector3) -> float:
+	var near := INF
+	for at: Vector3 in pane.places:
+		near = minf(near, at.distance_to(place))
+	return near
+
+
+## Тонировка, которую поставили на стёкла.
+func _tint(node: MeshInstance3D) -> Material:
+	for i in node.mesh.get_surface_count() if node.mesh else 0:
+		if node.mesh.surface_get_material(i) == _glass_material:
+			return node.get_surface_override_material(i)
+	return null
 
 
 static func _cracked() -> StandardMaterial3D:
