@@ -20,6 +20,7 @@ var _zoom := 3.9
 
 func follow(bike: Bike) -> void:
 	_bike = bike
+	_zoom = maxf(_zoom, bike.size.z * 2.1)
 	_arm.add_excluded_object(bike.get_rid())
 	global_position = bike.global_position + Vector3.UP * HEIGHT
 	rotation = Vector3(TILT, bike.global_rotation.y + PI, 0.0)

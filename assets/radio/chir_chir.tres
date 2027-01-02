@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RadioStation" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/radio_station.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/audio/radio/jingle_chir_chir.ogg" id="2"]
+
+[resource]
+script = ExtResource("1")
+title = "Чир-Чир FM"
+wave = "88,8 FM"
+slogan = "Шкворчит на всю Сартану!"
+color = Color(1, 0.9, 0.35, 1)
+jingle = ExtResource("2")
+songs = PackedStringArray("tanets_u_kluba.ogg | Оркестр сартанского двора | Танец у клуба", "ancient_greek_folk.ogg | Ivan Tregub | Ancient Greek Folk", "balkan_waltz.ogg | Toby Darling | Balkan Waltz", "vyhodi_gulyat.ogg | Sergey Andreev | Выходи со мной гулять", "ogromnoe_solntse.ogg | Денис Кадочников | Огромное солнце")
+lines = PackedStringArray("Калимера, Сартана! Это «Чир-Чир FM». Если в эфире шипит, это не помехи, это чир-чиры жарятся.", "Объявление. У памятника найден ключ от чего-то важного. Хозяин, вспомни, от чего.", "Репетиция танцев в клубе в шесть. Кто придёт в семь, танцует с краю.", "Совет от бабушки Софии: тесто отдыхает полчаса. Ты тоже отдохни, но потом вымой посуду.", "Футбол на площадке у школы: играем до темноты или до первого разбитого окна.", "Синяя «трёшка» снова ездит боком у школы. Водитель, мы вас слышим. Вы нас тоже.", "Потерялся велосипед. Нашёлся. Опять потерялся. Следите за эфиром.", "Кто оставил на лавочке у школы банку варенья, спасибо. Банку вернём.")

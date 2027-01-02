@@ -11,13 +11,10 @@ extends CharacterBody3D
 @export var available := true  # может ли герой на него сесть
 @export var own := false  # велосипед героя: виден издалека, его можно подогнать клавишей B
 
-const WHEELBASE := 1.06
-const WHEEL := 0.34
 const CRANK_ARM := 0.17
 const GEAR := 2.6  # оборотов колеса на оборот педалей
 const GRAVITY := 9.8
 const PARKED_LAYER := 2  # стоящий велосипед мешает только герою, машина его сбивает
-const KICKSTAND := 0.13  # рад, наклон на подножке
 const FALLEN := 1.42
 const STEP := 0.27  # м, на такую ступеньку колесо заезжает
 const MAX_LEAN := 0.6
@@ -25,7 +22,6 @@ const EXIT_SPEED := 1.5
 const MAP_EDGE := 2030.0
 const MAX_SINK := 3.0
 const CAMERA := preload("res://scenes/bike_camera.tscn")
-const RIDER_SEAT := Vector3(0.0, 1.0, -0.25)
 
 var transport: Transport
 var occupied := false
@@ -40,6 +36,14 @@ var foot_down := 1.0  # 1 стоит, левая нога на земле
 # для звука
 var pedalling := false
 var skidding := false
+
+# размеры, у мопедов и мотоциклов они из модели
+var wheelbase := 1.06
+var wheel := 0.34
+var size := Vector3(0.45, 0.8, 1.7)  # сколько места нужно, чтобы поставить
+var size_offset := 0.0  # на сколько середина этого места левее
+var park_lean := 0.13  # рад, наклон на подножке
+var rider_seat := Vector3(0.0, 1.0, -0.25)  # таз седока
 
 var _speed := 0.0
 var _slip := 0.0  # м/с вбок, в заносе
@@ -61,8 +65,8 @@ var _camera: BikeCamera
 @onready var _bar: Node3D = $Visual/Model/Steer
 @onready var _front: Node3D = $Visual/Model/Steer/WheelF
 @onready var _rear: Node3D = $Visual/Model/WheelR
-@onready var _cranks: Node3D = $Visual/Model/Crank
-@onready var _kickstand: Node3D = $Visual/Model/Kickstand
+@onready var _cranks: Node3D = get_node_or_null("Visual/Model/Crank")  # у мопеда нет
+@onready var _kickstand: Node3D = get_node_or_null("Visual/Model/Kickstand")  # у коляски нет
 @onready var _bar_rest := _bar.transform
 
 
@@ -79,9 +83,20 @@ func _ready() -> void:
 		if small:
 			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for i in part.mesh.get_surface_count():
-			if paint and part.mesh.surface_get_material(i).resource_path.ends_with("/bike_paint.tres"):
-				part.set_surface_override_material(i, paint)
+			var own_paint := _paint_for(part.mesh.surface_get_material(i).resource_path.get_file())
+			if own_paint:
+				part.set_surface_override_material(i, own_paint)
 	_stand()
+
+
+## Чем покрасить поверхность с этим материалом, null: оставить как есть.
+func _paint_for(file: String) -> Material:
+	return paint if file == "bike_paint.tres" else null
+
+
+## Подсказка, когда герой стоит рядом.
+func offer() -> String:
+	return "E  сесть на свой велосипед" if own else "E  сесть на велосипед"
 
 
 ## Скорость вперёд в м/с, назад отрицательная.
@@ -110,7 +125,7 @@ func grip_place(left: bool) -> Vector3:
 func mount() -> void:
 	occupied = true
 	lying = false
-	_kickstand.visible = false
+	_show_kickstand(false)
 	_stopping = false
 	_speed = 0.0
 	_slip = 0.0
@@ -124,7 +139,8 @@ func mount() -> void:
 	_rider = BikeRider.new()
 	_rider.bike = self
 	_rider.hip = Vector3.ZERO
-	_rider.position = RIDER_SEAT
+	_rider.position = rider_seat
+	_rider.lean_forward = specs.rider_lean
 	_rider.scale = Vector3.ONE * 0.984
 	_visual.add_child(_rider)
 	_rider.seat(load(transport.player.get_node("Visual/Model").scene_file_path))
@@ -184,11 +200,11 @@ func put(at: Transform3D) -> void:
 
 ## Наклон земли и высота по лучам под колёсами. Если под ними пусто, остаётся как было.
 func sit_on_ground() -> void:
-	var front := _ground(WHEELBASE * 0.5)
-	var rear := _ground(-WHEELBASE * 0.5)
+	var front := _ground(wheelbase * 0.5)
+	var rear := _ground(-wheelbase * 0.5)
 	if not is_nan(front) and not is_nan(rear):
 		global_position.y = (front + rear) * 0.5
-		_pitch = atan2(front - rear, WHEELBASE)
+		_pitch = atan2(front - rear, wheelbase)
 	_stand()
 	reset_physics_interpolation()
 
@@ -203,12 +219,17 @@ func knock(from: Vector3) -> void:
 
 
 func _stand() -> void:
-	_kickstand.visible = true
+	_show_kickstand(true)
 	lying = false
 	_visual.position = Vector3.ZERO
-	_visual.rotation = Vector3(-_pitch, 0.0, -KICKSTAND)
-	_lean = KICKSTAND
+	_visual.rotation = Vector3(-_pitch, 0.0, -park_lean)
+	_lean = park_lean
 	_bar.transform = _bar_turned(0.35)
+
+
+func _show_kickstand(on: bool) -> void:
+	if _kickstand:
+		_kickstand.visible = on
 
 
 func _bar_turned(angle: float) -> Transform3D:
@@ -248,15 +269,9 @@ func _pedal(gas: float, sprint: bool, skid: bool, delta: float) -> void:
 	effort = move_toward(effort, 1.0 if sprint and pedalling else 0.0, delta * 3.0)
 	if not _grounded:
 		return
-	# на ровном нужная скорость получается сама: сила педалей равна сопротивлению
-	var top := (specs.sprint_speed if sprint else specs.cruise_speed) / 3.6
-	var drag := 0.2 + 0.0045 * _speed * _speed
-	var power := (0.2 + 0.0045 * top * top) * top
-	var change := -signf(_speed) * drag
+	var change := -signf(_speed) * _drag(_speed)
 	if pedalling:
-		# у самой скорости прибавляет плавно, в горку сбавляет
-		var spare := clampf((top - _speed) * 1.2, 0.0, 1.0)
-		change += lerpf(minf(power / maxf(_speed, 1.0), specs.acceleration), specs.acceleration, spare * 0.5)
+		change += _push(sprint)
 	elif gas < 0.0:
 		if _speed > 0.2:
 			change -= specs.braking * _grip
@@ -277,12 +292,26 @@ func _pedal(gas: float, sprint: bool, skid: bool, delta: float) -> void:
 	_speed = minf(_speed, specs.max_speed / 3.6)
 
 
+## Сопротивление на этой скорости, м/с².
+func _drag(speed: float) -> float:
+	return 0.2 + 0.0045 * speed * speed
+
+
+## Ускорение от педалей. На ровном нужная скорость получается сама: сила педалей равна сопротивлению.
+func _push(sprint: bool) -> float:
+	var top := (specs.sprint_speed if sprint else specs.cruise_speed) / 3.6
+	var power := _drag(top) * top
+	# у самой скорости прибавляет плавно, в горку сбавляет
+	var spare := clampf((top - _speed) * 1.2, 0.0, 1.0)
+	return lerpf(minf(power / maxf(_speed, 1.0), specs.acceleration), specs.acceleration, spare * 0.5)
+
+
 func _turn(turn: float, skid: bool, delta: float) -> void:
 	var lock := deg_to_rad(specs.steer_angle)
-	var limit := minf(lock, atan(WHEELBASE * specs.cornering * _grip / maxf(_speed * _speed, 0.5)))
+	var limit := minf(lock, atan(wheelbase * specs.cornering * _grip / maxf(_speed * _speed, 0.5)))
 	steer = move_toward(steer, turn * limit, lerpf(4.0, 1.2, clampf(absf(_speed) / 10.0, 0.0, 1.0)) * delta)
 	skidding = skid and _speed > 2.5 and _grounded
-	var spin := _speed * tan(steer) / WHEELBASE
+	var spin := _speed * tan(steer) / wheelbase
 	if skidding:
 		spin *= 1.9
 	var yaw := spin * delta
@@ -296,12 +325,17 @@ func _turn(turn: float, skid: bool, delta: float) -> void:
 	var lean := clampf(atan(_speed * spin / GRAVITY), -MAX_LEAN, MAX_LEAN)
 	var standing := 1.0 - clampf(absf(_speed) / 1.2, 0.0, 1.0)
 	foot_down = move_toward(foot_down, 1.0 if standing > 0.6 and not pedalling else 0.0, delta * 5.0)
-	_lean = lerpf(_lean, lean + 0.1 * foot_down, 1.0 - exp(-9.0 * delta))
+	_lean = lerpf(_lean, _wanted_lean(lean), 1.0 - exp(-9.0 * delta))
+
+
+## Куда наклониться, если для поворота нужен наклон lean.
+func _wanted_lean(lean: float) -> float:
+	return lean + 0.1 * foot_down
 
 
 func _move(delta: float) -> void:
-	var front := _ground(WHEELBASE * 0.5)
-	var rear := _ground(-WHEELBASE * 0.5)
+	var front := _ground(wheelbase * 0.5)
+	var rear := _ground(-wheelbase * 0.5)
 	var height := NAN
 	if not is_nan(front) and not is_nan(rear):
 		height = (front + rear) * 0.5
@@ -309,7 +343,7 @@ func _move(delta: float) -> void:
 		height = rear if is_nan(front) else front
 	var slope := 0.0
 	if not is_nan(front) and not is_nan(rear):
-		slope = atan2(front - rear, WHEELBASE)
+		slope = atan2(front - rear, wheelbase)
 	# на склоне вниз земля уходит из-под колёс, это ещё не прыжок
 	var reach := 0.1 + absf(_speed) * delta * 1.5 if _grounded else 0.0
 	_grounded = not is_nan(height) and global_position.y <= height + reach and _fall >= 0.0
@@ -336,22 +370,27 @@ func _move(delta: float) -> void:
 
 func _pose(delta: float) -> void:
 	_crank_before = _crank
-	var roll := _speed * delta / WHEEL
+	var roll := _speed * delta / wheel
 	_front.rotate_x(roll)
 	_rear.rotate_x(roll)
-	if pedalling:
-		_crank = wrapf(_crank + maxf(roll / GEAR, delta * 2.0), -PI, PI)
-	_cranks.rotation.x = _crank
-	for title: String in ["PedalL", "PedalR"]:
-		(_cranks.get_node(title) as Node3D).rotation.x = -_crank
+	if _cranks:
+		_turn_cranks(roll, delta)
 	_bar.transform = _bar_turned(steer)
 	_visual.position.y = 0.0
 	_visual.rotation = Vector3(-_pitch, 0.0, -_lean)
 
 
-## Высота опоры под точкой на расстоянии ahead от середины или NAN.
-func _ground(ahead: float) -> float:
-	var from := global_position + global_basis.z * ahead + Vector3.UP * 0.75
+func _turn_cranks(roll: float, delta: float) -> void:
+	if pedalling:
+		_crank = wrapf(_crank + maxf(roll / GEAR, delta * 2.0), -PI, PI)
+	_cranks.rotation.x = _crank
+	for title: String in ["PedalL", "PedalR"]:
+		(_cranks.get_node(title) as Node3D).rotation.x = -_crank
+
+
+## Высота опоры под точкой на расстоянии ahead от середины и left влево от неё или NAN.
+func _ground(ahead: float, left := 0.0) -> float:
+	var from := global_position + global_basis.z * ahead + global_basis.x * left + Vector3.UP * 0.75
 	var query := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 1.5, 1, [get_rid()])
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty() or hit.normal.y < 0.5 or hit.position.y > global_position.y + STEP + absf(ahead):

@@ -11,9 +11,10 @@ const CONTROL_POINTS := {
 	"Въездной знак": Vector2(-1951, 664),
 }
 const LABEL_HEIGHT := 25.0
-const PLAYER_HELP := "WASD бег, Shift быстрее, Ctrl шагом, пробел прыжок, колесо камера\nE сесть в машину или на велосипед, F говорить с жителями, T телефон, F2 полёт над картой, Esc отпустить мышь"
-const CAR_HELP := "WASD ехать, пробел ручник, V вид из салона, R поставить на колёса\nE выйти, F2 полёт над картой, Esc отпустить мышь"
+const PLAYER_HELP := "WASD бег, Shift быстрее, Ctrl шагом, пробел прыжок, колесо камера\nE сесть в машину, на велосипед или мопед, F говорить с жителями, T телефон, F2 полёт над картой, Esc отпустить мышь"
+const CAR_HELP := "WASD ехать, пробел ручник, V вид из салона, R поставить на колёса\nРадио: Q и Z станция, C другая песня, [ ] громкость\nE выйти, F2 полёт над картой, Esc отпустить мышь"
 const BIKE_HELP := "WASD ехать, Shift быстрее, пробел задний тормоз и занос\nE сойти, F2 полёт над картой, Esc отпустить мышь"
+const MOPED_HELP := "WASD ехать, пробел задний тормоз и занос, L фара\nE сойти, F2 полёт над картой, Esc отпустить мышь"
 const FLY_HELP := "WASD движение, Q/E ниже и выше, Shift быстрее\nF2 вернуться на землю, Esc отпустить мышь"
 
 var _flying := false
@@ -28,6 +29,7 @@ var _minimap: Minimap = preload("res://scenes/minimap.tscn").instantiate()
 var _weather: Weather = preload("res://scenes/weather/weather.tscn").instantiate()
 var _lamps: VillageLamps = preload("res://world/village_lamps.tscn").instantiate()
 var _night_people: NightWalkers = preload("res://world/npc_night.tscn").instantiate()
+var _police: Police = preload("res://scenes/police/police.tscn").instantiate()
 var _wallet: Wallet = preload("res://scenes/wallet.tscn").instantiate()
 var _body: BodyShape = preload("res://scenes/body_shape.tscn").instantiate()
 
@@ -54,6 +56,12 @@ func _ready() -> void:
 	add_child(_lamps)
 	_night_people.day_crowd = $NpcKurkchi
 	add_child(_night_people)
+	move_child(_night_people, 0)  # телефон берёт последнюю толпу на карте, это не должны быть ночные прохожие
+	_police.terrain = _terrain
+	_police.player = _player
+	_police.transport = _transport
+	_police.day = _day
+	add_child(_police)
 	_body.player = _player
 	_body.transport = _transport
 	add_child(_body)
@@ -106,6 +114,8 @@ func _process(_delta: float) -> void:
 
 func _ground_help() -> String:
 	var ridden := _transport.ridden()
+	if ridden is Moped:
+		return MOPED_HELP
 	if ridden is Bike:
 		return BIKE_HELP
 	return CAR_HELP if ridden else PLAYER_HELP
