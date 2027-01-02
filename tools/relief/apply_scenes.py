@@ -111,8 +111,8 @@ def lift_houses(parts):
     rise = np.zeros(count)
     for k in range(count):
         mine = np.flatnonzero(every == k)
-        low = mine[py[mine] < py[mine].min() + .3]
-        rise[k] = lift(px[low], pz[low], AFTER).min() - .95 - py[low].min()
+        low = mine[py[mine] < py[mine].min() + .6]
+        rise[k] = (lift(px[low], pz[low], AFTER) - py[low]).min() - .95
     for (p, _, _, _, info), v in zip(parts, vertex):
         p[:, 1] += rise[v].astype("f4")
         info["min"], info["max"] = p.min(0).tolist(), p.max(0).tolist()

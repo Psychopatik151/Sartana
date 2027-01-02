@@ -104,6 +104,9 @@ def masked_blur(a, m, sigma):
     return gaussian_filter(a * m, sigma) / np.maximum(gaussian_filter(m, sigma), 1e-6)
 
 
+if Path("tools/relief/applied.txt").exists():
+    raise SystemExit("Рельеф уже наложен на эту карту, второй раз нельзя: неровности сложатся. Как собрать заново, написано в README.md, раздел «Рельеф».")
+
 # ---------- исходные данные ----------
 before = np.fromfile(OUT / "before.f32", "<f4").reshape(SIZE, SIZE)
 paint = np.asarray(Image.open(OUT / "before.png").convert("RGBA")).copy()

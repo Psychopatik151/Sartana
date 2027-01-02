@@ -9,7 +9,7 @@ const IN := "res://raw_data/relief/"
 const REGION := 512
 const HALF := 2048
 const WATER := "res://world/water/"
-const SKIP := ["Дорога", "ДомаНаФоне", "Terrain3D"]
+const SKIP := ["Дорога", "ДомаНаФоне", "Terrain3D", "Water"]
 const EPS := 0.002
 
 var _delta: PackedFloat32Array
@@ -27,6 +27,9 @@ func _initialize() -> void:
 	_walk(main, Transform3D.IDENTITY, true)
 	main.free()
 	print("исправлено ресурсов: ", _done.size())
+	if _copies:
+		var mark := FileAccess.open("res://tools/relief/applied.txt", FileAccess.WRITE)
+		mark.store_string("Рельеф из tools/relief уже наложен на карту. Файл удаляет tools/import_terrain.gd.\n")
 	quit()
 
 
