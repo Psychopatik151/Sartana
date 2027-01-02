@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFilter
 TEX = Path(__file__).resolve().parents[2] / "assets/textures"
 # x0, y0, x1, y1 в пикселях картинки 1024 x 1024
 ATLAS = {
-    "brick0": (0, 0, 448, 448), "brick1": (448, 0, 896, 448), "patch": (896, 0, 1024, 448),
+    "patch": (896, 0, 1024, 448),
     "drip0": (0, 512, 256, 1024), "drip1": (256, 512, 512, 1024),
     "crack0": (512, 512, 704, 1024), "crack1": (704, 512, 896, 1024), "rust": (896, 512, 1024, 1024),
 }
@@ -42,31 +42,6 @@ def grime():
 
 def save(a, name):
     Image.fromarray((np.clip(a, 0, 1) * 255).astype("uint8")).save(TEX / f"{name}.png", optimize=True)
-
-
-def brick(rng, w, h):
-    """Отвалившаяся штукатурка: в середине кирпич, вокруг него серый слой раствора. 1,6 м на картинку."""
-    px = w / 1.6
-    y, x = np.mgrid[:h, :w] / px
-    row = np.floor(y / .077)
-    bx = x / .26 + .5 * (row % 2)
-    fx, fy = bx % 1, (y / .077) % 1
-    tone = rng.random((64, 64))[row.astype(int) % 64, np.floor(bx).astype(int) % 64]
-    seam = np.minimum(np.minimum(fx, 1 - fx) * .26, np.minimum(fy, 1 - fy) * .077)
-    seam = 1 - smooth(seam + .0012 * noise(rng, w, h, 20, 120, .5), .003, .008)
-    grain = noise(rng, w, h, 20, 200, .4)[..., None]
-    red = np.array([.50, .32, .25]) * (.8 + .34 * tone[..., None] + .05 * grain)
-    mortar = np.array([.60, .57, .52]) * (1 + .05 * grain)
-    rgb = red * (1 - seam[..., None]) + mortar * .85 * seam[..., None]
-    u, v = np.meshgrid(np.linspace(-1, 1, w), np.linspace(-1, 1, h))
-    # рваный контур, к краю картинки наверняка пусто
-    d = (np.abs(u) ** 2.4 + np.abs(v) ** 2.4) ** (1 / 2.4) + .12 * noise(rng, w, h, 2, 60, 1.7)
-    edge = np.maximum(np.abs(u), np.abs(v))
-    d = np.maximum(d, smooth(edge, .84, .99) * 1.2)
-    inner = smooth(d + .03 * noise(rng, w, h, 5, 50, 1.3), .50, .52)[..., None]
-    rgb = rgb * (1 - inner) + mortar * inner
-    shade = np.exp(-((d - .50) / .045) ** 2) * .3 + np.exp(-((d - .76) / .03) ** 2) * .28  # тень под кромкой
-    return np.dstack([rgb * (1 - shade[..., None]), 1 - smooth(d, .76, .785)])
 
 
 def drip(rng, w, h):
@@ -120,9 +95,9 @@ def patch(rng, w, h):
 def atlas():
     out = np.zeros((1024, 1024, 4))
     out[..., :3] = .3
-    made = {"brick": brick, "patch": patch, "drip": drip, "crack": crack, "rust": rust}
-    for i, (name, (x0, y0, x1, y1)) in enumerate(ATLAS.items()):
-        out[y0:y1, x0:x1] = made[name.rstrip("01")](np.random.default_rng(90 + i), x1 - x0, y1 - y0)
+    made = {"patch": patch, "drip": drip, "crack": crack, "rust": rust}
+    for i, (name, (x0, y0, x1, y1)) in enumerate(ATLAS.items(), 92):
+        out[y0:y1, x0:x1] = made[name.rstrip("01")](np.random.default_rng(i), x1 - x0, y1 - y0)
     save(out, "school_wear")
 
 

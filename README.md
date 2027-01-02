@@ -85,7 +85,7 @@
 | `addons/safe_collisions/` | не даёт Godot вылетать при открытии карты: формы столкновений видны только у выбранного объекта |
 | `addons/terrain_3d/` | плагин, руками не менять |
 
-Насколько облезлые стены школы, задают `wear` и `front_wear` (доля износа у главного фасада) в `assets/materials/school_beige.tres` и `school_plinth.tres`. Подтёки, трещины и пятна кирпича это наклейки в модели: их число меняется в `tools/models/build_school.py` (`bricks`, `patches`, `old`), рисунок в `tools/models/make_school_wear.py`.
+Насколько облезлые стены школы, задают `wear` и `front_wear` (доля износа у главного фасада) в `assets/materials/school_beige.tres` и `school_plinth.tres`. Подтёки и трещины это наклейки в модели: их число меняется в `tools/models/build_school.py` (`cracks`, `patches`, `old`), рисунок в `tools/models/make_school_wear.py`.
 
 ## Меню и сохранение
 
