@@ -17,38 +17,38 @@
 [ext_resource type="Shape3D" path="res://world/school_sport/slag_shape.res" id="15_v56ba"]
 [ext_resource type="PackedScene" path="res://assets/models/playground/volleyball_net.glb" id="16_j6h0t"]
 
-[node name="SchoolSport" type="Node3D" unique_id=458009827]
+[node name="SchoolSport" type="Node3D" unique_id=215893888]
 
-[node name="БаскетбольнаяПлощадка" type="Node3D" parent="." unique_id=1967018360]
+[node name="БаскетбольнаяПлощадка" type="Node3D" parent="." unique_id=542931774]
 transform = Transform3D(0.9702827, 0, 0.24197419, 0, 1, 0, -0.24197419, 0, 0.9702827, 401.75, 13.058, 359.85)
 
-[node name="Асфальт" type="MeshInstance3D" parent="БаскетбольнаяПлощадка" unique_id=867958402]
+[node name="Асфальт" type="MeshInstance3D" parent="БаскетбольнаяПлощадка" unique_id=1473459293]
 cast_shadow = 0
 mesh = ExtResource("1_bfabq")
 
-[node name="Опора" type="StaticBody3D" parent="БаскетбольнаяПлощадка/Асфальт" unique_id=233347170]
+[node name="Опора" type="StaticBody3D" parent="БаскетбольнаяПлощадка/Асфальт" unique_id=1424656659]
 
-[node name="Форма" type="CollisionShape3D" parent="БаскетбольнаяПлощадка/Асфальт/Опора" unique_id=838267018]
+[node name="Форма" type="CollisionShape3D" parent="БаскетбольнаяПлощадка/Асфальт/Опора" unique_id=903753806]
 shape = ExtResource("2_wbtqk")
 
-[node name="Разметка" type="MeshInstance3D" parent="БаскетбольнаяПлощадка" unique_id=1264270117]
+[node name="Разметка" type="MeshInstance3D" parent="БаскетбольнаяПлощадка" unique_id=2026345684]
 cast_shadow = 0
 visibility_range_end = 120.0
 mesh = ExtResource("3_da8q7")
 
-[node name="Бордюр" type="MeshInstance3D" parent="БаскетбольнаяПлощадка" unique_id=929776316]
+[node name="Бордюр" type="MeshInstance3D" parent="БаскетбольнаяПлощадка" unique_id=1175228385]
 cast_shadow = 0
 visibility_range_end = 150.0
 mesh = ExtResource("4_tcohl")
 
-[node name="КустыЗаЛавками" type="MultiMeshInstance3D" parent="." unique_id=1781515926]
+[node name="КустыЗаЛавками" type="MultiMeshInstance3D" parent="." unique_id=769570410]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 401.75, 13.058012, 359.85)
 multimesh = ExtResource("5_lutms")
 
-[node name="Турники" type="Node3D" parent="." unique_id=95006951]
+[node name="Турники" type="Node3D" parent="." unique_id=966357686]
 transform = Transform3D(0.9702827, 0, 0.24197419, 0, 1, 0, -0.24197419, 0, 0.9702827, 419.5, 12.909, 341.5)
 
-[node name="Земля" type="MeshInstance3D" parent="Турники" unique_id=1135770439]
+[node name="Земля" type="MeshInstance3D" parent="Турники" unique_id=240491335]
 cast_shadow = 0
 mesh = ExtResource("6_bvwrk")
 
@@ -70,22 +70,22 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.6
 [node name="ЛавкаДляПресса" parent="Турники" unique_id=320382898 instance=ExtResource("12_lsb8v")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.9, 0.012, 2.4)
 
-[node name="ЛавкаДляПресса2" parent="Турники" unique_id=1113791860 instance=ExtResource("12_lsb8v")]
+[node name="ЛавкаДляПресса2" parent="Турники" unique_id=845309576 instance=ExtResource("12_lsb8v")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.7, 0.025, 2.4)
 
 [node name="ТурничнаяЛесенка" parent="Турники" unique_id=1150812549 instance=ExtResource("13_piwbh")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -8.6, 0.074, -1.6)
 
-[node name="Волейбол" type="Node3D" parent="." unique_id=2113724612]
-transform = Transform3D(0.949078, 0, 0.31504112, 0, 1, 0, -0.31504112, 0, 0.949078, 398.07, 13.185, 331)
+[node name="Волейбол" type="Node3D" parent="." unique_id=578587880]
+transform = Transform3D(0.3150376, 0, -0.9490792, 0, 1, 0, 0.9490792, 0, 0.3150376, 395.22, 13.207, 331.97)
 
-[node name="Шлак" type="MeshInstance3D" parent="Волейбол" unique_id=181028432]
+[node name="Шлак" type="MeshInstance3D" parent="Волейбол" unique_id=278682827]
 cast_shadow = 0
 mesh = ExtResource("14_w2gms")
 
-[node name="Опора" type="StaticBody3D" parent="Волейбол/Шлак" unique_id=719175334]
+[node name="Опора" type="StaticBody3D" parent="Волейбол/Шлак" unique_id=1802943467]
 
-[node name="Форма" type="CollisionShape3D" parent="Волейбол/Шлак/Опора" unique_id=1388532249]
+[node name="Форма" type="CollisionShape3D" parent="Волейбол/Шлак/Опора" unique_id=1209213364]
 shape = ExtResource("15_v56ba")
 
-[node name="Сетка" parent="Волейбол" unique_id=356593579 instance=ExtResource("16_j6h0t")]
+[node name="Сетка" parent="Волейбол" unique_id=1141367121 instance=ExtResource("16_j6h0t")]

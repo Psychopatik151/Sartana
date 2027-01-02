@@ -4,10 +4,12 @@
 Запуск из корня проекта: python tools/models/build_sport.py   (нужен модуль bpy)
 Расставляет их tools/build_school_sport.gd вместе с готовыми снарядами из build_playground.py. Размеры в метрах.
 """
+import math
 import sys
 from pathlib import Path
 
 import bpy
+from mathutils import Vector as V
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_playground import pipe, post  # noqa: E402
@@ -17,27 +19,48 @@ COLORS.update(goal_net=(.8, .8, .78))
 
 
 def volleyball_net(b):
-    """Сетка 9.5 x 1 м, верх на 2.43 м, столбы через 10 м. Тянется вдоль X, посередине чуть провисает."""
-    half, top, n = 4.75, 2.43, 10
-    for s in (-1, 1):
+    """Старая сетка 9.5 x 1 м: столбы покосились, верх провис, в полотне дыры, нижний угол отвязался. Тянется вдоль X."""
+    half, n, rows = 4.75, 20, 5
+    tops = {}
+    for s, h, dx, dz in ((-1, 2.6, .17, .1), (1, 2.5, .07, -.16)):  # dx, dz: насколько верх ушёл внутрь и вбок
         x = s * 5
-        post(b, x, 0, 2.6, .05, "paint_blue", "paint_yellow", 1.3)
-        b.tube([(x, -.2, 0), (x, 0, 0), (x, .05, 0)], [.27, .22, .12], "concrete", 9, cap=True)
-        for y in (top, top - 1):
-            pipe(b, [(x, y, 0), (s * half, y, 0)], .006, "metal_dark", 5, solid=False)
-        b.tube([(s * half, top - 1, 0), (s * half, top, 0)], .012, "paint_white", 6, cap=True)
-    line = []
-    for k in range(n + 1):
-        t = 2 * k / n - 1
-        line.append((t * half, -.05 * (1 - t * t)))
-    for (x0, d0), (x1, d1) in zip(line, line[1:]):
-        y0, y1 = top + d0, top + d1
-        b.face([(x0, y0 - 1, 0), (x1, y1 - 1, 0), (x1, y1, 0), (x0, y0, 0)], [(x0, -1), (x1, -1), (x1, 0), (x0, 0)], "goal_net")
-        for lo, hi in ((-.07, 0), (-1, -.96)):  # белая лента сверху и тонкая снизу
+        post(b, x - s * dx, dz, h, .05, "paint_blue", "paint_yellow", 1.3, foot=(s * dx, -dz))
+        b.tube([(x, -.2, 0), (x, .08, 0), (x, .13, 0)], [.3, .24, .12], "concrete", 9, cap=True)
+        tops[s] = lambda y, s=s, x=x, h=h, dx=dx, dz=dz: V((x - s * dx * y / h, y, dz * y / h))
+    high, low = {-1: 2.43, 1: 2.3}, {-1: 1.4, 1: 1.12}  # где привязаны углы
+
+    def at(u, v):
+        """Точка полотна: u 0..1 вдоль, v 0..1 сверху вниз."""
+        side = V((-half + .12, 0, 0)).lerp(V((half - .1, 0, 0)), u)
+        top = high[-1] + (high[1] - high[-1]) * u - .26 * (4 * u * (1 - u)) ** .9 - .02 * math.sin(u * 23)
+        tall = .98 - .1 * math.sin(u * 7 + 1) ** 2 + .16 * u ** 6  # справа низ отвязан и висит
+        z = .1 + (-.14 - .1) * u + v * (.07 * math.sin(u * 11) + .12 * u ** 3)
+        return V((side.x + .05 * v * math.sin(u * 9), top - v * tall, z))
+
+    for s, u in ((-1, 0), (1, 1)):
+        rope = [(at(u, 0), high[s] + .02)] + ([(at(u, 1), low[s])] if s < 0 else [])
+        for p, y in rope:
+            q = tops[s](y)
+            b.tube([tuple(p), tuple((p + q) / 2 - V((0, .02, 0))), tuple(q)], .007, "metal_dark", 5)
+            b.tube([tuple(tops[s](y - .03)), tuple(tops[s](y + .03))], .058, "metal_dark", 8)  # намотано на столб
+    end = at(1, 1)
+    b.tube([tuple(end), (end.x + .05, end.y - .25, end.z + .03), (end.x + .02, end.y - .5, end.z)], .007, "metal_dark", 5)  # обрывок верёвки
+
+    holes = {(5, 2), (5, 3), (6, 3), (13, 1), (14, 1), (14, 2), (17, 4), (18, 4), (18, 3)}
+    for i in range(n):
+        for j in range(rows):
+            if (i, j) in holes:
+                continue
+            uv = [(i, j + 1), (i + 1, j + 1), (i + 1, j), (i, j)]
+            b.face([at(u / n, v / rows) for u, v in uv], [(u / n * 2 * half, -v / rows) for u, v in uv], "goal_net")
+        for v0, v1 in ((-.005, .065), (.965, 1.0)):  # белая лента сверху и тонкая снизу, снизу местами оторвана
+            if v0 > .5 and i in (8, 9, 17, 18, 19):
+                continue
             for z in (.006, -.006):
-                q = [(x0, y0 + lo, z), (x1, y1 + lo, z), (x1, y1 + hi, z), (x0, y0 + hi, z)]
-                b.face(q if z > 0 else q[::-1], [(x, y) for x, y, _ in (q if z > 0 else q[::-1])], "paint_white")
-    b.solid(-half, half, top - 1.03, top - .02, -.02, .02)
+                q = [at(i / n, v1), at((i + 1) / n, v1), at((i + 1) / n, v0), at(i / n, v0)]
+                q = [p + V((0, 0, z)) for p in (q if z > 0 else q[::-1])]
+                b.face(q, [(p.x, p.y) for p in q], "paint_white")
+    b.solid(-half, half, 1.15, 2.25, -.06, .06)
 
 
 def monkey_bars_long(b):
