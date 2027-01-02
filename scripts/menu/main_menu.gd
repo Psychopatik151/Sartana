@@ -47,8 +47,7 @@ func _ready() -> void:
 	$Column/Authors/Back.pressed.connect(_to_buttons)
 	_settings.closed.connect(_to_buttons)
 	_to_buttons()
-	_picture = randi() % PICTURES.size()
-	_front.texture = PICTURES[_picture]
+	_front.texture = PICTURES[0]
 	_slide()
 
 
