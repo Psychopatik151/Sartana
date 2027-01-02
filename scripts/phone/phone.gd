@@ -6,9 +6,9 @@ extends CanvasLayer
 const MARGIN := Vector2(34, 26)
 const BEZEL := 12.0
 const SLIDE := 0.35
-const KEYS: Array[Key] = [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_ENTER, KEY_KP_ENTER, KEY_BACKSPACE, KEY_C]
+const KEYS: Array[Key] = [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_ENTER, KEY_KP_ENTER, KEY_BACKSPACE, KEY_ESCAPE, KEY_C]
 const HELP := {
-	"": "Колесо или стрелки: выбрать\nЛевая кнопка или Enter: открыть\nT: убрать телефон",
+	"": "Колесо или стрелки: выбрать\nЛевая кнопка или Enter: открыть\nT или Esc: убрать телефон",
 	"fence": "Колесо или стрелки: листать\nЛевая кнопка или Enter: лайк\nПравая кнопка или Backspace: назад",
 	"contacts": "Правая кнопка или Backspace: назад",
 	"photos": "Колесо или стрелки: выбрать\nПравая кнопка или Backspace: назад",
@@ -162,6 +162,12 @@ func _press(key: Key, echo: bool) -> void:
 		KEY_ENTER, KEY_KP_ENTER:
 			if not echo:
 				_accept()
+		KEY_ESCAPE:
+			if not echo:
+				if _camera.active:
+					_leave_camera()
+				else:
+					toggle()
 		KEY_BACKSPACE:
 			if not echo:
 				_back()

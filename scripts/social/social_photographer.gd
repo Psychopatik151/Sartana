@@ -70,13 +70,36 @@ func _finish(image: Image, done: Callable) -> void:
 	var texture: Texture2D
 	if image and not image.is_empty():
 		image.convert(Image.FORMAT_RGB8)
-		image.generate_mipmaps()
-		texture = ImageTexture.create_from_image(image)
+		texture = pack(image)
 	_busy = false
 	if done.is_valid():
 		done.call(texture)
 	if not _queue.is_empty():
 		_queue.pop_front().call()
+
+
+## Текстура со сжатой копией снимка для сохранения игры. Копию готовит фоновый поток.
+static func pack(image: Image, code := "") -> Texture2D:
+	var copy: Image = image.duplicate() if code.is_empty() else null
+	image.generate_mipmaps()
+	var texture := ImageTexture.create_from_image(image)
+	texture.set_meta(&"code", code)
+	if copy:
+		WorkerThreadPool.add_task(func() -> void:
+			var text := Marshalls.raw_to_base64(copy.save_jpg_to_buffer(0.75))
+			texture.set_meta.call_deferred(&"code", text))
+	return texture
+
+
+static func code_of(texture: Texture2D) -> String:
+	return texture.get_meta(&"code", "") if texture else ""
+
+
+static func from_code(code: String) -> Texture2D:
+	if code.is_empty():
+		return null
+	var image := Image.new()
+	return pack(image, code) if image.load_jpg_from_buffer(Marshalls.base64_to_raw(code)) == OK else null
 
 
 ## В виде из салона водителя не видно, а на чужом снимке машина без водителя выглядит странно.

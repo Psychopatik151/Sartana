@@ -49,6 +49,7 @@ var _tick := 0.0
 var _quiet := {}  # вид: когда о таком снова можно писать, с
 var _counts := {}  # вид: сколько раз за сегодня
 var _counted_day := 0
+var _loaded := false  # лента пришла из сохранения
 var _later: Array[Dictionary] = []  # комментарии, которые ещё не написаны: at, post, author, text
 
 
@@ -63,7 +64,7 @@ func _start() -> void:
 	_day = get_tree().get_first_node_in_group(&"day_cycle")
 	for node in get_parent().get_parent().find_children("*", "NpcCrowd", true, false):
 		_crowd = node
-	for i in 6:
+	for i in 0 if _loaded else 6:
 		var post := _compose_plain()
 		post.stamp -= 40.0 * (6 - i) + randf() * 30.0
 		post.likes = randi_range(4, 60)
@@ -72,6 +73,47 @@ func _start() -> void:
 	# первый снимок заодно готовит видеокарту, дальше камера срабатывает без задержки
 	await get_tree().create_timer(2.5).timeout
 	_shoot_view(_player.global_position if _player else Vector3.ZERO, func(photo: Texture2D) -> void: wallpaper = photo)
+
+
+# --- сохранение игры ---
+
+func _enter_tree() -> void:
+	add_to_group(&"saved")
+
+
+func save_key() -> String:
+	return "phone"
+
+
+func save_state() -> Dictionary:
+	var saved := posts.map(func(post: SocialPost) -> Dictionary: return {
+		"author": post.author, "handle": post.handle, "color": post.color.to_html(), "text": post.text, "stamp": post.stamp,
+		"likes": post.likes, "liked": post.liked, "photo": SocialPhotographer.code_of(post.photo),
+		"comments": post.comments.map(func(comment: Dictionary) -> Dictionary: return {"author": comment.author, "text": comment.text}),
+	})
+	return {"posts": saved, "album": album.map(SocialPhotographer.code_of)}
+
+
+func load_state(state: Dictionary) -> void:
+	_loaded = true
+	for post: SocialPost in posts.duplicate():
+		posts.erase(post)
+		removed.emit(post)
+	var saved: Array = state.get("posts", [])
+	for i in range(saved.size() - 1, -1, -1):
+		var row: Dictionary = saved[i]
+		var post := SocialPost.new()
+		post.author = row.get("author", "")
+		post.handle = row.get("handle", "")
+		post.color = Color.from_string(row.get("color", ""), Color.GRAY)
+		post.text = row.get("text", "")
+		post.stamp = row.get("stamp", 0.0)
+		post.likes = row.get("likes", 0)
+		post.liked = row.get("liked", false)
+		post.photo = SocialPhotographer.from_code(row.get("photo", ""))
+		post.comments.assign(row.get("comments", []))
+		_publish(post)
+	album.assign(state.get("album", []).map(SocialPhotographer.from_code).filter(func(photo: Texture2D) -> bool: return photo != null))
 
 
 func minutes() -> float:
