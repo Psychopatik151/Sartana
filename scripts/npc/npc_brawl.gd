@@ -276,7 +276,7 @@ func _go_back(delta: float) -> void:
 	if _npc.crowd.is_taken(_npc, _at() + to.normalized() * 0.5, 0.6):
 		_npc.play_clip(&"Stand", 0.2)
 		_left -= delta
-		if _left < -4.0 and _trail.size() > 1:  # на дороге кто-то стоит: идёт к следующей отметке
+		if _left < -4.0:  # на дороге кто-то стоит: идёт к следующей отметке
 			_trail.remove_at(_trail.size() - 1)
 			_left = 0.0
 		return

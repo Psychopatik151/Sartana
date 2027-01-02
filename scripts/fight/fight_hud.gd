@@ -22,7 +22,7 @@ var _hint_left := 0.0
 func _ready() -> void:
 	_row.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_row.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_row.offset_top = 26.0
+	_row.offset_top = 150.0  # ниже строк с подсказками
 	_row.add_theme_constant_override("separation", 40)
 	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_row)
@@ -84,7 +84,7 @@ func warn(npc: Npc) -> void:
 	var label := _make_label("!", 170)
 	label.modulate = BAD
 	npc.add_child(label)
-	label.position.y = npc.height + 0.3
+	label.position.y = npc.height + 0.65
 	var tween := label.create_tween()
 	tween.tween_interval(NpcBrawl.WINDUP)
 	tween.tween_callback(label.queue_free)

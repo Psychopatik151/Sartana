@@ -82,6 +82,7 @@ func _bake(title: StringName, length: float, loop: bool, pose: Callable) -> void
 
 func _pose(clip: StringName, t: float) -> void:
 	_player.stop()
+	_skeleton.reset_bone_poses()  # в клипах есть не все кости, иначе наклоны копятся
 	_player.play(clip)
 	_player.seek(t, true)
 
