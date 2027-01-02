@@ -119,7 +119,7 @@ func _physics_process(delta: float) -> void:
 	if _fat <= 0.0 or not player:
 		return
 	var ridden := transport.ridden() if transport else null
-	if ridden is Bike:
+	if ridden is Bike and not ridden is Moped:
 		if ridden.active and ridden.pedalling:
 			burn(bike_burn * (1.0 + ridden.effort) * absf(ridden.forward_speed()) * delta / 1000.0)
 	elif not ridden and player.active and player.is_on_floor():
