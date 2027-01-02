@@ -63,7 +63,7 @@ func _light(parent: Node3D, at: Vector3, target: Vector3, field: bool) -> void:
 	light.distance_fade_begin = 135 if field else 75
 	light.distance_fade_length = 36
 	light.shadow_enabled = false
-	light.set_meta("power", 16.0 if field else 9.0)
+	light.set_meta("power", 13.0 if field else 5.2)
 	lamps.append(light)
 
 func _mast(side: int) -> void:
