@@ -8,6 +8,8 @@ extends ClearGround
 @export var window_glow := 0.7  # яркость окон ночью
 @export var neon_glow := 2.6  # яркость неона ночью
 @export var day_neon := 0.35  # и днём, чтобы вывеска читалась
+## Где дорожка к входу проходит сквозь клумбу улицы, в осях клуба: X и Z четырёх углов.
+@export var gap: PackedVector2Array
 @export_range(0.0, 1.0) var beat_blink := 0.35  # насколько неон мигает в такт
 
 const BPM := 120.0  # темп из tools/audio/make_club_music.py
@@ -36,6 +38,8 @@ func _ready() -> void:
 	(_music.stream as AudioStreamOggVorbis).loop = true
 	if street:
 		_clear_old(street)
+		for part in ["kerb_white", "bed_soil"]:
+			_open_bed(street.get_node_or_null("Дорога/" + part))
 	_set_night(0.0)
 	# люди собираются после того, как толпа расставит их по местам
 	_gather.call_deferred(_clock != null and _clock.is_between(opens_at, closes_at), true)
@@ -53,6 +57,67 @@ func _clear_old(from: Node3D) -> void:
 	for node: MultiMeshInstance3D in from.get_node("Повторы").get_children():
 		if node.multimesh and node.name.begins_with("fence"):
 			_thin(node)
+
+
+## Вырезает из меша улицы всё, что попало на дорожку: бордюр и землю клумбы.
+func _open_bed(part: MeshInstance3D) -> void:
+	if not part or gap.size() < 4:
+		return
+	var box := Rect2(gap[0], Vector2.ZERO)
+	for p in gap:
+		box = box.expand(p)
+	var to_club := global_transform.affine_inverse() * part.global_transform
+	var arrays := part.mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var flat := PackedVector2Array()
+	for p in points:
+		var q := to_club * p
+		flat.append(Vector2(q.x, q.z))
+	var keep := PackedInt32Array()
+	var cut := false
+	for i in range(0, indices.size(), 3):
+		var tri := indices.slice(i, i + 3)
+		var middle := (flat[tri[0]] + flat[tri[1]] + flat[tri[2]]) / 3.0
+		var west := minf(flat[tri[0]].x, minf(flat[tri[1]].x, flat[tri[2]].x))
+		var east := maxf(flat[tri[0]].x, maxf(flat[tri[1]].x, flat[tri[2]].x))
+		if middle.y < box.position.y or middle.y > box.end.y or east <= box.position.x or west >= box.end.x:
+			keep.append_array(tri)
+			continue
+		cut = true
+		for side: Array in [[box.position.x, 1.0], [box.end.x, -1.0]]:
+			var piece := _clip(arrays, flat, tri, side[0], side[1])
+			for k in range(1, piece.size() - 1):
+				keep.append_array([piece[0], piece[k], piece[k + 1]])
+	if not cut:
+		return
+	arrays[Mesh.ARRAY_INDEX] = keep
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.surface_set_material(0, part.mesh.surface_get_material(0))
+	part.mesh = mesh
+
+
+## Часть треугольника снаружи от края дорожки x = edge. Новые вершины дописывает в arrays и flat.
+func _clip(arrays: Array, flat: PackedVector2Array, tri: PackedInt32Array, edge: float, side: float) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for k in 3:
+		var a := tri[k]
+		var b := tri[(k + 1) % 3]
+		var from := (edge - flat[a].x) * side
+		var to := (edge - flat[b].x) * side
+		if from >= 0.0:
+			out.append(a)
+		if from * to < 0.0:
+			var share := from / (from - to)
+			out.append(flat.size())
+			flat.append(flat[a].lerp(flat[b], share))
+			for kind in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2]:
+				if arrays[kind] != null:
+					arrays[kind].append(lerp(arrays[kind][a], arrays[kind][b], share))
+			if arrays[Mesh.ARRAY_TANGENT] != null:
+				arrays[Mesh.ARRAY_TANGENT].append_array(arrays[Mesh.ARRAY_TANGENT].slice(a * 4, a * 4 + 4))
+	return out
 
 
 func _process(delta: float) -> void:

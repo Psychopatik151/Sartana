@@ -43,6 +43,7 @@ const PILLOW := preload("res://assets/materials/sparta_pillow.tres")
 const FABRIC := preload("res://assets/materials/sparta_fabric.tres")
 const TILE := preload("res://assets/materials/paving.tres")
 const KERB := preload("res://assets/materials/kerb_grey.tres")
+const WHITE_KERB := preload("res://assets/materials/kerb_white.tres")
 
 const PINK_GLOW := Color(0.85, 0.08, 0.36)
 const CYAN_GLOW := Color(0.04, 0.5, 0.75)
@@ -65,7 +66,10 @@ const DECK_HALF := Vector2(7.2, 6.55)
 const UMBRELLA := Vector3(1.65, 0, -2.3)
 
 ## Что занимает клуб, в осях сцены. Отсюда уходят деревья, трава и шиферный забор.
-const AREA := [[-29, -12], [-8, -12], [7.5, -12], [7.5, -26.5], [37.6, -26.5], [37.6, 12.5], [28.5, 14], [28, 23.5], [-29, 23.5]]
+const AREA := [[-29, -12], [-8, -12], [7.5, -12], [7.5, -26.5], [37.6, -26.5], [37.6, 12.5], [28.5, 14], [28, 23.5], [-15.9, 23.5], [-15.9, 30.2], [-19.7, 30.2], [-19.7, 23.5], [-29, 23.5]]
+## Дорожка от ворот через клумбу к тротуару Партизанской: X от и до, Z от и до.
+const PATH := Rect2(-19.3, 21.9, 3.0, 8.3)
+const BED := 28.3  # отсюда клумба улицы, бордюр дорожки становится белёным
 
 var _heights: Image
 var _pile := Pile.new()
@@ -88,6 +92,10 @@ func _initialize() -> void:
 		var at := _world(p[0], p[1])
 		outline.append(Vector2(at.x, at.z))
 	_root.set("outline", outline)
+	var gap := PackedVector2Array()
+	for p: Vector2 in [Vector2(PATH.position.x, BED - 0.6), Vector2(PATH.end.x, BED - 0.6), PATH.end + Vector2(0, 0.25), Vector2(PATH.position.x, PATH.end.y + 0.25)]:
+		gap.append(p)
+	_root.set("gap", gap)
 	_add(_root, _body, "Опора")
 
 	_walls()
@@ -375,6 +383,7 @@ func _paving() -> void:
 					c.append(_land(r.position.x + (i + k.x) * r.size.x / nx, r.position.y + (j + k.y) * r.size.y / nz, part[1]))
 				_pile.quad(TILE, c[0], c[1], c[2], c[3], Vector3.UP)
 				faces.append_array([c[0], c[1], c[2], c[0], c[2], c[3]])
+	_path(faces)
 	var shape := ConcavePolygonShape3D.new()
 	shape.backface_collision = true
 	shape.set_faces(faces)
@@ -386,7 +395,27 @@ func _paving() -> void:
 	_kerb(Vector2(-26.5, 12.4), Vector2(-26.5, 21.9))
 
 
-func _kerb(a: Vector2, b: Vector2) -> void:
+## Дорожка к улице. Тротуар идёт чуть наискось, поэтому дальний край скошен.
+func _path(faces: PackedVector3Array) -> void:
+	var nx := 4
+	var nz := 11
+	for i in nx:
+		for j in nz:
+			var c: Array[Vector3] = []
+			for k: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]:
+				var across := (i + k.x) / nx
+				var along := (j + k.y) / nz
+				var far := PATH.end.y + 0.05 + (across - 0.5) * 0.1
+				# над землёй клумбы дорожка выше, к тротуару выходит вровень
+				c.append(_land(PATH.position.x + across * PATH.size.x, lerpf(PATH.position.y, far, along), lerpf(0.05, 0.1, smoothstep(0.4, 0.75, along))))
+			_pile.quad(TILE, c[0], c[1], c[2], c[3], Vector3.UP)
+			faces.append_array([c[0], c[1], c[2], c[0], c[2], c[3]])
+	for x: float in [PATH.position.x, PATH.end.x]:
+		_kerb(Vector2(x, PATH.position.y), Vector2(x, BED))
+		_kerb(Vector2(x, BED), Vector2(x, PATH.end.y - 0.05), WHITE_KERB)
+
+
+func _kerb(a: Vector2, b: Vector2, stone: Material = KERB) -> void:
 	var count := roundi(a.distance_to(b))
 	for i in count:
 		var p := a.lerp(b, i / float(count))
@@ -394,7 +423,7 @@ func _kerb(a: Vector2, b: Vector2) -> void:
 		var s := _land(p.x, p.y, 0.05)
 		var e := _land(q.x, q.y, 0.05)
 		var way := e - s
-		_pile.box(KERB, Transform3D(Basis(Vector3.UP, -atan2(way.z, way.x)), (s + e) * 0.5), Vector3.ZERO, Vector3(way.length() - 0.015, 0.26, 0.14))
+		_pile.box(stone, Transform3D(Basis(Vector3.UP, -atan2(way.z, way.x)), (s + e) * 0.5), Vector3.ZERO, Vector3(way.length() - 0.015, 0.26, 0.14))
 
 
 func _deck() -> void:
