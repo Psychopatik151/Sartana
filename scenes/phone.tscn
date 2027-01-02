@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/phone/phone.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/social/social_network.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/social/social_watcher.gd" id="3"]
+[ext_resource type="AudioStream" path="res://assets/audio/phone/tone.wav" id="4"]
+[ext_resource type="AudioStream" path="res://assets/audio/phone/shutter.wav" id="5"]
+[ext_resource type="AudioStream" path="res://assets/audio/phone/tick.wav" id="6"]
+
+[node name="Phone" type="CanvasLayer" node_paths=PackedStringArray("network")]
+layer = 5
+script = ExtResource("1")
+network = NodePath("Network")
+tone = ExtResource("4")
+shutter = ExtResource("5")
+tick = ExtResource("6")
+
+[node name="Network" type="Node" parent="."]
+script = ExtResource("2")
+
+[node name="Watcher" type="Node" parent="." node_paths=PackedStringArray("network")]
+script = ExtResource("3")
+network = NodePath("../Network")
