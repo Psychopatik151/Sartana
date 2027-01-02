@@ -31,7 +31,15 @@ const TRACTORS := [
 ## Сплошной забор со стороны школы, по месту снесённого длинного корпуса. Обычная плита вдоль улицы, дальше высокая.
 ## У стадиона он заменяет кованую ограду. На стыках бетонные упоры.
 const STREET_WALL := [Vector2(462.3, 206.6), Vector2(450.9, 209.6)]
-const SCHOOL_WALL := [Vector2(450.9, 209.6), Vector2(476.67, 306.8), Vector2(520.9, 295.2), Vector2(530.4, 333.43), Vector2(535.43, 355.53)]
+const SCHOOL_WALL := [Vector2(450.9, 209.6), Vector2(475.03, 300.61)]
+const STADIUM_WALL := [Vector2(506.56, 298.96), Vector2(520.9, 295.2), Vector2(530.4, 333.43), Vector2(535.43, 355.53)]
+## Старая постройка по фото с футбольного поля: её стена продолжает забор. Передние углы, западный и восточный.
+const SHED := [Vector2(476.67, 306.8), Vector2(520.9, 295.2)]
+## За постройкой: модель, метров вдоль неё и вглубь двора, размер.
+const BEHIND_SHED := [["vegetation/tree_walnut", 5.0, 11.5, 1.1], ["vegetation/tree_acacia", 14.0, 11.5, 0.95], ["vegetation/tree_walnut", 23.0, 12.5, 1.2]]
+## Кусты и бурьян у её стены: модель, метров вдоль, от стены, размер.
+const BY_SHED := [["vegetation/bush_a", 0.9, 0.9, 0.8], ["vegetation/bush_a", 2.1, 0.8, 0.55], ["vegetation/weeds_tall", 7.5, 0.5, 0.6], ["vegetation/weeds_tall", 12.0, 0.6, 0.75],
+	["vegetation/weeds_tall", 13.1, 0.5, 0.5], ["vegetation/weeds_tall", 19.0, 0.6, 0.7], ["vegetation/weeds_tall", 26.0, 0.5, 0.65], ["vegetation/bush_a", 29.0, 0.9, 0.6]]
 ## Большое дерево у забора со стороны школы: место и размер.
 const BIG_TREE := [Vector2(452.45, 229.9), 1.35]
 const CHUNK := 6  # плит в одном куске: кусок рисуется за один вызов
@@ -72,6 +80,8 @@ func _initialize() -> void:
 	var body := _add(yard, wall, StaticBody3D.new(), "Стена")
 	_wall(yard, wall, body, STREET_WALL, "fence_concrete", 2.5, "street")
 	_wall(yard, wall, body, SCHOOL_WALL, "fence_concrete_high", 2.95, "school")
+	_wall(yard, wall, body, STADIUM_WALL, "fence_concrete_high", 2.95, "stadium")
+	_shed(yard)
 	_grass(yard)
 	var tree := _instance("res://assets/models/vegetation/tree_walnut.glb")
 	tree.position = _ground(BIG_TREE[0])
@@ -188,6 +198,28 @@ func _wall(yard: Node, group: Node, body: Node, points: Array, model: String, to
 			node.mesh = mesh
 			node.position = origin
 			_add(yard, group, node, "Забор")
+
+
+## Постройка, деревья за ней, бурьян у стены.
+func _shed(yard: Node) -> void:
+	var group := _add(yard, yard, Node3D.new(), "СтараяПостройка")
+	var dir: Vector2 = (SHED[1] - SHED[0]).normalized()
+	var out := Vector2(-dir.y, dir.x)
+	var yaw := atan2(-dir.y, dir.x)
+	var level := 0.0  # по середине фасада: цоколь уходит в землю с запасом
+	for i in 7:
+		level += _height(SHED[0] + dir * i * 5.0) / 7
+	var shed := _instance(YARD % "old_shed")
+	shed.position = Vector3(SHED[0].x, level, SHED[0].y)
+	shed.rotation.y = yaw
+	_add(yard, group, shed, "Постройка")
+	for row: Array in BEHIND_SHED + BY_SHED:
+		var side := -1.0 if row in BEHIND_SHED else 1.0
+		var node := _instance("res://assets/models/%s.glb" % row[0])
+		node.position = _ground(SHED[0] + dir * row[1] + out * row[2] * side)
+		node.rotation.y = row[1] * 2.3
+		node.scale = Vector3.ONE * row[3]
+		_add(yard, group, node, "ЗаСтеной" if side < 0 else "УСтены")
 
 
 ## Редкая трава и бурьян на месте корпуса.

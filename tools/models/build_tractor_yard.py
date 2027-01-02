@@ -70,9 +70,32 @@ def write_materials():
     gray = .60 + .025 * noise(rng, 2, 14) + .02 * noise(rng, 40, 200, .3)
     gray -= .10 * np.clip(noise(rng, 3, 60, .7, 1, 8) - .6, 0, 2) + .25 * (noise(rng, 60, 160, .2) > 3.1)
     save("concrete_old", gray[..., None] * np.array([1, .985, .94]), 2, .95, 0, "concrete_n")
-    bp.COLORS.update({"worn_blue": (.06, .18, .26), "worn_blue_faded": (.16, .28, .32), "worn_blue_rusty": (.07, .15, .2),
+    shed_wall(save)
+    bp.COLORS.update({"shed_wall": (.5, .47, .42), "worn_blue": (.06, .18, .26), "worn_blue_faded": (.16, .28, .32), "worn_blue_rusty": (.07, .15, .2),
                       "worn_green": (.06, .12, .07), "worn_metal": (.03, .02, .015), "worn_tire": (.01, .01, .01),
                       "concrete_old": (.3, .29, .26), "car_glass": (.05, .07, .06), "car_lens": (.7, .7, .7), "car_tail": (.5, .03, .02)})
+
+
+def shed_wall(save):
+    """Стена старой постройки по фото: низ побелен, верх из голого камня. Плитка текстуры 8 x 4 м, низ картинки это земля."""
+    rng = np.random.default_rng(61)
+    y = (1 - (np.arange(N) + .5) / N)[:, None] * 4
+    x = (np.arange(N) + .5)[None, :] / N * 8
+    soft, mid, fine = noise(rng, 1, 7, .8), noise(rng, 6, 60, .6), noise(rng, 40, 250, .2)
+    row = np.floor(y / .2)                                       # ракушечник: блоки 0,4 x 0,2 м
+    u = x / .4 + .5 * (row % 2)
+    seam = (np.abs(u % 1 - .5) > .475) | (np.abs(y / .2 % 1 - .5) > .45)
+    tone = rng.uniform(.96, 1.04, (20, 20))[row.astype(int) % 20, np.floor(u).astype(int) % 20]
+    stone = np.array([.62, .56, .48]) * (tone + .04 * soft + .05 * mid + .03 * fine)[..., None]
+    stone *= 1 - .07 * seam[..., None]
+    drip = np.clip(noise(rng, 3, 70, .7, 1, 9) - .3, 0, 2) * np.clip((y - 2.3) / 1.2, 0, 1)   # потёки из-под крыши
+    stone *= 1 - .2 * drip[..., None]
+    white = np.array([.84, .84, .82]) * (1 + .018 * soft + .02 * mid + .012 * fine - .035 * seam)[..., None]
+    edge = 2.2 + .025 * soft + .012 * mid
+    painted = np.clip((edge - y) / .03, 0, 1) * (1 - np.clip((mid + .5 * soft - 2.7) / .15, 0, 1))   # местами облезла
+    rgb = stone * (1 - painted[..., None]) + white * painted[..., None]
+    dirt = np.clip(1 - y / (.38 + .12 * soft), 0, 1)[..., None] ** 1.3
+    save("shed_wall", rgb * (1 - .6 * dirt) + np.array([.33, .29, .22]) * .6 * dirt, 1, .95, 0)
 
 
 # ---------------------------------------------------------------- вспомогательные формы
@@ -380,6 +403,36 @@ def coping(b):
     b.box(0, 4, 2.94, 3.04, -.15, .15, "concrete_old", skip="xX")
 
 
+SHED = (30.9, 6.5, 3.55)     # длина, глубина, высота стены
+
+
+def old_shed(b):
+    """Длинная постройка за футбольным полем по фото. Лицо в +Z, левый передний угол в начале координат."""
+    L, D, H = SHED
+    b.off = (0, 0)
+    for a, c in (((0, 0), (L, 0)), ((L, 0), (L, -D)), ((L, -D), (0, -D)), ((0, -D), (0, 0))):
+        d = math.dist(a, c)
+        n = math.ceil(d / 4)
+        for i in range(n):
+            (x0, z0), (x1, z1) = ((a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t) for t in (i / n, (i + 1) / n))
+            u0, u1 = d * i / n / 8, d * (i + 1) / n / 8
+            b.face([(x0, 0, z0), (x1, 0, z1), (x1, H, z1), (x0, H, z0)], [(u0, .004), (u1, .004), (u1, H / 4), (u0, H / 4)], "shed_wall")
+    b.box(-.04, L + .04, -.7, .06, -D - .04, .04, "concrete_old", skip="y")      # цоколь
+    n = round(L / 3.09)                     # ребристые плиты: у стыков край толще, между ними тонкий
+    w = (L + .7) / n
+    for i in range(n):
+        x, dy = -.35 + i * w + .012, b.rng.uniform(-.015, .015)
+        out = .55 + b.rng.uniform(-.03, .03)
+        e = w - .024
+        low = [(0, 0), (.2, 0), (.5, .2), (e - .5, .2), (e - .2, 0), (e, 0)]
+        b.plate([(x + p, H + q + dy) for p, q in low] + [(x + e, H + .32 + dy), (x, H + .32 + dy)], -D - .45, out, "concrete_old")
+    b.box(-.3, L + .3, H + .3, H + .36, -D - .4, .42, "roof_bitumen", skip="y")   # рубероид
+    b.box(.02, L - .02, H - .02, H + .25, -D + .02, -.02, "concrete_old", skip="yY")   # щель над стеной
+    b.tube([(9, -.8, -8.2), (9, 8, -8.2)], [.16, .1], "concrete_old", 8, cap=True)      # голый столб позади
+    b.solid(0, L, -.6, H + .3, -D, 0)
+    b.solid(8.86, 9.14, -.6, 8, -8.34, -8.06)
+
+
 def wall_post(b):
     """Столб на углу высокого забора."""
     b.box(-.15, .15, -.6, 3.02, -.15, .15, "concrete_old", skip="y")
@@ -418,7 +471,7 @@ ITEMS = {
     "mtz80_rusty": lambda b: tractor(b, "worn_blue_rusty", glass=False, label=False),
     "fence_concrete": panel, "fence_concrete_foot": foot, "gate_yard_post": gate_post, "gate_yard_leaf": gate_leaf,
     "fence_concrete_high": high_panel, "fence_concrete_post": wall_post,
-    "fence_buttress": buttress, "fence_coping": coping,
+    "fence_buttress": buttress, "fence_coping": coping, "old_shed": old_shed,
 }
 
 
