@@ -5,6 +5,7 @@
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/car_2103.tscn" id="7_car"]
+[ext_resource type="PackedScene" path="res://scenes/car_2101.tscn" id="7_car2101"]
 [ext_resource type="Script" path="res://scripts/fly_camera.gd" id="2_cam"]
 [ext_resource type="Terrain3DAssets" path="res://world/terrain_assets.tres" id="3_assets"]
 [ext_resource type="PackedScene" path="res://world/street_kurkchi.tscn" id="4_street"]
@@ -31,6 +32,8 @@
 [ext_resource type="PackedScene" path="res://world/school_moped.tscn" id="16_moped"]
 [ext_resource type="PackedScene" path="res://world/water.tscn" id="23_water"]
 
+[ext_resource type="PackedScene" path="res://scenes/phone.tscn" id="15_phone"]
+
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.29, 0.5, 0.78, 1)
 sky_horizon_color = Color(0.74, 0.81, 0.87, 1)
@@ -42,45 +45,19 @@ sky_material = SubResource("SkyMat")
 process_mode = 2
 radiance_size = 2
 
-[sub_resource type="Gradient" id="GradeCurve"]
-interpolation_mode = 2
-offsets = PackedFloat32Array(0, 0.25, 0.5, 0.75, 1)
-colors = PackedColorArray(0.008, 0.014, 0.022, 1, 0.236, 0.25, 0.264, 1, 0.503, 0.5, 0.49, 1, 0.765, 0.752, 0.715, 1, 1, 0.985, 0.945, 1)
-
-[sub_resource type="GradientTexture1D" id="Grade"]
-gradient = SubResource("GradeCurve")
-width = 1024
-use_hdr = true
-
 [sub_resource type="Environment" id="Env"]
 background_mode = 2
 sky = SubResource("Sky")
 ambient_light_source = 3
-ambient_light_energy = 0.5
-tonemap_mode = 4
-tonemap_exposure = 1.22
-tonemap_agx_contrast = 1.35
+ambient_light_energy = 0.9
+tonemap_mode = 2
+tonemap_exposure = 1.0
 ssao_enabled = true
-ssao_radius = 1.0
-ssao_intensity = 2.0
-ssao_power = 1.5
-ssao_detail = 0.0
-ssao_light_affect = 0.1
-glow_enabled = true
-glow_intensity = 0.35
-glow_bloom = 0.0
-glow_blend_mode = 1
-glow_hdr_threshold = 1.3
+ssao_radius = 1.2
 fog_enabled = true
 fog_light_color = Color(0.74, 0.81, 0.87, 1)
-fog_density = 0.0011
-fog_aerial_perspective = 0.3
-fog_sun_scatter = 0.12
+fog_density = 0.0004
 fog_sky_affect = 0.0
-adjustment_enabled = true
-adjustment_contrast = 1.06
-adjustment_saturation = 1.05
-adjustment_color_correction = SubResource("Grade")
 
 [sub_resource type="Terrain3DMaterial" id="TerrainMat"]
 world_background = 0
@@ -94,16 +71,8 @@ environment = SubResource("Env")
 [node name="Sun" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-46, -125, 0)
 light_color = Color(1, 0.96, 0.88, 1)
-light_angular_distance = 0.0
 shadow_enabled = true
-shadow_bias = 0.06
-shadow_normal_bias = 1.5
-shadow_blur = 1.2
-directional_shadow_mode = 1
-directional_shadow_split_1 = 0.2
-directional_shadow_blend_splits = false
-directional_shadow_fade_start = 0.85
-directional_shadow_max_distance = 120.0
+directional_shadow_max_distance = 150.0
 
 [node name="DayCycle" type="Node" parent="." node_paths=PackedStringArray("sun", "world")]
 script = ExtResource("12_day")
@@ -156,6 +125,12 @@ rotation = Vector3(0, -2.806, 0)
 terrain = NodePath("../Terrain3D")
 player = NodePath("../Player")
 
+[node name="Car2101" parent="." node_paths=PackedStringArray("terrain", "player") instance=ExtResource("7_car2101")]
+position = Vector3(361.6, 13.9, 311.0)
+rotation = Vector3(0, -2.806, 0)
+terrain = NodePath("../Terrain3D")
+player = NodePath("../Player")
+
 [node name="FlyCamera" type="Camera3D" parent="." node_paths=PackedStringArray("terrain")]
 physics_interpolation_mode = 2
 position = Vector3(480, 230, 1500)
@@ -174,6 +149,8 @@ terrain = NodePath("../Terrain3D")
 [node name="NpcKurkchi" parent="." instance=ExtResource("8_npc")]
 
 [node name="TractorYard" parent="." instance=ExtResource("9_yard")]
+
+[node name="Phone" parent="." instance=ExtResource("15_phone")]
 
 [node name="HUD" type="CanvasLayer" parent="."]
 

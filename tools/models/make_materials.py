@@ -105,8 +105,7 @@ SOLID = {
     "metal_dark": ("plain", 2, "#3a3c3e", .5, .4), "metal_blue": ("plain", 2, "#3c6a94", .5, .2),
     "metal_green": ("plain", 2, "#3d6a4c", .5, .2), "metal_brown": ("plain", 2, "#6a4636", .5, .2),
     "glass": ("plain", 2, "#2c3b46", .08, .3), "tile_entrance": ("tiles", 1.2, "#a5644c", .7, 0),
-    # asphalt.tres собирает make_ground_materials.py
-    "curtain": ("plain", 2, "#aab4b8", .6, 0), "paving": ("paving_hex", 2, "#c9bfb5", .95, 0),
+    "asphalt": ("asphalt", 2, "#85827c", .95, 0), "curtain": ("plain", 2, "#aab4b8", .6, 0), "paving": ("paving_hex", 2, "#c9bfb5", .95, 0),
     "school_beige": ("plaster", 3, "#bda992", .95, 0), "school_plinth": ("plaster", 3, "#86372b", .95, 0),
     "school_maroon": ("plaster", 3, "#713527", .95, 0), "school_slate": ("slate", 1.2, "#aaa499", .95, 0),
     "school_roof_hall": ("slate", 1.2, "#85503f", .95, 0), "brick_yellow": ("brick", 1, "#c69a4c", .95, 0),

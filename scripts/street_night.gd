@@ -63,7 +63,7 @@ func _light(parent: Node3D, at: Vector3, target: Vector3, field: bool) -> void:
 	light.distance_fade_begin = 135 if field else 75
 	light.distance_fade_length = 36
 	light.shadow_enabled = false
-	light.set_meta("power", 16.0 if field else 9.0)
+	light.set_meta("power", 13.0 if field else 5.2)
 	lamps.append(light)
 
 func _mast(side: int) -> void:
@@ -131,12 +131,14 @@ func _physics_process(delta: float) -> void:
 		_delay = 0.25
 		_update_lights()
 	var target := 1.0 if clock.is_between(gate.opens_at,gate.closes_at) else 0.0
+	var weather := get_tree().get_first_node_in_group(&"weather") as Weather
+	var pouring := weather != null and weather.is_pouring()  # в ливень со двора уходят все
 	for npc in crowd.people:
 		if npc.route and npc.name != &"Sweeper": continue
 		# У дальних турников путь длиннее. Остальные расходятся группами.
 		var early := 138.0 if npc.name in [&"Strong",&"Tank",&"Chubby"] else 87.0  # секунд на дорогу до закрытия
 		var start := gate.closes_at - clock.hours_in(early - (npc.get_index() % 11) * 3.3)
-		npc.school_schedule(target > 0.0, clock.is_between(start,gate.closes_at), delta)
+		npc.school_schedule(target > 0.0, pouring or clock.is_between(start,gate.closes_at), delta)
 	if _open != target:
 		_open = move_toward(_open,target,delta / gate.swing_time)
 		_move_gates()

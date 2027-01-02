@@ -160,6 +160,21 @@ def senior_girl(s):  # старшеклассница: белая блузка, 
     s.long_hair(1.30, 1.45); s.top('knit', .92, .46, (.80, .80, .80), sr=.060, loose=.013, neck=(.088, .115), vneck=.03, collar=POLO, buttons=(1.38, .98, (.66, .66, .68))); s.trousers('weave', (.08, .08, .095), ankle=.09, cuff=.056, knee=.068, loose=.008); s.shoes(.060, (.78, .78, .76), (.72, .72, .70))
 
 
+NAVY = (.055, .065, .10); GREY = (.50, .52, .55)
+def uniform(s, belly=0):  # форма патруля: тёмно-синее поло со светлыми полосами, кепка, ремень с подсумками. Надписи лежат в scenes/police
+    s.ballcap(NAVY); s.top('knit', .935, .43, NAVY, sr=.068, loose=.013, neck=(.082, .110), vneck=.03, collar=POLO, buttons=(1.40, 1.34, (.16, .17, .20)), trims=[(chest(1.150, 1.170), GREY, .003), (cuff(.415), GREY, .003)])
+    s.trousers('weave', (.06, .068, .095), cuff=.084, knee=.092, loose=.014); s.belt(.955, (.045, .045, .05), h=.024, off=.024 + belly)
+    for x, z in ((-.19, .02), (.185, .05), (.15, -.09)): s.pouch((x, .945, z), (.026, .050, .034), (.05, .05, .055))
+    s.shoes(.11, (.05, .05, .055), (.04, .04, .04), (.06, .06, .07), .2)
+
+
+def police(s): s.hair_shell(.006); s.beard(0, .0075, chin=False); uniform(s, .004)  # старший: плотный, с усами
+def police_young(s): s.hair_shell(.007); uniform(s)  # напарник помоложе
+def yablochko(s):  # парень в очках: чёрная кепка и куртка, тёмная футболка, джинсы
+    c = (.060, .061, .068); s.hair_shell(.0025); s.ballcap((.070, .071, .078)); s.glasses((.05, .05, .055)); jacket(s, c, [], (.15, .16, .18), .10)
+    s.trousers('weave', (.20, .27, .38), cuff=.076, knee=.084, loose=.011); s.shoes(.085, (.16, .16, .18), (.80, .80, .78), (.75, .75, .74), .14)
+
+
 COVER = ([0, 30, 55, 72, 85, 125, 180], [40, 44, 58, 92, 140, 152, 160])
 FO = M + 'universal-female-old-averagemuscle-'; MY = M + 'universal-male-young-averagemuscle-'; MM = M + 'universal-male-young-maxmuscle-'; C = M + 'caucasian-male-young'
 MO = M + 'universal-male-old-averagemuscle-'; CO = M + 'caucasian-male-old'; BELLY = 'stomach/stomach-pregnant-incr'; CAP = ([0, 60, 110, 180], [56, 64, 80, 88])
@@ -188,6 +203,8 @@ PEOPLE = {
         body={C: 1, MY + 'averageweight': .6, MY + 'maxweight': .4, 'head/head-round': .6, 'nose/nose-scale-vert-decr': .4, 'eyes/#-eye-scale-incr': .3}),
     'wine': LAD | dict(dress=wine, bald=-.012, skin=(.74, .53, .41), lips=(.64, .41, .36), hair=(.12, .09, .07), brow=(.11, .08, .06), rosy=.3, stubble=.5, arm_skin=.69, covered=([0, 60, 110, 180], [56, 64, 74, 84]),
         body={C: 1, MY + 'minweight': .5, MY + 'averageweight': .5, 'head/head-oval': .5, 'nose/nose-hump-incr': .7, 'chin/chin-width-decr': .3}),
+    'yablochko': LAD | dict(dress=yablochko, bald=-.016, skin=(.81, .61, .50), lips=(.71, .46, .41), hair=(.13, .095, .07), brow=(.13, .095, .07), brow_a=.75, rosy=.5, stubble=.2, arm_skin=.69, covered=CAP,
+        body={C: 1, MY + 'averageweight': .6, MY + 'minweight': .4, 'head/head-rectangular': .35, 'nose/nose-scale-vert-decr': .35, 'nose/nose-scale-horiz-incr': .2, 'chin/chin-height-incr': .25, 'eyes/#-eye-scale-incr': .2}),
     'uncle': MAN | dict(dress=uncle, bald=-.006, skin=(.70, .48, .36), lips=(.58, .36, .31), hair=(.40, .39, .38), brow=(.20, .17, .15), old=.8, stubble=.35, arm_skin=.39,
         body={CO: .8, C: .2, MO + 'maxweight': .9, MY + 'maxweight': .1, BELLY: 1.0, 'nose/nose-hump-incr': .9, 'nose/nose-scale-vert-incr': .5, 'nose/nose-scale-horiz-incr': .4, 'head/head-square': .4, 'neck/neck-double-incr': 1, 'head/head-fat-incr': 0.8, 'cheek/#-cheek-volume-incr': 0.6}),
     'vest': MAN | BARE | dict(dress=vest, bald=.006, skin=(.68, .46, .34), lips=(.56, .35, .30), hair=(.11, .09, .08), brow=(.09, .07, .06), old=.4, stubble=.8,
@@ -226,4 +243,8 @@ PEOPLE = {
         body={CF: 1, FY + 'averageweight': .6, FY + 'minweight': .4, 'eyes/#-eye-scale-incr': .4, 'head/head-oval': .5}),
     'sweeper': dict(dress=sweeper, narrow=.036, skin=(.78, .58, .47), lips=(.66, .40, .36), hair=(.62, .60, .58), brow=(.50, .45, .41), brow_a=.5, old=1, rosy=.6, covered=COVER, legs_skin=(.27, .45), arm_skin=.37,
         body={M + 'caucasian-female-old': 1, FO + 'averageweight': .65, FO + 'maxweight': .35, 'nose/nose-scale-horiz-incr': .3}),
+    'police': MAN | dict(dress=police, bald=-.012, covered=CAP, skin=(.77, .55, .44), lips=(.62, .40, .35), hair=(.20, .17, .15), brow=(.17, .14, .12), old=.45, rosy=.7, stubble=.2, arm_skin=.39, smile=.15,
+        body={CO: .45, C: .55, MO + 'maxweight': .6, MY + 'maxweight': .4, BELLY: .5, 'head/head-square': .5, 'nose/nose-scale-horiz-incr': .4, 'neck/neck-double-incr': .6, 'head/head-fat-incr': .5, 'cheek/#-cheek-volume-incr': .4}),
+    'police_young': MAN | dict(dress=police_young, bald=-.018, covered=CAP, skin=(.80, .60, .49), lips=(.68, .44, .39), hair=(.34, .25, .17), brow=(.28, .20, .14), rosy=.5, stubble=.3, arm_skin=.39, smile=.1,
+        body={C: 1, MM + 'averageweight': .5, MY + 'averageweight': .5, 'head/head-oval': .5, 'nose/nose-scale-vert-incr': .3, 'chin/chin-height-incr': .3, 'eyes/#-eye-scale-incr': .2}),
 }

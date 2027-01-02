@@ -11,7 +11,7 @@ func _post_import(scene: Node) -> Object:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for i in node.mesh.get_surface_count():
 			var old := node.mesh.surface_get_material(i)
-			if old == null:
+			if old == null or old.resource_path.begins_with("res://assets/materials"):  # сетка общая, уже готово
 				continue
 			var title := old.resource_name.get_slice(".", 0)
 			if title == "slate" and "fence" in get_source_file():
