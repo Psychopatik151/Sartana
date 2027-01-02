@@ -59,7 +59,7 @@ var _place := Vector3.ZERO
 var _timer := 0.0
 var _tick_left := 0.0
 var _down := {}  # жители, которые сейчас лежат
-var _crowd: NpcCrowd
+var _crowds: Array[NpcCrowd] = []  # у школы, у «Спарты» и другие
 var _car: PoliceCar
 var _pilot: CarPilot
 var _officers: Array[PoliceOfficer] = []
@@ -144,20 +144,19 @@ func _watch_run_overs() -> void:
 	if state != State.QUIET:
 		_down.clear()
 		return
-	if not _crowd:
+	if _crowds.is_empty():
 		for node in get_parent().find_children("*", "Node3D", true, false):
 			if node is NpcCrowd:
-				_crowd = node
-		if not _crowd:
-			return
+				_crowds.append(node)
 	var car := transport.ridden() as Car
-	for npc in _crowd.people:
-		if npc.state != Npc.State.FALL and npc.state != Npc.State.LIE:
-			_down.erase(npc)
-		elif not _down.has(npc):
-			_down[npc] = true
-			if car and car.distance_to(npc.global_position) < 8.0:
-				report(&"run_over", npc.global_position, npc)
+	for crowd in _crowds:
+		for npc in crowd.people:
+			if npc.state != Npc.State.FALL and npc.state != Npc.State.LIE:
+				_down.erase(npc)
+			elif not _down.has(npc):
+				_down[npc] = true
+				if car and car.distance_to(npc.global_position) < 8.0:
+					report(&"run_over", npc.global_position, npc)
 
 
 # --- дорога ---
