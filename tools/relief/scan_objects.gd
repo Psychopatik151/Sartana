@@ -5,7 +5,7 @@ extends SceneTree
 
 const OUT := "res://raw_data/relief/objects.json"
 const WARPED := ["Дорога", "ДомаНаФоне"]  # эти меши изгибаются вместе с землёй
-const SKIP := ["Player", "FlyCamera", "Sun"]
+const SKIP := ["Player", "FlyCamera", "Sun", "Water"]
 
 var _pads := []  # жёсткие предметы: четыре угла на земле
 var _points := []  # всё остальное

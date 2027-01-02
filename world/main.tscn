@@ -126,7 +126,7 @@ terrain = NodePath("../Terrain3D")
 player = NodePath("../Player")
 
 [node name="Car2101" parent="." node_paths=PackedStringArray("terrain", "player") instance=ExtResource("7_car2101")]
-position = Vector3(361.6, 13.9, 311.0)
+position = Vector3(361.6, 13.5265, 311.0)
 rotation = Vector3(0, -2.806, 0)
 terrain = NodePath("../Terrain3D")
 player = NodePath("../Player")

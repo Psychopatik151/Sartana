@@ -18,6 +18,7 @@ DELTA = np.fromfile("raw_data/relief/delta.f32", "<f4").reshape(4096, 4096)
 CALM = gaussian_filter(DELTA, 6)  # для газовой трубы: она не повторяет каждый бугор
 MAIN = Path("world/main.tscn")
 SKIP = {"Sun", "FlyCamera", "ДомаНаФоне"}
+EXTRA = ["world/npc_night.tscn", "world/village_lamps.tscn"]  # эти сцены ставит на карту scripts/main.gd
 KEY = re.compile(r'(\w+)=("[^"]*"|\w+\("[^"]*"\)|[^\s\]]+)')
 
 
@@ -202,6 +203,8 @@ if __name__ == "__main__":
         if source.startswith("res://world/") and not whole and not source.endswith("water.tscn"):
             file = Path(source.removeprefix("res://"))
             print(file.name, shift_scene(file, False)[0])
+    for file in EXTRA:
+        print(file, shift_scene(Path(file), False)[0])
     warp_glb("assets/models/roads/street_surface.glb")
     warp_glb("assets/models/houses/background.glb", (350, 250))
     shift_layout()

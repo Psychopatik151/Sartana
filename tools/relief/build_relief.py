@@ -315,9 +315,9 @@ after = np.round(after * 512) / 512  # круглые числа вдвое лу
 gz, gx = np.gradient(gaussian_filter(after, 1))
 steepness = np.hypot(gx, gz)
 clay = smooth((steepness - .32) / .35)[..., None] * (1 - quarter[..., None]) * (~(road | building | water))[..., None]
-hollow = np.clip((after - gaussian_filter(after, 5)) * .55, -.16, .10) * (1 - .6 * quarter)
+hollow = np.clip((after - gaussian_filter(after, 5)) * .55, -.14, .10) * (1 - .6 * quarter)
 new = paint[..., :3] * (1 - clay * .6) + np.array((158, 128, 84)) * clay * .6
-new *= 1 + hollow[..., None] * (~(building | water))[..., None]
+new *= 1 + hollow[..., None] * (~(building | water | road))[..., None]  # цвет дорог не трогаем: по нему ездят машины и рисуется мини-карта
 paint[..., :3] = np.clip(new, 0, 255)
 
 after.astype("<f4").tofile(OUT / "after.f32")
