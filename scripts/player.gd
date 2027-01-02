@@ -25,6 +25,9 @@ const FALL_DELAY := 0.12  # столько секунд без опоры ещё
 const CLIMB_TIME := 0.5
 const MAX_SINK := 3.0
 
+var can_sprint := true  # HeroNeeds запрещает, когда кончились силы
+var frozen := false  # стоит на месте и не слушает WASD и пробел, камера работает
+
 var _jump_left := 0.0
 var _air_time := 0.0
 var _airborne := false
@@ -82,6 +85,34 @@ func set_riding(on: bool) -> void:
 	set_active(not on)
 
 
+func is_sprinting() -> bool:
+	return active and is_physics_processing() and can_sprint and _speed > jog_speed + 0.5 \
+			and Input.is_physical_key_pressed(KEY_SHIFT)
+
+
+## Куда смотрит модель, поворот вокруг вертикали. Лицо по +Z.
+func facing() -> float:
+	return _model.rotation.y
+
+
+func turn_to(angle: float) -> void:
+	_model.rotation.y = angle
+
+
+func view_yaw() -> float:
+	return _pivot.rotation.y
+
+
+## Не даёт камере отвернуться от yaw дальше, чем на limit.
+func hold_view(yaw: float, limit: float) -> void:
+	_pivot.rotation.y = yaw + clampf(angle_difference(yaw, _pivot.rotation.y), -limit, limit)
+
+
+## Где модель видна сейчас, без её масштаба.
+func visual_transform() -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, _model.rotation.y), _visual.global_position)
+
+
 ## Поворачивает взгляд и модель вдоль направления.
 func look_along(direction: Vector3) -> void:
 	_pivot.rotation = Vector3(0.0, atan2(-direction.x, -direction.z), 0.0)
@@ -118,7 +149,7 @@ func _physics_process(delta: float) -> void:
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
 
-	_jump_left -= delta
+	_jump_left = 0.0 if frozen else _jump_left - delta
 	if _jump_left > 0.0 and (grounded or (_air_time < FALL_DELAY and not _airborne)):
 		# половина шага гравитации: иначе прыжок ниже заданного
 		velocity.y = sqrt(2.0 * gravity * jump_height) + gravity * delta * 0.5
@@ -186,7 +217,7 @@ func _set_airborne(on: bool) -> void:
 
 
 func _input_direction() -> Vector3:
-	if not active:
+	if not active or frozen:
 		return Vector3.ZERO
 	var input := Vector3(
 			_axis(KEY_A, KEY_D) + _axis(KEY_LEFT, KEY_RIGHT), 0.0,
@@ -195,7 +226,7 @@ func _input_direction() -> Vector3:
 
 
 func _target_speed() -> float:
-	if Input.is_physical_key_pressed(KEY_SHIFT):
+	if can_sprint and Input.is_physical_key_pressed(KEY_SHIFT):
 		return sprint_speed
 	if Input.is_physical_key_pressed(KEY_CTRL) or Input.is_physical_key_pressed(KEY_ALT):
 		return walk_speed

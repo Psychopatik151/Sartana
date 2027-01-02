@@ -1,0 +1,413 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/needs/hero_needs.gd" id="needs"]
+[ext_resource type="Script" path="res://scripts/needs/hero_voice.gd" id="voice"]
+[ext_resource type="Script" path="res://scripts/needs/hero_toilet.gd" id="toilet"]
+[ext_resource type="Script" path="res://scripts/needs/food_shop.gd" id="shop"]
+[ext_resource type="Script" path="res://scripts/needs/food.gd" id="food"]
+[ext_resource type="AudioStream" path="res://assets/audio/needs/stream.wav" id="stream"]
+
+[sub_resource type="Resource" id="food_0"]
+script = ExtResource("food")
+title = "Пирожок с картошкой"
+price = 15
+satiety = 20.0
+fat = 4.0
+heal = 5.0
+drink = 0.0
+
+[sub_resource type="Resource" id="food_1"]
+script = ExtResource("food")
+title = "Беляш"
+price = 25
+satiety = 30.0
+fat = 6.0
+heal = 8.0
+drink = 0.0
+
+[sub_resource type="Resource" id="food_2"]
+script = ExtResource("food")
+title = "Шаурма"
+price = 70
+satiety = 60.0
+fat = 6.0
+heal = 20.0
+drink = 0.0
+
+[sub_resource type="Resource" id="food_3"]
+script = ExtResource("food")
+title = "Батон с кефиром"
+price = 35
+satiety = 40.0
+fat = 2.0
+heal = 12.0
+drink = 15.0
+
+[sub_resource type="Resource" id="food_4"]
+script = ExtResource("food")
+title = "Яблоко"
+price = 8
+satiety = 10.0
+fat = 0.0
+heal = 4.0
+drink = 3.0
+
+[sub_resource type="Resource" id="food_5"]
+script = ExtResource("food")
+title = "Мороженое"
+price = 18
+satiety = 10.0
+fat = 3.0
+heal = 4.0
+drink = 0.0
+
+[sub_resource type="Resource" id="food_6"]
+script = ExtResource("food")
+title = "Квас"
+price = 20
+satiety = 5.0
+fat = 1.0
+heal = 3.0
+drink = 35.0
+
+[sub_resource type="Resource" id="food_gift"]
+script = ExtResource("food")
+title = "Вчерашний пирожок"
+price = 0
+satiety = 20.0
+fat = 4.0
+heal = 5.0
+drink = 0.0
+
+[sub_resource type="StyleBoxFlat" id="bar_back"]
+bg_color = Color(0.05, 0.06, 0.08, 0.7)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="bar_food"]
+bg_color = Color(0.95, 0.65, 0.25, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="bar_run"]
+bg_color = Color(0.5, 0.85, 0.45, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="bar_toilet"]
+bg_color = Color(0.95, 0.88, 0.35, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="box"]
+content_margin_left = 26.0
+content_margin_top = 20.0
+content_margin_right = 26.0
+content_margin_bottom = 20.0
+bg_color = Color(0.07, 0.08, 0.1, 0.82)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StandardMaterial3D" id="water"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.93, 0.87, 0.5, 0.55)
+
+[sub_resource type="SphereMesh" id="drop"]
+material = SubResource("water")
+radius = 0.008
+height = 0.05
+radial_segments = 6
+rings = 3
+
+[sub_resource type="Gradient" id="wet"]
+offsets = PackedFloat32Array(0, 0.65, 1)
+colors = PackedColorArray(0.1, 0.085, 0.05, 0.6, 0.1, 0.085, 0.05, 0.5, 0.1, 0.085, 0.05, 0)
+
+[sub_resource type="GradientTexture2D" id="wet_texture"]
+gradient = SubResource("wet")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="Needs" type="Node"]
+script = ExtResource("needs")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Rows" type="VBoxContainer" parent="HUD"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 32.0
+offset_top = -502.0
+offset_right = 312.0
+offset_bottom = -412.0
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Satiety" type="HBoxContainer" parent="HUD/Rows"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="HUD/Rows/Satiety"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "Сытость"
+
+[node name="Bar" type="ProgressBar" parent="HUD/Rows/Satiety"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = SubResource("bar_back")
+theme_override_styles/fill = SubResource("bar_food")
+show_percentage = false
+
+[node name="Stamina" type="HBoxContainer" parent="HUD/Rows"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="HUD/Rows/Stamina"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "Силы"
+
+[node name="Bar" type="ProgressBar" parent="HUD/Rows/Stamina"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = SubResource("bar_back")
+theme_override_styles/fill = SubResource("bar_run")
+show_percentage = false
+
+[node name="Toilet" type="HBoxContainer" parent="HUD/Rows"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="HUD/Rows/Toilet"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "Туалет"
+
+[node name="Bar" type="ProgressBar" parent="HUD/Rows/Toilet"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = SubResource("bar_back")
+theme_override_styles/fill = SubResource("bar_toilet")
+show_percentage = false
+
+[node name="Voice" type="CanvasLayer" parent="."]
+script = ExtResource("voice")
+hungry = "Ой, я так кушать хочу...
+Надо бы перекусить.
+Что-то я проголодался.
+Сейчас бы пирожок. Или три.
+Живот урчит, как старая «копейка».
+Пора бы пообедать.
+Кажется, пахнет беляшами. Или мне уже мерещится?
+Зайти, что ли, в магазин?
+Без обеда и день не задался.
+Чем бы таким заморить червячка?
+Есть немного хочется.
+Червячок внутри уже пишет жалобу."
+starving = "Ой, я так кушать хочу, что съел бы и тапок!
+Очень хочется есть.
+Желудок уже ест сам себя.
+Бежать тяжело, с утра ничего не ел.
+Если я сейчас не поем, начну облизывать витрину.
+Сил нет совсем. Нужна еда.
+Вон то облако похоже на чебурек. И вон то. И сосед.
+Надо срочно в магазин, поесть.
+Бабушка бы меня сейчас не узнала. И сразу бы накормила.
+Голова кругом от голода.
+Я бы сейчас и манную кашу съел. С комочками!
+Живот играет марш. Громко играет."
+tasty = "Вот это другое дело!
+Вкусно!
+Ммм, как у бабушки.
+Жить можно.
+Ну всё, теперь я человек.
+Хорошо пошло.
+Спасибо, желудок передаёт привет.
+Сразу сил прибавилось."
+overeaten = "Ой, это было лишнее...
+Больше не влезет. Хотя...
+Шорты как-то жмут.
+Кажется, я объелся.
+Меня теперь проще перекатить.
+Всё, с понедельника на турник."
+tired = "Фух, дайте отдышаться.
+Всё, не могу больше бежать.
+Сердце сейчас обгонит ноги.
+Надо перевести дух.
+Кто придумал этот бег?
+Стоп. Перекур, только без курева."
+toilet = "Что-то в туалет захотелось.
+Зря я столько пил.
+Надо бы найти кустики.
+Где тут туалет?
+Природа зовёт. Пока вежливо.
+Неплохо бы отойти по делам."
+toilet_urgent = "Ой-ой-ой, сейчас лопну!
+Очень надо в туалет.
+Природа уже не зовёт, а орёт!
+Так, думаем о пустыне. Только о пустыне!
+Терпеть больше нет сил.
+Любой куст. Пожалуйста. Любой!"
+no_toilet = "Пока не хочется.
+Нечем, честно.
+Ложная тревога.
+Я же только что ходил."
+relief = "Фууух, хорошо-то как!
+Вот теперь можно жить.
+Полил цветочки, молодец.
+Минус два килограмма.
+Другое дело.
+Никто не видел? Никто не видел."
+caught = "Ой! Я тут... цветы поливаю!
+Извините, очень надо было!
+Не смотрите, я стесняюсь!
+Это не то, что вы подумали!
+Отвернитесь, пожалуйста!
+Всё-всё, уже заканчиваю!
+Это всё квас виноват!"
+
+[node name="Phrase" type="Label" parent="Voice"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -500.0
+offset_top = -250.0
+offset_right = 500.0
+offset_bottom = -190.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 9
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
+
+[node name="Toilet" type="Node3D" parent="."]
+script = ExtResource("toilet")
+witness_lines = "Ты что творишь, бессовестный!
+Ой, мамочки, глаза б мои не видели!
+Люди добрые, вы только гляньте на него!
+Тебе тут туалет, что ли?!
+Ни стыда, ни совести!
+А ещё приличный с виду человек!
+Ничего себе, фонтан открыли!
+Дождь вроде не обещали...
+Я всё бабушке твоей расскажу!
+Стой так, я снимаю! Вся Сартана увидит!
+Терпеть не пробовал?
+Огурцы там не полей, герой!
+Фу, ну не здесь же!
+Кусты для кого посадили?
+Тьфу ты! Аппетит пропал.
+Ого, вот это напор!"
+post_lines = "Иду себе спокойно {место}, а там один гражданин поливает Сартану. Без лейки.
+Граждане, у нас теперь новый фонтан, {место}. Вход бесплатный, но лучше не смотреть.
+Только что [видел|видела] такое {место}, что ужинать не буду.
+Ищу родителей одного молодого человека. Он думает, что он поливалка.
+Кто-нибудь, поставьте уже туалет {место}! Люди не терпят.
+Осторожно, {место} лужа. Дождя не было.
+[Хотел|Хотела] снять закат, а [снял|сняла] позор."
+
+[node name="Stream" type="CPUParticles3D" parent="Toilet"]
+emitting = false
+amount = 70
+lifetime = 0.47
+local_coords = false
+mesh = SubResource("drop")
+particle_flag_align_y = true
+direction = Vector3(0, 0.25, 1)
+spread = 1.5
+gravity = Vector3(0, -9.8, 0)
+initial_velocity_min = 1.35
+initial_velocity_max = 1.45
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="Toilet"]
+stream = ExtResource("stream")
+volume_db = -8.0
+max_distance = 18.0
+
+[node name="Puddle" type="Sprite2D" parent="Toilet"]
+visible = false
+texture = SubResource("wet_texture")
+
+[node name="Shop" type="Node3D" parent="."]
+script = ExtResource("shop")
+goods = Array[ExtResource("food")]([SubResource("food_0"), SubResource("food_1"), SubResource("food_2"), SubResource("food_3"), SubResource("food_4"), SubResource("food_5"), SubResource("food_6")])
+gift = SubResource("food_gift")
+
+[node name="HUD" type="CanvasLayer" parent="Shop"]
+
+[node name="Prompt" type="Label" parent="Shop/HUD"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -500.0
+offset_top = -190.0
+offset_right = 500.0
+offset_bottom = -150.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 9
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
+text = "G  купить поесть"
+
+[node name="Box" type="PanelContainer" parent="Shop/HUD"]
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -700.0
+offset_top = -200.0
+offset_right = -40.0
+offset_bottom = 200.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("box")
+
+[node name="List" type="Label" parent="Shop/HUD/Box"]
+layout_mode = 2
+theme_override_constants/line_spacing = 8
+theme_override_font_sizes/font_size = 28

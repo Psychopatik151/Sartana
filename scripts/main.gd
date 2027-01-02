@@ -11,7 +11,7 @@ const CONTROL_POINTS := {
 	"Въездной знак": Vector2(-1951, 664),
 }
 const LABEL_HEIGHT := 25.0
-const PLAYER_HELP := "WASD бег, Shift быстрее, Ctrl шагом, пробел прыжок, колесо камера\nE сесть в машину или на велосипед, F говорить с жителями, F2 полёт над картой, Esc отпустить мышь"
+const PLAYER_HELP := "WASD бег, Shift быстрее, Ctrl шагом, пробел прыжок, колесо камера, P в туалет\nE сесть в машину или на велосипед, F говорить с жителями, F2 полёт над картой, Esc отпустить мышь"
 const CAR_HELP := "WASD ехать, пробел ручник, V вид из салона, R поставить на колёса\nE выйти, F2 полёт над картой, Esc отпустить мышь"
 const BIKE_HELP := "WASD ехать, Shift быстрее, пробел задний тормоз и занос\nE сойти, F2 полёт над картой, Esc отпустить мышь"
 const FLY_HELP := "WASD движение, Q/E ниже и выше, Shift быстрее\nF2 вернуться на землю, Esc отпустить мышь"
@@ -22,6 +22,7 @@ var _labels := Node3D.new()
 var _transport: Transport = preload("res://world/transport.tscn").instantiate()
 var _minimap: Minimap = preload("res://scenes/minimap.tscn").instantiate()
 var _wallet: Wallet = preload("res://scenes/wallet.tscn").instantiate()
+var _needs: HeroNeeds = preload("res://scenes/needs.tscn").instantiate()
 
 @onready var _terrain: Terrain3D = $Terrain3D
 @onready var _player: Player = $Player
@@ -39,6 +40,8 @@ func _ready() -> void:
 	_minimap.places = CONTROL_POINTS
 	add_child(_minimap)
 	add_child(_wallet)
+	_needs.player = _player
+	add_child(_needs)
 	add_child(_labels)
 	for title: String in CONTROL_POINTS:
 		var point: Vector2 = CONTROL_POINTS[title]

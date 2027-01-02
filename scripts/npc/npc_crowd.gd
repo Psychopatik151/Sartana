@@ -43,6 +43,7 @@ var bodies: Array[RID] = []
 var obstacles := PackedVector2Array()  # все, кого надо обходить: прохожие, игрок, стоящие машины
 var owners: Array[Node] = []
 var player_head := Vector3.INF
+var kids_look_away := false  # пока герой справляет нужду
 
 var _player: Node3D
 var _terrain: Terrain3D
@@ -53,6 +54,10 @@ var _near: Npc  # с кем можно заговорить
 var _speaker: Npc  # с кем игрок говорит сейчас
 var _lines := PackedStringArray()
 var _line := 0
+
+
+func _enter_tree() -> void:
+	add_to_group(&"crowd")
 
 
 func _ready() -> void:
@@ -161,6 +166,10 @@ func is_free(npc: Npc, margin: float) -> bool:
 
 
 # --- разговор с игроком ---
+
+func is_talking() -> bool:
+	return _speaker != null
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F):
