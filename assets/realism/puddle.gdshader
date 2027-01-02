@@ -38,7 +38,7 @@ void fragment() {
 	seen += texture(mirror, at + spread * vec2(0.5, -1.0)).rgb + texture(mirror, at + spread * vec2(-0.6, -0.5)).rgb;
 	seen = mix(sky_color, seen / 6.0, has_mirror);
 	float shine = clamp(fresnel * mix(film * 0.55, 0.95, water), 0.0, 1.0);
-	float body = water * 0.42;
+	float body = water * 0.26;
 	ALPHA = clamp(body + shine, 0.0, 0.97);
 	ALBEDO = vec3(0.035, 0.034, 0.03);
 	EMISSION = seen * shine / max(ALPHA, 0.001);

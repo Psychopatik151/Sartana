@@ -11,10 +11,10 @@ const LOOKS: Array[Dictionary] = [
 		"grade": [Color(0.006, 0.01, 0.018), Color(0.5, 0.5, 0.497), Color(1.0, 0.995, 0.975)], "vignette": 0.1, "grain": 0.0},
 	{"title": "кино", "tone": 3, "exposure": 0.98, "agx": 1.0, "contrast": 1.05, "saturation": 0.98, "sun": 2.7, "shade": 0.55, "haze": 1.5,
 		"top": Color(0.1, 0.27, 0.52), "horizon": Color(0.74, 0.76, 0.74), "gap": 0.03,
-		"grade": [Color(0.0, 0.016, 0.034), Color(0.515, 0.5, 0.475), Color(1.0, 0.97, 0.9)], "vignette": 0.28, "grain": 0.03},
+		"grade": [Color(0.0, 0.016, 0.034), Color(0.515, 0.5, 0.475), Color(1.0, 0.97, 0.9)], "vignette": 0.28, "grain": 0.01},
 	{"title": "нулевые", "tone": 2, "exposure": 1.0, "agx": 1.0, "contrast": 1.0, "saturation": 0.72, "sun": 1.9, "shade": 0.66, "haze": 2.2,
 		"top": Color(0.25, 0.37, 0.5), "horizon": Color(0.8, 0.78, 0.7), "gap": 0.0,
-		"grade": [Color(0.03, 0.034, 0.026), Color(0.505, 0.5, 0.455), Color(0.985, 0.965, 0.88)], "vignette": 0.2, "grain": 0.05},
+		"grade": [Color(0.03, 0.034, 0.026), Color(0.505, 0.5, 0.455), Color(0.985, 0.965, 0.88)], "vignette": 0.2, "grain": 0.016},
 ]
 const FOLDER := "res://assets/realism/"
 const MATERIALS := "res://assets/materials/"
@@ -125,7 +125,7 @@ func _process(_delta: float) -> void:
 		_puddle.set_shader_parameter(&"wetness", weather.wetness)
 		_puddle.set_shader_parameter(&"rain", weather.rain)
 		_puddle.set_shader_parameter(&"sky_color", day.sky_horizon_color.srgb_to_linear())
-	world.environment.tonemap_exposure = float(LOOKS[look].exposure) * (1.0 + 0.3 * storm * (1.0 - dark))  # в тучах глаз привыкает к сумраку
+	world.environment.tonemap_exposure = float(LOOKS[look].exposure) * (1.0 + 0.3 * storm * (1.0 - dark) + 0.4 * dark)  # в тучах глаз привыкает к сумраку
 	_aim_shafts(storm)
 	_lamp_air.set_shader_parameter(&"strength", dark * (0.04 + 0.05 * storm))
 	for i in _windows.size():
