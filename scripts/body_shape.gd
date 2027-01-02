@@ -15,7 +15,7 @@ signal changed(fat: float, muscle: float)
 @export var sprint_burn := 12.0
 @export var bike_burn := 4.0
 @export_group("Проверка")
-@export var test_keys := true  # [ и ] худеть и толстеть, ; и ' терять и качать мышцы, в собранной игре не работают
+@export var test_keys := true  # , и . худеть и толстеть, ; и ' терять и качать мышцы, в собранной игре не работают
 
 const TEST_STEP := 10.0
 const GROW_SPEED := 1.5  # как быстро фигура догоняет показатели
@@ -152,9 +152,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if not test_keys or not OS.is_debug_build() or not event.is_pressed() or event.is_echo():
 		return
 	match (event as InputEventKey).physical_keycode:
-		KEY_BRACKETRIGHT:
+		KEY_PERIOD:
 			eat(TEST_STEP, "проверка")
-		KEY_BRACKETLEFT:
+		KEY_COMMA:
 			burn(TEST_STEP)
 			_note("проверка")
 		KEY_APOSTROPHE:
