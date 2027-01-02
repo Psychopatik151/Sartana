@@ -26,7 +26,6 @@ var _yablochko: Car = preload("res://world/yablochko.tscn").instantiate()
 var _transport: Transport = preload("res://world/transport.tscn").instantiate()
 var _minimap: Minimap = preload("res://scenes/minimap.tscn").instantiate()
 var _police: Police = preload("res://scenes/police/police.tscn").instantiate()
-var _quality := GraphicsQuality.new()
 var _wallet: Wallet = preload("res://scenes/wallet.tscn").instantiate()
 
 @onready var _terrain: Terrain3D = $Terrain3D
@@ -51,9 +50,6 @@ func _ready() -> void:
 	_police.transport = _transport
 	_police.day = _day
 	add_child(_police)
-	_quality.day = _day
-	add_child(_quality)
-	DrawDistance.apply.call_deferred(self)  # после того, как все сцены расставят свои предметы
 	add_child(_labels)
 	for title: String in CONTROL_POINTS:
 		var point: Vector2 = CONTROL_POINTS[title]
@@ -96,7 +92,6 @@ func _process(_delta: float) -> void:
 	var p := hero.global_position
 	var help := FLY_HELP if _flying else _ground_help()
 	_info.text = "X %.0f   Z %.0f   %d кадров/с\n%s" % [p.x, p.z, Engine.get_frames_per_second(), help]
-	_info.text += "\n" + _quality.summary()
 	var ridden := _transport.ridden()
 	if ridden and not _flying:
 		_info.text += "\n%d км/ч" % roundi(absf(ridden.forward_speed()) * 3.6)

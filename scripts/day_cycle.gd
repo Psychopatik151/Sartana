@@ -10,9 +10,9 @@ extends Node
 @export var sun: DirectionalLight3D
 @export var world: WorldEnvironment
 @export_group("Ночь")
-@export var moon_energy := 0.38
+@export var moon_energy := 0.35
 @export var moon_angles := Vector2(-42.0, 150.0)  # наклон и поворот лунного света, градусы
-@export var night_ambient := 0.85  # рассеянный свет, больше число, светлее ночь
+@export var night_ambient := 0.55  # рассеянный свет, больше число, светлее ночь
 
 const WEEKDAYS: Array[String] = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"]
 const SUN_TILT := 22.0  # склонение солнца в конце июля, градусы
@@ -22,24 +22,18 @@ const LOWEST := 15.0  # ниже этого угла свет не опуска�
 const LOW_SHADOWS := 0.4  # доля дальности теней при самом низком солнце
 const SKY_STEP := 0.5  # с, как часто перекрашивается небо: это дороже, чем повернуть солнце
 
-const SUN_ENERGY := 1.75  # солнце в полдень
-const SUN_COLOR := Color(1.0, 0.93, 0.8)
-const LOW_SUN_COLOR := Color(1.0, 0.6, 0.34)
-const MOON_COLOR := Color(0.72, 0.81, 1.0)
-const DAY_TOP := Color(0.2, 0.42, 0.7)
-const DAY_HORIZON := Color(0.85, 0.82, 0.765)  # пыльная южная дымка
+const SUN_COLOR := Color(1.0, 0.915, 0.79)
+const LOW_SUN_COLOR := Color(1.0, 0.62, 0.36)
+const MOON_COLOR := Color(0.62, 0.74, 1.0)
+const DAY_TOP := Color(0.31, 0.54, 0.78)
+const DAY_HORIZON := Color(0.94, 0.865, 0.765)
 const DAY_GROUND := Color(0.45, 0.45, 0.38)
 const DUSK_TOP := Color(0.2, 0.27, 0.48)
-const DUSK_HORIZON := Color(0.98, 0.67, 0.43)
+const DUSK_HORIZON := Color(0.99, 0.62, 0.45)
 const NIGHT_TOP := Color(0.015, 0.025, 0.065)
 const NIGHT_HORIZON := Color(0.06, 0.085, 0.15)
 const NIGHT_GROUND := Color(0.03, 0.035, 0.05)
-const DAY_SHADE := Color(0.52, 0.64, 0.84)  # голубой свет неба в тенях
-const NIGHT_LIGHT := Color(0.37, 0.43, 0.56)
-const DAY_GLARE := 1.6  # насколько ярче светит дневное небо, чтобы облака были белыми, а не серыми
-const DAY_HAZE := 0.0011  # густота дымки днём: 100 м скрывают десятую часть цвета
-const NIGHT_HAZE := 0.0004
-const NIGHT_SHADOWS := 0.6  # доля дальности теней под луной, дальше их не видно
+const NIGHT_LIGHT := Color(0.3, 0.4, 0.62)
 
 var days := 0  # сколько полуночей прошло с начала игры
 
@@ -49,7 +43,7 @@ var _sky_left := 0.0
 
 @onready var _environment: Environment = world.environment
 @onready var _sky := ShaderMaterial.new()
-@onready var shadow_distance := sun.directional_shadow_max_distance  # на слабом компьютере уменьшает graphics_quality.gd
+@onready var _shadow_distance := sun.directional_shadow_max_distance
 @onready var _day_ambient := _environment.ambient_light_energy
 
 
@@ -73,7 +67,6 @@ uniform vec3 horizon : source_color;
 uniform vec3 ground : source_color;
 uniform vec3 ivory : source_color;
 uniform float wind;
-uniform float glare = 1.0;
 void sky() {
 	vec3 d = EYEDIR;
 	vec3 sky_color = mix(horizon, zenith, pow(max(d.y,0.0),.48));
@@ -91,12 +84,13 @@ void sky() {
 			sky_color += LIGHT0_COLOR * LIGHT0_ENERGY * (.25*pow(alignment,24.0)+1.8*smoothstep(.99992,.99998,alignment))*(1.0-cover*.9);
 		}
 	}
-	COLOR = mix(sky_color,ground,smoothstep(.0,.48,-d.y)) * glare;
+	COLOR = mix(sky_color,ground,smoothstep(.0,.48,-d.y));
 }
 """
 	_sky.shader = shader
 	_sky.set_shader_parameter("clouds",clouds)
 	_environment.sky.sky_material = _sky
+	sun.shadow_blur = 1.65
 	_update_light()
 	_update_sky()
 
@@ -161,9 +155,8 @@ func _sun_place() -> Vector2:
 func _update_light() -> void:
 	var at := _sun_place()
 	var height := rad_to_deg(at.x)
-	var reach := 1.0
 	if height > -1.0:
-		sun.light_energy = SUN_ENERGY * smoothstep(-1.0, 12.0, height)
+		sun.light_energy = .84 * smoothstep(-1.0, 12.0, height)
 		sun.light_color = LOW_SUN_COLOR.lerp(SUN_COLOR, smoothstep(2.0, 37.0, height))
 		# без поворота свет идёт на север, то есть солнце на юге
 		sun.rotation = Vector3(-maxf(at.x, deg_to_rad(LOWEST)), -at.y, 0.0)
@@ -171,9 +164,8 @@ func _update_light() -> void:
 		sun.light_energy = moon_energy * smoothstep(-1.0, -8.0, height)
 		sun.light_color = MOON_COLOR
 		height = -moon_angles.x
-		reach = NIGHT_SHADOWS
 		sun.rotation_degrees = Vector3(moon_angles.x, moon_angles.y, 0.0)
-	sun.directional_shadow_max_distance = shadow_distance * reach * lerpf(LOW_SHADOWS, 1.0, smoothstep(LOWEST, 42.0, height))
+	sun.directional_shadow_max_distance = _shadow_distance * lerpf(LOW_SHADOWS, 1.0, smoothstep(LOWEST, 42.0, height))
 
 
 func _update_sky() -> void:
@@ -188,14 +180,12 @@ func _update_sky() -> void:
 	_sky.set_shader_parameter("ground",_mix(DAY_GROUND,DAY_GROUND*.6,NIGHT_GROUND,day,night))
 	_sky.set_shader_parameter("ivory",_mix(Color("fff7e6"),Color("ffb28e"),Color("1b2339"),day,night))
 	_sky.set_shader_parameter("wind",total_minutes()*.00136)
-	_sky.set_shader_parameter("glare",lerpf(DAY_GLARE,1.0,night))
-	_environment.fog_density = lerpf(DAY_HAZE, NIGHT_HAZE, night)
+	_environment.fog_density = lerpf(.00068,.0004,night)
 	_environment.fog_light_color = horizon
-	# днём половину рассеянного света задаёт голубой цвет, чтобы тени были холодными, а солнце тёплым.
-	# тёмное небо почти не светит, поэтому ночью остаётся только цвет
-	_environment.ambient_light_color = DAY_SHADE.lerp(NIGHT_LIGHT, night)
-	_environment.ambient_light_sky_contribution = 0.5 * (1.0 - night)
-	_environment.ambient_light_energy = lerpf(_day_ambient, night_ambient, night)
+	_environment.ambient_light_color = NIGHT_LIGHT
+	# тёмное небо почти не светит, поэтому ночью рассеянный свет задаёт цвет, а не небо
+	_environment.ambient_light_sky_contribution = 1.0 - night
+	_environment.ambient_light_energy = lerpf(_day_ambient*1.1, night_ambient, night)
 
 
 func _mix(by_day: Color, by_dusk: Color, by_night: Color, day: float, night: float) -> Color:

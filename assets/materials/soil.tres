@@ -1,22 +1,10 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="StandardMaterial3D" format=3]
 
-[ext_resource type="Shader" path="res://assets/materials/ground_dusty.gdshader" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/soil.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/textures/asphalt.png" id="3"]
-[ext_resource type="Texture2D" path="res://assets/textures/asphalt_n.png" id="4"]
-[ext_resource type="Texture2D" path="res://assets/textures/track_cracks.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/textures/soil.png" id="1"]
 
 [resource]
-shader = ExtResource("1")
-shader_parameter/base = ExtResource("2")
-shader_parameter/grain = ExtResource("3")
-shader_parameter/grain_normal = ExtResource("4")
-shader_parameter/spots = ExtResource("5")
-shader_parameter/tint = Color(1.05, 1, 0.95, 1)
-shader_parameter/base_size = 2.0
-shader_parameter/grain_size = 1.5
-shader_parameter/dust = 0.25
-shader_parameter/contrast = 0.3
-shader_parameter/bump = 0.8
-shader_parameter/polish = 0.9
-shader_parameter/shine = 0.15
+albedo_texture = ExtResource("1")
+roughness = 1.0
+metallic_specular = 0.1
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+texture_filter = 5
