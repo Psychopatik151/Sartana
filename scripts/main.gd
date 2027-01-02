@@ -12,7 +12,7 @@ const CONTROL_POINTS := {
 }
 const LABEL_HEIGHT := 25.0
 const PLAYER_HELP := "WASD бег, Shift быстрее, Ctrl шагом, пробел прыжок, колесо камера, P в туалет\nE сесть в машину, на велосипед или мопед, F говорить с жителями, T телефон, F2 полёт над картой, Esc отпустить мышь"
-const CAR_HELP := "WASD ехать, пробел ручник, V вид из салона, R поставить на колёса\nРадио: Q и Z станция, C другая песня, [ ] громкость\nE выйти, F2 полёт над картой, Esc отпустить мышь"
+const CAR_HELP := "WASD ехать, пробел ручник, V вид из салона, L фары, R поставить на колёса, держать R починить\nРадио: Q и Z станция, C другая песня, [ ] громкость\nE выйти, F2 полёт над картой, Esc отпустить мышь"
 const BIKE_HELP := "WASD ехать, Shift быстрее, пробел задний тормоз и занос\nE сойти, F2 полёт над картой, Esc отпустить мышь"
 const MOPED_HELP := "WASD ехать, пробел задний тормоз и занос, L фара\nE сойти, F2 полёт над картой, Esc отпустить мышь"
 const FLY_HELP := "WASD движение, Q/E ниже и выше, Shift быстрее\nF2 вернуться на землю, Esc отпустить мышь"
@@ -51,6 +51,9 @@ func _ready() -> void:
 	_minimap.places = CONTROL_POINTS
 	add_child(_minimap)
 	add_child(_wallet)
+	var gates := Breakables.new()
+	gates.name = "Breakables"
+	add_child(gates)
 	_needs.player = _player
 	add_child(_needs)
 	_weather.day = _day

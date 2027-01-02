@@ -32,6 +32,7 @@ STICKER_ASPECT = 1024 / 576
 HEADLIGHT = (0.602, 0.615)  # середина фары
 HEADLIGHT_SCALE = 1.1
 GRILLE = (0.478, 0.528, 0.704)  # половина ширины, низ, верх
+HINGED = ("Hood", "Trunk")  # капот и багажник отваливаются в аварии, scripts/car_damage.gd
 RENAME = {"car_paint": "car_paint_orange", "car_seat": "car_seat_brown", "car_trim": "car_trim_brown",
           "car_plate": "car_plate_2101"}
 
@@ -56,6 +57,9 @@ def read_parts(path):
         for prim in gltf["meshes"][node["mesh"]]["primitives"]:
             at = prim["attributes"]
             verts, normals = accessor(at["POSITION"]), accessor(at["NORMAL"])
+            title = node["name"]
+            if title in HINGED or title.startswith("Bumper"):  # у этих узлов своё начало координат
+                verts = verts + np.float32(places[title][0])
             uv = accessor(at["TEXCOORD_0"]) if "TEXCOORD_0" in at else np.zeros((len(verts), 2))
             tris = accessor(prim["indices"]).reshape(-1, 3).astype(int)
             key = np.unique(np.round(verts, 4), axis=0, return_inverse=True)[1].ravel()[tris]
@@ -65,7 +69,7 @@ def read_parts(path):
             name = gltf["materials"][prim["material"]]["name"]
             for i in np.unique(island):
                 used, index = np.unique(tris[island == i], return_inverse=True)
-                parts.append([node["name"], name, verts[used], normals[used], uv[used], index.reshape(-1, 3)])
+                parts.append(["Body" if title.startswith("Bumper") else title, name, verts[used], normals[used], uv[used], index.reshape(-1, 3)])
     return parts, places
 
 
@@ -318,6 +322,10 @@ for bumper in ("BumperFront", "BumperRear"):
     for part in parts:
         if part[0] == bumper:
             part[2] = part[2] - middle
+
+for part in parts:
+    if part[0] in HINGED:
+        part[2] = part[2] - np.float32(places[part[0]][0])
 
 TURN = np.array(((1, 0, 0), (0, 0, -1), (0, 1, 0)))  # из осей игры в оси Blender
 for node in dict.fromkeys(p[0] for p in parts):

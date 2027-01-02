@@ -25,7 +25,11 @@ extends Resource
 @export var drift_angle := 38.0  # градусы, на которые машину разворачивает боком
 @export var drift_hold := 0.9  # 0 газ занос не держит, 1 держит, пока нажаты газ и поворот
 @export var drift_recovery := 0.7  # с, за сколько шины снова цепляются
+@export_group("Подвеска")
+@export var spring := 34.0  # жёсткость пружин: меньше число, сильнее машину качает
+@export var damping := 2.6  # амортизаторы: меньше число, дольше она качается
 @export_group("Мотор")
+@export var exhaust := Vector3(-0.22, 0.21, -2.2)  # конец выхлопной трубы, нос машины по +Z
 @export var idle_rpm := 850.0
 @export var shift_rpm := 5300.0
 @export var gears: PackedFloat32Array = [3.24, 1.98, 1.29, 1.0]

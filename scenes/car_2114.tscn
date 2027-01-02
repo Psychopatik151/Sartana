@@ -100,10 +100,7 @@ use_as_steering = true
 wheel_radius = 0.289
 wheel_rest_length = 0.16
 suspension_travel = 0.14
-suspension_stiffness = 48.0
 suspension_max_force = 16000.0
-damping_compression = 2.6
-damping_relaxation = 4.2
 
 [node name="FR" type="VehicleWheel3D" parent="."]
 position = Vector3(-0.677, 0.395, 1.23)
@@ -111,30 +108,21 @@ use_as_steering = true
 wheel_radius = 0.289
 wheel_rest_length = 0.16
 suspension_travel = 0.14
-suspension_stiffness = 48.0
 suspension_max_force = 16000.0
-damping_compression = 2.6
-damping_relaxation = 4.2
 
 [node name="RL" type="VehicleWheel3D" parent="."]
 position = Vector3(0.677, 0.395, -1.23)
 wheel_radius = 0.289
 wheel_rest_length = 0.16
 suspension_travel = 0.14
-suspension_stiffness = 48.0
 suspension_max_force = 16000.0
-damping_compression = 2.6
-damping_relaxation = 4.2
 
 [node name="RR" type="VehicleWheel3D" parent="."]
 position = Vector3(-0.677, 0.395, -1.23)
 wheel_radius = 0.289
 wheel_rest_length = 0.16
 suspension_travel = 0.14
-suspension_stiffness = 48.0
 suspension_max_force = 16000.0
-damping_compression = 2.6
-damping_relaxation = 4.2
 
 [node name="SmokeL" type="GPUParticles3D" parent="."]
 position = Vector3(0.677, 0.1, -1.32)

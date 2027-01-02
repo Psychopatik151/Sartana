@@ -51,6 +51,7 @@ text = "{Калімера|Доброе утро}, сынок!
 [node name="Sweeper" node_paths=PackedStringArray("carried") instance=ExtResource("1")]
 dialogue = SubResource("dialogue")
 height = 1.58
+female = true
 speed = 0.7
 walk_stride = 0.87
 lane = 0.0

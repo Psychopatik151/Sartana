@@ -19,6 +19,7 @@ text = "Привет! Смотри, какое у меня платье!
 
 [node name="Red" instance=ExtResource("1")]
 height = 1.14
+female = true
 dialogue = SubResource("dialogue")
 walk_stride = 1.41
 head_scale = 1.20

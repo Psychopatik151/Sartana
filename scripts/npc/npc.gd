@@ -35,6 +35,7 @@ enum State { WALK, BUSY, DODGE, CHAT, SHOCK, FALL, LIE, RISE }
 @export var hit_speed := 3.0  # м/с, с этой скорости машина сбивает
 @export var falls_back := true  # в клипе падают на спину
 @export var lie_time := Vector2(3.0, 5.0)
+@export var female := false  # чьим голосом кричит
 
 const SMOKING: Array[StringName] = [&"Smoke", &"Sit_Smoke"]  # в клипе две затяжки
 const DRAG := Vector2(0.06, 0.56)  # доля затяжки, когда рука у рта и голову поворачивать нельзя
@@ -53,6 +54,9 @@ const DODGE_SPEED := 3.2
 const DODGE_TIME := 1.3  # за столько секунд до наезда отскакивает
 const CHAT_LEAVE := 4.0  # м, дальше разговор обрывается
 const BUBBLE_GAP := 0.22  # м от макушки до реплики
+const LEAP_SPEED := 9.0  # м/с, так отскакивает ребёнок, которого машина уже почти задела
+const LEAP_FROM := 3.0  # м/с, медленнее машина никого не задевает всерьёз
+const YELL_TIME := 3.2  # с, сколько видна фраза над головой
 const PATIENCE := 6.0  # сколько ждёт, если дорогу загородили
 
 var crowd: NpcCrowd
@@ -82,6 +86,12 @@ var _lag := 0.0
 var _partner: Npc
 var _talked := false
 var _bubble: Label3D
+var _voice: AudioStreamPlayer3D
+var _yell_left := 0.0
+var _silent := 0.0  # с, пока снова не ругается вслед машине
+var _hop := 0.0  # м/с вверх, когда подбросило
+var _lift := 0.0  # м над землёй
+var _leaping := false
 var _home := Vector2.ZERO  # место и поворот того, кто стоит без пути
 var _home_facing := 0.0
 var _points := PackedFloat32Array()
@@ -181,6 +191,11 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if school_away or not school_exit.is_empty(): return
 	_timer -= delta
+	_silent -= delta
+	if _yell_left > 0.0:
+		_yell_left -= delta
+		if _yell_left <= 0.0:
+			hush()
 	var from := global_position
 	match state:
 		State.WALK:
@@ -584,9 +599,11 @@ func _watch_cars() -> void:
 		if to.length() > 40.0:
 			continue
 		var ahead := motion / fast
-		if fast > hit_speed and car.touches(global_position, height, RADIUS + fast * 0.034):
-			if not seated:
-				_knock_down(motion)
+		if fast > (hit_speed if is_adult() else LEAP_FROM) and car.touches(global_position, height, RADIUS + fast * 0.034):
+			if not is_adult():
+				_leap(car, motion)
+			elif not seated:
+				_knock_down(motion, car.body)
 			return
 		if state == State.DODGE or seated:
 			continue
@@ -608,6 +625,9 @@ func _start_dodge(miss: Vector2, ahead: Vector2, clear: float) -> void:
 	_partner = null
 	state = State.DODGE
 	hush()
+	_leaping = false
+	if is_adult() and _silent <= 0.0 and randf() < 0.5:
+		yell("near")
 	_goal = Vector2(global_position.x, global_position.z) + away * need
 	_timer = 1.2
 	_play(walk_clip, 0.1)
@@ -617,7 +637,11 @@ func _dodge(delta: float) -> void:
 	var at := Vector2(global_position.x, global_position.z)
 	var to := _goal - at
 	_pace = DODGE_SPEED
-	if to.length() > 0.05:
+	if _leaping and to.length() > 0.05:
+		at += to.limit_length(LEAP_SPEED * delta)
+		_turn(to, delta * 3.0)
+		_animate_walk()
+	elif to.length() > 0.05:
 		at = _keep_off(at, at + to.limit_length(DODGE_SPEED * delta))
 		_turn(to, delta * 3.0)
 		_animate_walk()
@@ -625,16 +649,63 @@ func _dodge(delta: float) -> void:
 		_play(&"Stand")
 	_move_to(at, delta)
 	if _timer <= 0.0:
+		if _leaping:
+			_leaping = false
+			collision_layer = 1
 		_resume()
 
 
-func _knock_down(motion: Vector2) -> void:
+## Ребёнок выпрыгивает из-под самой машины вбок.
+func _leap(car: NpcCrowd.Vehicle, motion: Vector2) -> void:
+	if _leaping:
+		return
+	var ahead := motion.normalized()
+	var to := Vector2(global_position.x - car.body.global_position.x, global_position.z - car.body.global_position.z)
+	var miss := to - ahead * to.dot(ahead)
+	var away := miss.normalized() if miss.length() > 0.05 else Vector2(-ahead.y, ahead.x)
+	if not _is_open(away, car.half_width + 1.0):
+		away = -away
+	_partner = null
+	hush()
+	_leaping = true
+	collision_layer = 0
+	state = State.DODGE
+	_goal = Vector2(global_position.x, global_position.z) + away * (car.half_width + 1.3 - miss.dot(away))
+	_timer = 1.0
+	_play(walk_clip, 0.05)
+
+
+## Кричит: фраза видна над головой и слышна рядом. kind: scream, hit или near.
+func yell(kind: String) -> void:
+	if tier > 1:
+		return
+	if not _voice:
+		_voice = AudioStreamPlayer3D.new()
+		_voice.unit_size = 7.0
+		_voice.max_distance = 70.0
+		_voice.position.y = height * 0.9
+		_voice.pitch_scale = randf_range(0.93, 1.06)  # у каждого голос чуть свой
+		add_child(_voice)
+	var row := NpcYells.pick(kind, female)
+	_voice.stream = row.stream
+	_voice.play()
+	_silent = 8.0
+	if row.text != "":
+		_show_bubble(row.text)
+		_yell_left = YELL_TIME
+
+
+func _knock_down(motion: Vector2, car: VehicleBody3D) -> void:
 	collision_layer = 0  # машина не врезается в человека, как в столб
 	_partner = null
 	_head.target = Vector3.INF
 	state = State.FALL
 	hush()
-	_slide = motion.limit_length(9.0) * 0.55
+	_slide = motion.limit_length(16.0) * 0.6
+	_hop = clampf(motion.length() * 0.2 - 0.5, 0.0, 3.6)
+	_yell_left = 0.0
+	yell("scream")
+	crowd.hit_person(self, car, motion.length())
 	_facing = atan2(-motion.x, -motion.y) if falls_back else atan2(motion.x, motion.y)
 	rotation.y = _facing
 	if not _is_open(_slide.normalized(), _slide.length() * 0.4 + 0.5):
@@ -644,10 +715,17 @@ func _knock_down(motion: Vector2) -> void:
 
 
 func _fall(delta: float) -> void:
-	_slide = _slide.move_toward(Vector2.ZERO, 7.0 * delta)
+	_lift += _hop * delta
+	_hop -= 9.8 * delta
+	if _lift <= 0.0:
+		_lift = 0.0
+		_hop = 0.0
+	_visual.position.y = _lift
+	_slide = _slide.move_toward(Vector2.ZERO, (7.0 if _lift <= 0.0 else 1.5) * delta)
 	_move_to(Vector2(global_position.x, global_position.z) + _slide * delta, delta)
-	if _timer <= 0.0 and _slide.is_zero_approx():
+	if _timer <= 0.0 and _slide.is_zero_approx() and _lift <= 0.0:
 		state = State.LIE
+		yell("hit")
 		_timer = randf_range(lie_time.x, lie_time.y)
 
 

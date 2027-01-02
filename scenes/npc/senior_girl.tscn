@@ -23,6 +23,7 @@ text = "Привет. Я с ними просто за компанию.
 [node name="SeniorGirl" instance=ExtResource("1")]
 dialogue = SubResource("dialogue")
 height = 1.67
+female = true
 walk_stride = 1.41
 hit_speed = inf
 busy_time = Vector2(10, 24)
