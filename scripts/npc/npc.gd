@@ -110,6 +110,8 @@ var _carried_rest := Transform3D.IDENTITY
 
 
 func _ready() -> void:
+	if is_inf(hit_speed) and temper != Temper.CALM:  # кого не сбивает машина, те дети
+		temper = Temper.CHILD
 	_visual.scale = Vector3.ONE * (height / MODEL_HEIGHT)
 	_facing = global_rotation.y
 	if carried:
