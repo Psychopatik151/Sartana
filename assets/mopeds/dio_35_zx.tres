@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="MopedSpecs" format=3]
+
+[ext_resource type="Script" path="res://scripts/moped_specs.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/audio/moped/two_stroke_idle.wav" id="idle"]
+[ext_resource type="AudioStream" path="res://assets/audio/moped/two_stroke_mid.wav" id="mid"]
+[ext_resource type="AudioStream" path="res://assets/audio/moped/two_stroke_high.wav" id="high"]
+[ext_resource type="AudioStream" path="res://assets/audio/moped/two_stroke_start.wav" id="start"]
+[ext_resource type="AudioStream" path="res://assets/audio/moped/two_stroke_stop.wav" id="stop"]
+
+[resource]
+script = ExtResource("1")
+title = "Honda Dio ZX (35-й)"
+hint = "Honda Dio ZX"
+cruise_speed = 72.0
+max_speed = 82.0
+acceleration = 3.6
+thrust = 1.6
+braking = 7.5
+steer_angle = 48.0
+cornering = 7.5
+rider_lean = 0.32
+gears = 0
+idle_rpm = 2000.0
+top_rpm = 7200.0
+smoke = 0.8
+loops = Array[AudioStream]([ExtResource("idle"), ExtResource("mid"), ExtResource("high")])
+loop_rpm = PackedFloat32Array(2080, 4700, 6450)
+start_sound = ExtResource("start")
+stop_sound = ExtResource("stop")
