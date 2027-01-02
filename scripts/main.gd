@@ -26,6 +26,7 @@ var _yablochko: Car = preload("res://world/yablochko.tscn").instantiate()
 var _transport: Transport = preload("res://world/transport.tscn").instantiate()
 var _minimap: Minimap = preload("res://scenes/minimap.tscn").instantiate()
 var _wallet: Wallet = preload("res://scenes/wallet.tscn").instantiate()
+var _body: BodyShape = preload("res://scenes/body_shape.tscn").instantiate()
 
 @onready var _terrain: Terrain3D = $Terrain3D
 @onready var _player: Player = $Player
@@ -44,6 +45,9 @@ func _ready() -> void:
 	_minimap.places = CONTROL_POINTS
 	add_child(_minimap)
 	add_child(_wallet)
+	_body.player = _player
+	_body.transport = _transport
+	add_child(_body)
 	add_child(_labels)
 	for title: String in CONTROL_POINTS:
 		var point: Vector2 = CONTROL_POINTS[title]
