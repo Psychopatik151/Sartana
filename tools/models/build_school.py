@@ -35,7 +35,7 @@ MATS = {
     "paint_white": ((.9, .9, .9), 0, .5), "paint_blue": ((.05, .18, .48), 0, .5),
     "metal_grey": ((.5, .52, .54), .6, .5), "metal_dark": ((.08, .08, .09), .5, .6),
     "glass": ((.03, .05, .07), .3, .1), "tile_entrance": ((.45, .28, .2), 0, .6),
-    "wood_dark": ((.16, .07, .03), 0, .6), "school_wear": ((.4, .3, .25), 0, .9),
+    "wood_dark": ((.16, .07, .03), 0, .6), "metal_worn": ((.08, .07, .06), 0, .8), "school_wear": ((.4, .3, .25), 0, .9),
 }
 NAMES = list(MATS)
 
@@ -198,18 +198,19 @@ class Wall:
 
 
     def sticker(self, name, u0, v0, wide, high, w=.008, flip=False):
-        """Наклейка износа из school_wear.png: потёк, трещина, отвалившаяся штукатурка. Левый нижний угол в u0, v0."""
+        """Наклейка износа из school_wear.png: потёк, трещина, закрашенное место. Левый нижний угол в u0, v0."""
         x0, y0, x1, y1 = (c / 1024 for c in ATLAS[name])
         if flip:
             x0, x1 = x1, x0
         self.rect(u0, u0 + wide, v0, v0 + high, w, "school_wear", [(x0, 1 - y1), (x1, 1 - y1), (x1, 1 - y0), (x0, 1 - y0)])
 
 
+GRILLES = random.Random(12)
 AGE = random.Random(37)  # свой счётчик, чтобы износ не менял шторы главного фасада
 
 
-def age_wall(w, holes, old=1.0, bricks=0, patches=0):
-    """Износ стены: потёки под окнами, трещины у углов окон, шторы, bricks пятен голого кирпича, patches закрашенных мест."""
+def age_wall(w, holes, old=1.0, cracks=0, patches=0):
+    """Износ стены: потёки под окнами, трещины у углов окон, шторы, cracks трещин посреди стены, patches закрашенных мест."""
     wins = [h for h in holes if h[4] == "win"]
     for h in wins:
         u0, u1, v0, v1 = h[:4]
@@ -239,11 +240,11 @@ def age_wall(w, holes, old=1.0, bricks=0, patches=0):
                 return u, v
         return None
 
-    for i in range(bricks):
+    for i in range(cracks):
         size = AGE.uniform(.75, 1.25)
         at = free(size, size, PLINTH + .02, 2.3 if i % 3 else TOP - .2)  # чаще внизу
         if at:
-            w.sticker(f"brick{AGE.randrange(2)}", *at, size, size, .014, AGE.random() < .5)
+            w.sticker(f"crack{AGE.randrange(2)}", at[0] + size * .27, at[1], size * .46, size, .014, AGE.random() < .5)
     for _ in range(patches):
         wide, high = AGE.uniform(1.0, 1.9), AGE.uniform(.6, .95)
         at = free(wide, high, PLINTH + .15, 2.25)
@@ -276,7 +277,7 @@ def storeys(us, width, floors=(0, 1, 2), height=1.95):
             for f in floors for u in us]
 
 
-def build_wall(a, b, holes, top, mat="school_beige", ends=(.05, .05), old=1.0, bricks=0, patches=0):
+def build_wall(a, b, holes, top, mat="school_beige", ends=(.05, .05), old=1.0, cracks=0, patches=0):
     w = Wall(a, b)
     w.grid(PLINTH, top, holes, mat)
     w.grid(DEEP, PLINTH, holes, "school_plinth", .05, ends)
@@ -290,23 +291,72 @@ def build_wall(a, b, holes, top, mat="school_beige", ends=(.05, .05), old=1.0, b
             w.window(h, 3, (.2, .4, .6, .8), .22)
         elif h[4] == "door":
             w.door(h)
-    age_wall(w, holes, old, bricks, patches)
+    age_wall(w, holes, old, cracks, patches)
+    for h in holes:                                        # сбоку и сзади решётки первого этажа ржавые, рисунок разный
+        if h[4] == "win" and h[2] < 4:
+            grille(w, h, 1, "metal_worn", (GRILLES.choice(("sun", "sun", "rhombs")),))
     return w
 
 
 random.seed(8)
 
 
-def grille(w, h, step=.3):
-    """Оконная решётка первого этажа."""
-    u0, u1, v0, v1 = h[:4]
-    n = max(2, round((u1 - u0) / step))
-    for i in range(n + 1):
-        u = u0 + (u1 - u0) * i / n
-        w.bar(u - .01, u + .01, v0, v1, .02, .04, "metal_dark", "lr")
-    for q in (.04, .35, .65, .96):
-        v = v0 + (v1 - v0) * q
-        w.bar(u0, u1, v - .01, v + .01, .02, .045, "metal_dark", "bt")
+def grille(w, h, panels, mat, kinds=("sun",)):
+    """Сварная решётка на окне первого этажа, по рисунку на каждую из panels секций: лучи, веер из угла, ромбы."""
+    near, far = .05, .068                                  # решётка стоит чуть перед стеной на штырях
+
+    def rod(a, b, t=.016):
+        d = (V(b) - V(a)).normalized()
+        e = V((-d.y, d.x)) * t / 2
+        q = [V(a) - e, V(b) - e, V(b) + e, V(a) + e]
+        face([w.p(*c, far) for c in q], mat, w.n)
+        for c0, c1, k in ((q[0], q[1], -1), (q[3], q[2], 1)):
+            face([w.p(*c0, near), w.p(*c1, near), w.p(*c1, far), w.p(*c0, far)], mat, (w.r * e.x + UP * e.y) * k)
+
+    def reach(o, a, box):
+        """Где луч из точки o под углом a упрётся в рамку."""
+        c, s = math.cos(a), math.sin(a)
+        ts = [(lim - q) / k for q, k, lims in ((o[0], c, box[:2]), (o[1], s, box[2:])) for lim in lims if abs(k) > 1e-6]
+        return min(t for t in ts if t > 1e-6)
+
+    def fan(o, a0, a1, n, r, box):
+        """Солнце: полукруг радиуса r, лучи до рамки и дуга, которая держит их посередине."""
+        at = lambda a, t: (o[0] + math.cos(a) * t, o[1] + math.sin(a) * t)
+        for i in range(n + 1):
+            a = a0 + (a1 - a0) * i / n
+            if 0 < i < n:
+                rod(at(a, r), at(a, reach(o, a, box)))
+            if i:
+                b = a0 + (a1 - a0) * (i - 1) / n
+                for k in (r, r * 3.1):
+                    rod(at(b, k), at(a, k))
+
+    wide = (h[1] - h[0]) / panels
+    for i in range(panels):
+        u0, u1, v0, v1 = h[0] + wide * i + .01, h[0] + wide * (i + 1) - .01, h[2] + .03, h[3] - .03
+        box = (u0, u1, v0, v1)
+        for a, b in (((u0, v0), (u1, v0)), ((u0, v1), (u1, v1)), ((u0, v0), (u0, v1)), ((u1, v0), (u1, v1))):
+            rod(a, b, .026)
+        for u in (u0, u1):                                 # штыри в откос
+            for v in (v0 + .25, v1 - .25):
+                w.bar(u - .01, u + .01, v - .01, v + .01, -.03, near, mat, "lrbt")
+        kind = kinds[i % len(kinds)]
+        if kind == "sun":
+            fan(((u0 + u1) / 2, v0), 0, math.pi, 12, .2, box)
+        elif kind == "left":
+            fan((u0, v0), 0, math.pi / 2, 7, .2, box)
+        elif kind == "right":
+            fan((u1, v0), math.pi, math.pi / 2, 7, .2, box)
+        else:                                              # ромбы посередине, прутья сверху и снизу
+            n = round((u1 - u0) / .21)
+            m, s = (v0 + v1) / 2, (u1 - u0) / n
+            for k in range(n):
+                c = u0 + s * (k + .5)
+                rod((c, v0), (c, m - .3))
+                rod((c, m + .3), (c, v1))
+                for x in (-1, 1):
+                    rod((c, m - .3), (c + x * s / 2, m))
+                    rod((c + x * s / 2, m), (c, m + .3))
 
 
 def slopes(x0, x1, z0, z1, y, rise, mat, along="x", over=.25, ends=True):
@@ -367,7 +417,7 @@ def building():
                 q = [h[0] + n * j / k for j in (i, i + 1)]
                 w.rect(*q, h[2] + (0 if random.random() < .7 else .6), h[3], -.165, "curtain")
         if h[2] < 4:
-            grille(w, h)
+            grille(w, h, 4 if n > 3 else 1, "metal_dark", ("left", "right") if n > 3 else ("sun",))
     # портал: стены, потолок, ступени во всю ширину, стеклянные двери в глубине
     cx, z = W[0] + mid, W[3]
     zb = z - deep
@@ -412,8 +462,8 @@ def building():
     # --- остальные фасады
     d = W[3] - W[2]
     e3 = [d * k for k in (.18, .5, .82)]
-    build_wall((W[1], W[3]), (W[1], W[2]), storeys(e3, 2.1), TOP, old=.8, bricks=1)
-    build_wall((W[0], W[2]), (W[0], W[3]), storeys(e3, 2.1), TOP, old=.8, bricks=1, patches=1)
+    build_wall((W[1], W[3]), (W[1], W[2]), storeys(e3, 2.1), TOP, old=.8, cracks=1)
+    build_wall((W[0], W[2]), (W[0], W[3]), storeys(e3, 2.1), TOP, old=.8, cracks=1, patches=1)
     build_wall((W[1], W[2]), (C[1], W[2]), storeys([2.9], 2.1), TOP, ends=(.05, -.05))
     build_wall((C[0], W[2]), (W[0], W[2]), storeys([2.9], 2.1), TOP, ends=(-.05, .05))
     d = E[3] - E[2]
@@ -421,7 +471,7 @@ def building():
     back = [(E[1] - E[0]) / 21 * (i + .5) for i in range(21)]
     dr = [(u - .8, u + .8, PORCH, 3.1, "door") for u in (back[3], back[17])]
     eh = storeys([u for i, u in enumerate(back) if i not in (3, 17)], 2.1, (0,)) + storeys(back, 2.1, (1, 2)) + dr
-    we = build_wall((E[1], E[2]), (E[0], E[2]), eh, TOP, bricks=4, patches=2)
+    we = build_wall((E[1], E[2]), (E[0], E[2]), eh, TOP, cracks=4, patches=2)
     for k in (1, 7, 14, 20):
         u = back[0] * 2 * k
         broken = k == 14                                   # у этой трубы отвалился низ, стена под ней мокнет
@@ -429,9 +479,8 @@ def building():
         we.sticker("rust", u - .3, 2.0 if broken else 4.6, .6, 6.5 if broken else 5.9, .016)
         if broken:
             we.sticker("drip0", u - .55, PLINTH, 1.1, 2.0, .018)
-            we.sticker("brick1", u - .5, PLINTH + .02, 1.05, 1.05, .016)
-    ws = build_wall((E[1], E[3]), (E[1], E[2]), storeys(e3, 2.1), TOP, bricks=1, patches=1)
-    build_wall((E[0], E[2]), (E[0], E[3]), storeys(e3, 2.1), TOP, bricks=1)
+    ws = build_wall((E[1], E[3]), (E[1], E[2]), storeys(e3, 2.1), TOP, cracks=1, patches=1)
+    build_wall((E[0], E[2]), (E[0], E[3]), storeys(e3, 2.1), TOP, cracks=1)
     build_wall((C[1], E[3]), (E[1], E[3]), storeys([2.5], 2.1), TOP, ends=(-.05, .05))
     build_wall((E[0], E[3]), (C[0], E[3]), storeys([2.9], 2.1), TOP, ends=(.05, -.05))
     # центральный объём и поднятый над ним спортзал с окнами под фронтоном
@@ -459,11 +508,11 @@ def building():
         hs = [(m - .8, m + .8, .15, 2.85, "door")] + storeys([2.2, d - 2.2], 2.1)
         hs += [(m - 1.3, m + 1.3, y, y + 2.3, "win") for y in (4.5, 7.8)]
         if out > 0:
-            build_wall((x1, z1), (x1, z0), hs, TOP, "school_beige", bricks=1, patches=1)
+            build_wall((x1, z1), (x1, z0), hs, TOP, "school_beige", cracks=1, patches=1)
             build_wall((x0, z1), (x1, z1), storeys([(x1 - x0) / 2], 2.1), TOP, "school_beige", (-.05, .05))
             build_wall((x1, z0), (x0, z0), storeys([(x1 - x0) / 2], 2.1), TOP, "school_beige", (.05, -.05))
         else:
-            build_wall((x1, z0), (x1, z1), hs, TOP, "school_beige", bricks=1, patches=1)
+            build_wall((x1, z0), (x1, z1), hs, TOP, "school_beige", cracks=1, patches=1)
             build_wall((x1, z1), (x0, z1), storeys([(x0 - x1) / 2], 2.1), TOP, "school_beige", (.05, -.05))
             build_wall((x0, z0), (x1, z0), storeys([(x0 - x1) / 2], 2.1), TOP, "school_beige", (-.05, .05))
         zm = (z0 + z1) / 2                                 # козырёк и приступок
