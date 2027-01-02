@@ -13,7 +13,9 @@ signal hero_down(npc: Npc)
 
 @export_range(0.3, 3.0) var strength := 1.0  # множитель силы удара, его меняет накачанность
 @export var health_max := 100.0
-@export var recovery := 9.0  # здоровья в секунду, когда давно не били
+@export var recovery := 9.0  # здоровья в секунду, когда давно не били, но только до rested
+@export var rested := 50.0  # до стольких отдышится сам, дальше быстро лечит еда
+@export var slow_recovery := 0.5  # здоровья в секунду после rested: без еды полное минуты за полторы
 @export var jab_power := 11.0
 @export var cross_power := 20.0
 @export_range(0.0, 1.0) var block_part := 0.15  # сколько удара проходит сквозь блок
@@ -202,7 +204,7 @@ func _physics_process(delta: float) -> void:
 	_player.slow = 0.45 if blocking else 1.0
 	_player.face = _wanted_face()
 	if _clock - _last_blow > QUIET and not downed:
-		health = minf(health + recovery * delta, health_max)
+		health = minf(health + (recovery if health < rested else slow_recovery) * delta, health_max)
 	_rivals = _rivals.filter(func(npc: Npc) -> bool: return npc.brawl.is_fighting())
 
 
