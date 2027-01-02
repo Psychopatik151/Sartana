@@ -7,13 +7,15 @@ const CONTROL_POINTS := {
 	"Школа №8": Vector2(407, 278),
 	"Аграрный лицей": Vector2(265, -81),
 	"Детсад №166": Vector2(774, 86),
+	"Братская могила": Vector2(151, -144),
 	"Перекрёсток Челюскінців / Куркчі": Vector2(484, 722),
 	"Въездной знак": Vector2(-1951, 664),
 }
 const LABEL_HEIGHT := 25.0
-const PLAYER_HELP := "WASD бег, Shift быстрее, Ctrl шагом, пробел прыжок, колесо камера\nE сесть в машину или на велосипед, F говорить с жителями, T телефон, F2 полёт над картой, Esc отпустить мышь"
-const CAR_HELP := "WASD ехать, пробел ручник, V вид из салона, R поставить на колёса\nE выйти, F2 полёт над картой, Esc отпустить мышь"
+const PLAYER_HELP := "WASD бег, Shift быстрее, Ctrl шагом, пробел прыжок, колесо камера, P в туалет\nE сесть в машину, на велосипед или мопед, F говорить с жителями, T телефон, F2 полёт над картой, Esc отпустить мышь"
+const CAR_HELP := "WASD ехать, пробел ручник, V вид из салона, R поставить на колёса\nРадио: Q и Z станция, C другая песня, [ ] громкость\nE выйти, F2 полёт над картой, Esc отпустить мышь"
 const BIKE_HELP := "WASD ехать, Shift быстрее, пробел задний тормоз и занос\nE сойти, F2 полёт над картой, Esc отпустить мышь"
+const MOPED_HELP := "WASD ехать, пробел задний тормоз и занос, L фара\nE сойти, F2 полёт над картой, Esc отпустить мышь"
 const FLY_HELP := "WASD движение, Q/E ниже и выше, Shift быстрее\nF2 вернуться на землю, Esc отпустить мышь"
 
 var _flying := false
@@ -25,7 +27,12 @@ var _yablochko: Car = preload("res://world/yablochko.tscn").instantiate()
 ## Велосипеды и доступ к машинам лежат отдельной сценой, чтобы не мешать правкам карты.
 var _transport: Transport = preload("res://world/transport.tscn").instantiate()
 var _minimap: Minimap = preload("res://scenes/minimap.tscn").instantiate()
+var _weather: Weather = preload("res://scenes/weather/weather.tscn").instantiate()
+var _lamps: VillageLamps = preload("res://world/village_lamps.tscn").instantiate()
+var _night_people: NightWalkers = preload("res://world/npc_night.tscn").instantiate()
+var _police: Police = preload("res://scenes/police/police.tscn").instantiate()
 var _wallet: Wallet = preload("res://scenes/wallet.tscn").instantiate()
+var _needs: HeroNeeds = preload("res://scenes/needs.tscn").instantiate()
 var _body: BodyShape = preload("res://scenes/body_shape.tscn").instantiate()
 
 @onready var _terrain: Terrain3D = $Terrain3D
@@ -45,6 +52,20 @@ func _ready() -> void:
 	_minimap.places = CONTROL_POINTS
 	add_child(_minimap)
 	add_child(_wallet)
+	_needs.player = _player
+	add_child(_needs)
+	_weather.day = _day
+	add_child(_weather)
+	_lamps.terrain = _terrain
+	add_child(_lamps)
+	_night_people.day_crowd = $NpcKurkchi
+	add_child(_night_people)
+	move_child(_night_people, 0)  # телефон берёт последнюю толпу на карте, это не должны быть ночные прохожие
+	_police.terrain = _terrain
+	_police.player = _player
+	_police.transport = _transport
+	_police.day = _day
+	add_child(_police)
 	_body.player = _player
 	_body.transport = _transport
 	add_child(_body)
@@ -97,6 +118,8 @@ func _process(_delta: float) -> void:
 
 func _ground_help() -> String:
 	var ridden := _transport.ridden()
+	if ridden is Moped:
+		return MOPED_HELP
 	if ridden is Bike:
 		return BIKE_HELP
 	return CAR_HELP if ridden else PLAYER_HELP

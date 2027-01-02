@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/night_walkers.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/npc/npc_dialogue.gd" id="dialogue"]
+[ext_resource type="PackedScene" path="res://scenes/npc/strong.tscn" id="strong"]
+[ext_resource type="PackedScene" path="res://scenes/npc/grey.tscn" id="grey"]
+[ext_resource type="PackedScene" path="res://scenes/npc/uncle.tscn" id="uncle"]
+[ext_resource type="PackedScene" path="res://scenes/npc/suit.tscn" id="suit"]
+
+[sub_resource type="Curve3D" id="walk_far"]
+bake_interval = 0.5
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 343.054, 0, 238, 0, 0, 0, 0, 0, 0, 361.3, 0, 292.9, 0, 0, 0, 0, 0, 0, 388.839, 0, 376),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Resource" id="strong_talk"]
+script = ExtResource("dialogue")
+title = "Серёга"
+text = "О, кто тут? А, свой. Здорово.
+Не спится. Днём жара, а ночью хоть дышать можно.
+Фонари через один горят, под ноги смотри.
+Собаки слышишь как брешут? Это на меня.
+Давай, {уртаху-м|друг мой}, не шуми только, люди спят."
+
+[sub_resource type="Resource" id="grey_talk"]
+script = ExtResource("dialogue")
+title = "Тётя Галя"
+text = "{Вуй, како!|Ой, беда!} Напугал! Ночь на дворе, а ты ходишь.
+Я от кумы иду, засиделись мы с ней.
+Сверчки-то как поют. К хорошей погоде.
+А если парит весь день, жди грозу, так мама говорила.
+Иди домой, поздно уже."
+
+[sub_resource type="Resource" id="uncle_talk"]
+script = ExtResource("dialogue")
+title = "Дядя Стёпа"
+text = "Доброй ночи. Тоже не спится?
+Я по вечерам обход делаю. Привычка, всю жизнь сторожем был.
+Звёзды какие, глянь. В городе таких нет.
+После грозы дорога как мыло, на машине не гони.
+{Галя-галя.|Потихоньку.} Ну, бывай."
+
+[sub_resource type="Resource" id="suit_talk"]
+script = ExtResource("dialogue")
+title = "Ирина Сергеевна"
+text = "Добрый вечер. Хотя какой уже вечер, ночь.
+Тетради проверяла, вышла воздухом подышать.
+А ты почему не дома? Родители знают, где ты?
+Тихо как. Днём такой тишины у школы не бывает.
+{Фінум ія, сту кало!|Всего хорошего!}"
+
+[node name="NpcNight" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Тротуар" type="Path3D" parent="."]
+curve = SubResource("walk_far")
+
+[node name="Strong" parent="." node_paths=PackedStringArray("route") instance=ExtResource("strong")]
+position = Vector3(345, 14.5496, 244)
+dialogue = SubResource("strong_talk")
+route = NodePath("../Тротуар")
+start = 0.1
+speed = 1.35
+walk_between = Vector2(40, 90)
+
+[node name="Grey" parent="." node_paths=PackedStringArray("route") instance=ExtResource("grey")]
+position = Vector3(355, 14.4823, 275)
+dialogue = SubResource("grey_talk")
+route = NodePath("../Тротуар")
+start = 0.38
+backwards = true
+speed = 1.15
+walk_between = Vector2(50, 110)
+
+[node name="Uncle" parent="." node_paths=PackedStringArray("route") instance=ExtResource("uncle")]
+position = Vector3(368, 13.448, 314)
+dialogue = SubResource("uncle_talk")
+route = NodePath("../Тротуар")
+start = 0.62
+speed = 1.05
+
+[node name="Suit" parent="." node_paths=PackedStringArray("route") instance=ExtResource("suit")]
+position = Vector3(383, 13.0847, 358)
+dialogue = SubResource("suit_talk")
+route = NodePath("../Тротуар")
+start = 0.9
+backwards = true
+speed = 1.3
+walk_between = Vector2(60, 120)

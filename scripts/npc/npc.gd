@@ -3,7 +3,7 @@ extends AnimatableBody3D
 ## Прохожий: ходит по своему пути, останавливается и чем-то занят, обходит людей, отскакивает от машин.
 ## Если машина всё же сбила, падает, лежит и встаёт. Лицо смотрит по +Z. Всеми управляет NpcCrowd.
 
-enum State { WALK, BUSY, DODGE, CHAT, FALL, LIE, RISE }
+enum State { WALK, BUSY, DODGE, CHAT, SHOCK, FALL, LIE, RISE }
 
 @export var height := 1.7  # рост без головного убора, м
 @export var head_scale := 1.0  # у детей голова крупнее относительно тела
@@ -191,6 +191,8 @@ func _physics_process(delta: float) -> void:
 			_dodge(delta)
 		State.CHAT:
 			_chat(delta)
+		State.SHOCK:
+			_shock(delta)
 		State.FALL:
 			_fall(delta)
 		State.LIE:
@@ -503,6 +505,10 @@ func chatter(line: String, listener: Npc) -> void:
 	if pose == &"":
 		pose = &"Sit" if listener.seated else &"Stand"
 	listener._play(pose)
+	_show_bubble(line)
+
+
+func _show_bubble(line: String) -> void:
 	if not _bubble:
 		_bubble = Label3D.new()
 		_bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -521,8 +527,49 @@ func chatter(line: String, listener: Npc) -> void:
 
 
 func hush() -> void:
-	if _bubble:
+	if _bubble and state != State.SHOCK:  # соседи по разговору не обрывают возмущение
 		_bubble.hide()
+
+
+# --- возмущение ---
+
+## Детей и школьников машина не сбивает, так они и отличаются от взрослых.
+func is_adult() -> bool:
+	return is_finite(hit_speed)
+
+
+func can_react() -> bool:
+	return tier == 0 and state <= State.BUSY
+
+
+## Видит ли точку at: она не за спиной и не за стеной.
+func sees(at: Vector3) -> bool:
+	if at == Vector3.INF:
+		return false
+	var eyes := global_position + Vector3.UP * height * 0.93
+	var to := at - eyes
+	var flat := Vector2(to.x, to.z)
+	if flat.length() > 3.0 and flat.normalized().dot(Vector2(sin(_facing), cos(_facing))) < -0.2:
+		return false
+	var ray := PhysicsRayQueryParameters3D.create(eyes, at, 1, crowd.bodies)
+	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+
+## Бросает дела, смотрит на героя и говорит ему line.
+func react(line: String, time: float) -> void:
+	_partner = null
+	state = State.SHOCK
+	_pace = 0.0
+	_timer = time
+	_play(_chat_clip())
+	_show_bubble(line)
+
+
+func _shock(delta: float) -> void:
+	_chat(delta)
+	if _timer <= 0.0:
+		_resume()
+		hush()
 
 
 # --- машины ---
@@ -559,8 +606,8 @@ func _start_dodge(miss: Vector2, ahead: Vector2, clear: float) -> void:
 		if not _is_open(away, need):
 			return
 	_partner = null
-	hush()
 	state = State.DODGE
+	hush()
 	_goal = Vector2(global_position.x, global_position.z) + away * need
 	_timer = 1.2
 	_play(walk_clip, 0.1)
@@ -584,9 +631,9 @@ func _dodge(delta: float) -> void:
 func _knock_down(motion: Vector2) -> void:
 	collision_layer = 0  # машина не врезается в человека, как в столб
 	_partner = null
-	hush()
 	_head.target = Vector3.INF
 	state = State.FALL
+	hush()
 	_slide = motion.limit_length(9.0) * 0.55
 	_facing = atan2(-motion.x, -motion.y) if falls_back else atan2(motion.x, motion.y)
 	rotation.y = _facing
@@ -631,7 +678,10 @@ func _is_open(way: Vector2, distance: float) -> bool:
 func _watch_player() -> void:
 	var target := Vector3.INF
 	var to := crowd.player_head - global_position
-	if crowd.player_head != Vector3.INF and Vector2(to.x, to.z).length() < 4.5:
+	var near := 4.5 if state != State.SHOCK else INF
+	if crowd.kids_look_away and not is_adult():
+		near = 0.0
+	if crowd.player_head != Vector3.INF and Vector2(to.x, to.z).length() < near:
 		target = crowd.player_head
 	elif _partner:
 		target = _partner.global_position + Vector3.UP * (1.15 if _partner.seated else _partner.height * 0.93)

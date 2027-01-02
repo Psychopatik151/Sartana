@@ -2,7 +2,7 @@ class_name Transport
 extends Node3D
 ## Весь транспорт героя: что ему доступно, к чему он ближе, где его собственный велосипед.
 ##
-## only_bikes это начало истории: машины заперты, герой ездит на велосипеде. Открыть машину потом:
+## only_bikes это начало истории: машины и мопеды заперты, герой ездит на велосипеде. Открыть машину потом:
 ## car.available = true. Закрыть отдельный велосипед или машину можно той же галочкой available в инспекторе.
 
 @export var only_bikes := false  # включите, чтобы в начале игры был только велосипед
@@ -43,9 +43,11 @@ func _ready() -> void:
 			node.transport = self
 			if only_bikes:
 				node.available = false
-	for bike: Bike in $"Велосипеды".get_children():
+	for bike: Bike in $"Велосипеды".get_children() + $"Мопеды".get_children():
 		_bikes.append(bike)
 		bike.transport = self
+		if only_bikes and bike is Moped:
+			bike.available = false
 		if bike.own:
 			_own = bike
 	_props = $"Предметы".get_children()
@@ -216,15 +218,16 @@ func _settle(bike: Bike) -> void:
 ## Точка на земле под at, если велосипед там помещается, иначе INF.
 func _spot(bike: Bike, at: Vector3, ahead: Vector3) -> Vector3:
 	var space := get_world_3d().direct_space_state
-	var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 1.8, at + Vector3.DOWN * 2.5, 1)
+	var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 1.8, at + Vector3.DOWN * 2.5, 1, [bike.get_rid()])
 	var hit := space.intersect_ray(ray)
 	if hit.is_empty() or hit.normal.y < 0.85:
 		return Vector3.INF
 	var box := BoxShape3D.new()
-	box.size = Vector3(0.45, 0.8, 1.7)
+	box.size = bike.size
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = box
 	query.transform = Transform3D(Basis.looking_at(-ahead), hit.position + Vector3.UP * 0.75)
+	query.transform.origin += query.transform.basis.x * bike.size_offset
 	query.collision_mask = 1 | Bike.PARKED_LAYER
 	query.exclude = [bike.get_rid()]
 	return hit.position if space.intersect_shape(query, 1).is_empty() else Vector3.INF
@@ -289,7 +292,7 @@ func _process(delta: float) -> void:
 	if _say_left <= 0.0:
 		_hint.visible = offered is Bike
 		if offered is Bike:
-			_hint.text = "E  сесть на свой велосипед" if offered.own else "E  сесть на велосипед"
+			_hint.text = offered.offer()
 	_mark.visible = false
 	if _own and not _own.occupied and player.active:
 		var away := _own.global_position.distance_to(player.global_position)

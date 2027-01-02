@@ -19,6 +19,7 @@ extends Resource
 @export var rear_grip := 1.5  # больше переднего: без ручника машина не срывается
 @export var slip_angle := 7.0  # градусы увода, при которых шина держит лучше всего
 @export_range(0.0, 1.0) var body_roll := 0.25  # крен в поворотах
+@export_range(0.0, 1.0) var wet_grip := 0.66  # сколько сцепления остаётся на мокрой дороге, 1 дождь не мешает
 @export_group("Занос")
 @export_range(0.0, 1.0) var drift_grip := 0.5  # сколько сцепления остаётся сзади в заносе
 @export var drift_angle := 38.0  # градусы, на которые машину разворачивает боком

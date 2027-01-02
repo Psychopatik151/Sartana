@@ -1,0 +1,139 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://world/water/water_0_-4.res" id="1_usjk3"]
+[ext_resource type="ArrayMesh" path="res://world/water/water_3_-4.res" id="2_c20j6"]
+[ext_resource type="ArrayMesh" path="res://world/water/water_3_-3.res" id="3_p1uwf"]
+[ext_resource type="ArrayMesh" path="res://world/water/water_-3_-3.res" id="4_ovfat"]
+[ext_resource type="ArrayMesh" path="res://world/water/water_1_-3.res" id="5_xqrc0"]
+[ext_resource type="ArrayMesh" path="res://world/water/water_-2_-3.res" id="6_3spum"]
+[ext_resource type="ArrayMesh" path="res://world/water/water_3_-2.res" id="7_yr5bx"]
+[ext_resource type="ArrayMesh" path="res://world/water/water_-2_-2.res" id="8_su0h1"]
+[ext_resource type="ArrayMesh" path="res://world/water/water_-1_-2.res" id="9_m8ijw"]
+[ext_resource type="ArrayMesh" path="res://world/water/water_2_-2.res" id="10_ml33f"]
+[ext_resource type="ArrayMesh" path="res://world/water/water_-1_-1.res" id="11_iyaab"]
+[ext_resource type="ArrayMesh" path="res://world/water/water_2_-1.res" id="12_5klu1"]
+[ext_resource type="ArrayMesh" path="res://world/water/water_3_-1.res" id="13_03p75"]
+[ext_resource type="ArrayMesh" path="res://world/water/water_2_0.res" id="14_2in7g"]
+[ext_resource type="ArrayMesh" path="res://world/water/water_2_1.res" id="15_cel1d"]
+[ext_resource type="ArrayMesh" path="res://world/water/water_2_2.res" id="16_bj2aq"]
+[ext_resource type="ArrayMesh" path="res://world/water/water_-4_2.res" id="17_1ebiv"]
+[ext_resource type="ArrayMesh" path="res://world/water/water_3_2.res" id="18_wxf1f"]
+[ext_resource type="ArrayMesh" path="res://world/water/water_-3_2.res" id="19_p4q8w"]
+[ext_resource type="ArrayMesh" path="res://world/water/water_-2_2.res" id="20_kubij"]
+[ext_resource type="ArrayMesh" path="res://world/water/water_0_2.res" id="21_0ic0q"]
+[ext_resource type="ArrayMesh" path="res://world/water/water_1_2.res" id="22_ubmkk"]
+[ext_resource type="ArrayMesh" path="res://world/water/water_-2_3.res" id="23_orsf7"]
+[ext_resource type="ArrayMesh" path="res://world/water/water_0_3.res" id="24_yj21k"]
+[ext_resource type="ArrayMesh" path="res://world/water/water_1_3.res" id="25_4g5cd"]
+[ext_resource type="ArrayMesh" path="res://world/water/water_2_3.res" id="26_vpk4m"]
+[ext_resource type="ArrayMesh" path="res://world/water/water_-1_3.res" id="27_esj6n"]
+
+[node name="Water" type="Node3D" unique_id=534820555]
+
+[node name="Вода_0_-4" type="MeshInstance3D" parent="." unique_id=2007139718]
+cast_shadow = 0
+mesh = ExtResource("1_usjk3")
+
+[node name="Вода_3_-4" type="MeshInstance3D" parent="." unique_id=611729783]
+cast_shadow = 0
+mesh = ExtResource("2_c20j6")
+
+[node name="Вода_3_-3" type="MeshInstance3D" parent="." unique_id=1213959941]
+cast_shadow = 0
+mesh = ExtResource("3_p1uwf")
+
+[node name="Вода_-3_-3" type="MeshInstance3D" parent="." unique_id=1530921822]
+cast_shadow = 0
+mesh = ExtResource("4_ovfat")
+
+[node name="Вода_1_-3" type="MeshInstance3D" parent="." unique_id=150112293]
+cast_shadow = 0
+mesh = ExtResource("5_xqrc0")
+
+[node name="Вода_-2_-3" type="MeshInstance3D" parent="." unique_id=974966283]
+cast_shadow = 0
+mesh = ExtResource("6_3spum")
+
+[node name="Вода_3_-2" type="MeshInstance3D" parent="." unique_id=489187049]
+cast_shadow = 0
+mesh = ExtResource("7_yr5bx")
+
+[node name="Вода_-2_-2" type="MeshInstance3D" parent="." unique_id=1707515131]
+cast_shadow = 0
+mesh = ExtResource("8_su0h1")
+
+[node name="Вода_-1_-2" type="MeshInstance3D" parent="." unique_id=123195140]
+cast_shadow = 0
+mesh = ExtResource("9_m8ijw")
+
+[node name="Вода_2_-2" type="MeshInstance3D" parent="." unique_id=1182912859]
+cast_shadow = 0
+mesh = ExtResource("10_ml33f")
+
+[node name="Вода_-1_-1" type="MeshInstance3D" parent="." unique_id=2099803292]
+cast_shadow = 0
+mesh = ExtResource("11_iyaab")
+
+[node name="Вода_2_-1" type="MeshInstance3D" parent="." unique_id=427799458]
+cast_shadow = 0
+mesh = ExtResource("12_5klu1")
+
+[node name="Вода_3_-1" type="MeshInstance3D" parent="." unique_id=1956347165]
+cast_shadow = 0
+mesh = ExtResource("13_03p75")
+
+[node name="Вода_2_0" type="MeshInstance3D" parent="." unique_id=1989587770]
+cast_shadow = 0
+mesh = ExtResource("14_2in7g")
+
+[node name="Вода_2_1" type="MeshInstance3D" parent="." unique_id=1516558774]
+cast_shadow = 0
+mesh = ExtResource("15_cel1d")
+
+[node name="Вода_2_2" type="MeshInstance3D" parent="." unique_id=2096541294]
+cast_shadow = 0
+mesh = ExtResource("16_bj2aq")
+
+[node name="Вода_-4_2" type="MeshInstance3D" parent="." unique_id=438340305]
+cast_shadow = 0
+mesh = ExtResource("17_1ebiv")
+
+[node name="Вода_3_2" type="MeshInstance3D" parent="." unique_id=1088456966]
+cast_shadow = 0
+mesh = ExtResource("18_wxf1f")
+
+[node name="Вода_-3_2" type="MeshInstance3D" parent="." unique_id=1866353751]
+cast_shadow = 0
+mesh = ExtResource("19_p4q8w")
+
+[node name="Вода_-2_2" type="MeshInstance3D" parent="." unique_id=292147861]
+cast_shadow = 0
+mesh = ExtResource("20_kubij")
+
+[node name="Вода_0_2" type="MeshInstance3D" parent="." unique_id=1487881274]
+cast_shadow = 0
+mesh = ExtResource("21_0ic0q")
+
+[node name="Вода_1_2" type="MeshInstance3D" parent="." unique_id=865989346]
+cast_shadow = 0
+mesh = ExtResource("22_ubmkk")
+
+[node name="Вода_-2_3" type="MeshInstance3D" parent="." unique_id=1076707930]
+cast_shadow = 0
+mesh = ExtResource("23_orsf7")
+
+[node name="Вода_0_3" type="MeshInstance3D" parent="." unique_id=2027988952]
+cast_shadow = 0
+mesh = ExtResource("24_yj21k")
+
+[node name="Вода_1_3" type="MeshInstance3D" parent="." unique_id=1664929603]
+cast_shadow = 0
+mesh = ExtResource("25_4g5cd")
+
+[node name="Вода_2_3" type="MeshInstance3D" parent="." unique_id=943508505]
+cast_shadow = 0
+mesh = ExtResource("26_vpk4m")
+
+[node name="Вода_-1_3" type="MeshInstance3D" parent="." unique_id=122745056]
+cast_shadow = 0
+mesh = ExtResource("27_esj6n")

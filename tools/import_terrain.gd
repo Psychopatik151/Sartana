@@ -25,6 +25,8 @@ func _import() -> void:
 			ProjectSettings.globalize_path("res://raw_data/color.png"), ResourceLoader.CACHE_MODE_IGNORE)
 	terrain.data.import_images(images, Vector3(-SIZE / 2.0, 0.0, -SIZE / 2.0))
 	terrain.data.save_directory(OUTPUT)
+	if FileAccess.file_exists("res://tools/relief/applied.txt"):
+		DirAccess.remove_absolute("res://tools/relief/applied.txt")  # земля снова без мелкого рельефа
 	print("Регионов: %d, высота в (0, 0): %.2f м" % [
 			terrain.data.get_region_count(), terrain.data.get_height(Vector3.ZERO)])
 	terrain.queue_free()
