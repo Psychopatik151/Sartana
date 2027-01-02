@@ -41,7 +41,7 @@ var wallpaper: Texture2D  # вид с улицы для заставки тел�
 var photographer := SocialPhotographer.new()
 
 var _writer := SocialWriter.new()
-var _crowd: NpcCrowd
+var _crowds: Array[NpcCrowd] = []  # у школы, у «Спарты», ночные прохожие
 var _player: Player
 var _day: DayCycle
 var _next := 12.0
@@ -63,7 +63,7 @@ func _start() -> void:
 	_player = get_tree().get_first_node_in_group(&"player")
 	_day = get_tree().get_first_node_in_group(&"day_cycle")
 	for node in get_parent().get_parent().find_children("*", "NpcCrowd", true, false):
-		_crowd = node
+		_crowds.append(node)
 	for i in 0 if _loaded else 6:
 		var post := _compose_plain()
 		post.stamp -= 40.0 * (6 - i) + randf() * 30.0
@@ -148,7 +148,7 @@ func report(kind: StringName, place: Vector3, node: Node3D = null, details := {}
 	if node is Npc:
 		_name_person(node, facts)
 		skip.append(node.get_rid())
-	for car in _cars():
+	for car in cars():
 		skip.append(car.get_rid())
 	if _player:
 		skip.append(_player.get_rid())
@@ -298,9 +298,9 @@ func _compose_plain() -> SocialPost:
 ## Фотография из жизни: себя, соседа, героя, машины или просто улицы. false, если рядом некого снимать.
 func _post_photo() -> bool:
 	var camera := get_viewport().get_camera_3d()
-	if not _crowd or not camera:
+	if not camera:
 		return false
-	var near := _crowd.people.filter(func(npc: Npc) -> bool:
+	var near := people().filter(func(npc: Npc) -> bool:
 		return npc.tier == 0 and npc.height > ADULT and is_finite(npc.hit_speed) and npc.state < Npc.State.DODGE)
 	if near.is_empty():
 		return false
@@ -330,7 +330,7 @@ func _shoot_life(kind: String, author: Npc, near: Array) -> bool:
 	var target: Node3D = _player
 	if kind == "car":
 		target = null
-		for car in _cars():
+		for car in cars():
 			if not car.get("occupied"):
 				target = car
 	elif not _player or not _player.visible:
@@ -433,7 +433,7 @@ func _publish(post: SocialPost) -> void:
 
 func _sign(npc: Npc) -> SocialPost:
 	var post := SocialPost.new()
-	var person: Array = [npc.dialogue.title, _gender(npc)] if npc else _writer_person()
+	var person: Array = [npc.dialogue.title, _gender(npc)] if npc and npc.dialogue else _writer_person()
 	post.author = person[0]
 	post.handle = SocialWriter.handle(person[0])
 	post.color = color_of(person[0])
@@ -457,24 +457,33 @@ func _gender(npc: Npc) -> String:
 
 
 func _name_person(npc: Npc, facts: Dictionary) -> void:
+	if not npc.dialogue:
+		facts["жертва"] = "Кто-то"
+		return
 	facts["жертва"] = npc.dialogue.title
 	facts["род"] = _gender(npc)
 
 
+## Все жители на карте, у кого есть имя.
+func people() -> Array[Npc]:
+	var all: Array[Npc] = []
+	for crowd in _crowds:
+		for npc in crowd.people:
+			if is_instance_valid(npc) and npc.dialogue:
+				all.append(npc)
+	return all
+
+
 func _pick_person() -> Npc:
-	if not _crowd:
-		return null
-	var all := _crowd.people.filter(func(npc: Npc) -> bool: return npc.dialogue and npc.height > ADULT)
+	var all := people().filter(func(npc: Npc) -> bool: return npc.height > ADULT)
 	return all.pick_random() if not all.is_empty() else null
 
 
 ## Ближайший взрослый, который стоит на ногах и видит место.
 func _find_witness(place: Vector3, node: Node3D) -> Npc:
-	if not _crowd:
-		return null
 	var found: Npc
 	var best := WITNESS
-	for npc in _crowd.people:
+	for npc in people():
 		var distance := npc.global_position.distance_to(place)
 		if npc != node and npc.height > ADULT and npc.state < Npc.State.FALL and distance > 3.0 and distance < best:
 			best = distance
@@ -482,11 +491,12 @@ func _find_witness(place: Vector3, node: Node3D) -> Npc:
 	return found
 
 
-func _cars() -> Array[VehicleBody3D]:
+func cars() -> Array[VehicleBody3D]:
 	var out: Array[VehicleBody3D] = []
-	if _crowd:
-		for car in _crowd.cars:
-			out.append(car.body)
+	for crowd in _crowds:
+		for car in crowd.cars:
+			if car.body not in out:
+				out.append(car.body)
 	return out
 
 
