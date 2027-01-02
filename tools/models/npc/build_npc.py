@@ -300,6 +300,24 @@ class Body:
         V = np.concatenate(rows); t = grid(4, len(k)); m = len(V); t = t if normals(V, t)[:, 1].mean() > 0 else t[:, ::-1]; N = normals(V, t); Ei = np.arange(3 * len(k), 4 * len(k)); w = s.one(2 * m, 'DEF-head')
         s.add('cap', np.concatenate([t, t[:, ::-1] + m, rim(Ei, Ei + m)]), np.concatenate([V, V - [0, .004, 0]]), w, np.tile(V[:, [0, 2]], (2, 1)), np.array(brim or col) * .95, np.concatenate([N, -N]))
 
+    def glasses(s, col, w=.0240, h=.0160, r=.0012):
+        """прямоугольные очки без стёкол: две рамки, переносица, дужки за уши. w, h: половины размера рамки, r: половина толщины"""
+        b = np.unique(np.concatenate([s.F[i] for i in np.where(s.G == 'body')[0]])); v = s.o[b]; v = v[(v[:, 1] > 1.58 + s.dy) & (np.abs(v[:, 0]) < .12)]; y = s.eye[1] - .002
+        ex = max(abs(s.o[np.concatenate([s.F[i] for i in np.where(s.G == 'helper-l-eye')[0]]), 0].mean()), w + .0085); f = v[(v[:, 2] > .03) & (np.abs(v[:, 1] - y) < h + .004)]; fr = lambda x, m=.006: f[np.abs(np.abs(f[:, 0]) - x) < m, 2].max()
+        sq = np.array([[1, 1], [-1, 1], [-1, -1], [1, -1]]) * r
+        def bar(P, O):  # брусок вдоль линии P, O смотрит наружу
+            T = unit(np.gradient(P, axis=0)); S_ = unit(O - (O * T).sum(1)[:, None] * T); V, t, _ = tube(P, S_, np.cross(S_, T), np.broadcast_to(sq, (len(P), 4, 2)), caps=True)
+            t = t if np.einsum('ij,ij->i', V[t[:, 0]], np.cross(V[t[:, 1]], V[t[:, 2]])).sum() > 0 else t[:, ::-1]; n = np.cross(V[t[:, 1]] - V[t[:, 0]], V[t[:, 2]] - V[t[:, 0]])  # грани плоские
+            s.add('misc', np.arange(3 * len(t)).reshape(-1, 3), V[t].reshape(-1, 3), s.one(3 * len(t), 'DEF-head'), col=col, N=np.repeat(unit(n), 3, 0))
+        zi = fr(ex - w * .8) + .003; zo = max(fr(ex + w * .8) + .004, zi - .008); zm = fr(ex) + .004; zi = max(zi, zm); k = (zo - zi) / (2 * w); Z = lambda x: zi + k * (x - ex + w)  # рамка чуть загнута к вискам
+        a = np.radians(np.arange(0, 360, 30) + 15); q = .0045; c = np.stack([np.sign(np.cos(a)) * (w - q) + q * np.cos(a), np.sign(np.sin(a)) * (h - q) + q * np.sin(a)], 1); c = np.concatenate([c, c[:2]])
+        for sg in (-1, 1):
+            x = ex + c[:, 0]; bar(np.stack([sg * x, y + c[:, 1], Z(x)], 1), np.stack([sg * c[:, 0], c[:, 1], 0 * x], 1))
+            x = ex + w; yt = y + h * .55; z = np.array([Z(x), Z(x) - .004, .080, .045, .025, .005, -.012, -.024, -.034]); near_ = lambda q: v[(np.abs(v[:, 2] - q) < .010) & (np.abs(v[:, 1] - yt) < .012), 0]
+            X = np.array([x + .001, x + .004] + [np.abs(near_(k)).max() + .004 if k > .035 else np.abs(near_(k)).min() + .005 for k in z[2:]])  # сзади берём голову без уха
+            bar(np.stack([sg * X, yt + np.array([0, 0, 0, 0, 0, 0, 0, -.006, -.020]), z], 1), np.broadcast_to([sg * 1., 0, 0], (9, 3)))
+        x = np.linspace(-1, 1, 7); g = ex - w; top = f[(np.abs(f[:, 0]) < .004) & (np.abs(f[:, 1] - y - .004) < .005), 2].max() + .0025; z0 = Z(ex - w); bar(np.stack([x * g, y + .004 + .003 * (1 - x ** 2), z0 + max(top - z0, .001) * (1 - x ** 2)], 1), np.broadcast_to([0, 0, 1.], (7, 3)))
+
     def long_hair(s, back, front, h=.012, fringe=None):
         """длинные волосы или каре: над кожей головы, по бокам и сзади свисают. back, front: до какой высоты"""
         D = np.radians; K, n, m = 56, 12, 11; a = np.linspace(-180, 180, K + 1); aa = np.abs(a); end = np.interp(aa, [0, 22, 40, 54, 66, 80, 180], [67, 68, 73, 80, 88, 92, 92]); end = np.maximum(end, np.interp(aa, [0, 30, 46, 54], [fringe, fringe, fringe - 2, 0])) if fringe else end
