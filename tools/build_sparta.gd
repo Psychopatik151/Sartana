@@ -1,7 +1,7 @@
 extends SceneTree
 ## Собирает world/sparta.tscn: развлекательный клуб «Спарта» на углу Куркчі и Партизанської.
 ## Здание по фотографиям 2021 года: центр досуга в два этажа, вывеска на аттике, длинное крыло под шифером.
-## Летняя площадка с зонтом, стоянка на пять машин, ночью гости.
+## Летняя площадка с пивным шатром, стоянка на пять машин, ночью гости.
 ## Запуск из корня проекта: godot --headless --script res://tools/build_sparta.gd
 ## Внимание: перезаписывает сцену, ручные правки в ней пропадут. Рельеф и улицу не меняет.
 ##
@@ -40,7 +40,11 @@ const WOOD := preload("res://assets/materials/wood_light.tres")
 const PLANK := preload("res://assets/materials/wood_dark.tres")
 const CUSHION := preload("res://assets/materials/sparta_cushion.tres")
 const PILLOW := preload("res://assets/materials/sparta_pillow.tres")
-const FABRIC := preload("res://assets/materials/sparta_fabric.tres")
+const TENT_CLOTH := preload("res://assets/materials/sparta_tent.tres")
+const TENT_LOGO := preload("res://assets/materials/sparta_tent_logo.tres")
+const TENT_ROOF := Color("1a7432")
+const TENT_LIGHT := Color("55a548")
+const TENT_DARK := Color("17642b")
 const TILE := preload("res://assets/materials/paving.tres")
 const KERB := preload("res://assets/materials/kerb_grey.tres")
 const WHITE_KERB := preload("res://assets/materials/kerb_white.tres")
@@ -63,7 +67,11 @@ const NO_BACK: Array[Vector3] = [Vector3.FORWARD]
 # летняя площадка
 const DECK := Vector3(16.6, 0.1, -17.7)
 const DECK_HALF := Vector2(7.2, 6.55)
-const UMBRELLA := Vector3(1.65, 0, -2.3)
+const TENT := Rect2(-7.1, -5.72, 14.2, 9.87)  # шатёр в осях площадки, к зданию он открыт
+const TENT_EAVE := 3.0
+const TENT_RISE := 3.5  # от края крыши до конька
+const TENT_RIDGE := 3.4  # половина длины конька
+const TENT_OUT := 0.08  # свес крыши за стенку
 
 ## Что занимает клуб, в осях сцены. Отсюда уходят деревья, трава и шиферный забор.
 const AREA := [[-29, -12], [-8, -12], [7.5, -12], [7.5, -26.5], [37.6, -26.5], [37.6, 12.5], [28.5, 14], [28, 23.5], [-15.9, 23.5], [-15.9, 30.2], [-19.7, 30.2], [-19.7, 23.5], [-29, 23.5]]
@@ -110,8 +118,8 @@ func _initialize() -> void:
 	_mesh("Площадка", "deck")
 	_lounge()
 	_mesh("Мебель", "lounge")
-	_shade()
-	_mesh("ЗонтИОгоньки", "shade")
+	_tent()
+	_mesh("Шатёр", "tent")
 	_pile = _glow
 	var glow := _mesh("Сияние", "glow")
 	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -574,49 +582,190 @@ func _music_stand(t: Transform3D) -> void:
 	_solid_box(t.translated_local(Vector3(0, 0.8, 0)), Vector3(3.6, 1.6, 0.6))
 
 
-## Большой зонт и гирлянды.
-func _shade() -> void:
-	var t := Transform3D(Basis.IDENTITY, DECK + UMBRELLA)
-	_pile.lathe(DARK, t, PackedVector2Array([Vector2(0.45, 0), Vector2(0.45, 0.1), Vector2(0.06, 0.12), Vector2(0.06, 4.2), Vector2(0.14, 4.22), Vector2(0, 4.4)]), 12)
-	var pole := CylinderShape3D.new()
-	pole.radius = 0.1
-	pole.height = 4.0
-	_solid(pole, t.translated_local(Vector3.UP * 2.0))
-	const RADIUS := 4.0
-	var rim := func(i: int, k: float) -> Vector3:
-		var a := TAU * (i + 0.5) / 8.0
-		return Vector3(cos(a) * RADIUS * k, 4.15 - 1.15 * k - 0.16 * sin(k * PI), sin(a) * RADIUS * k)
-	for i in 8:
-		var tone := Color("efe6d6") if i % 2 else Color("8c2440")
-		for k in 4:
-			var a: Vector3 = rim.call(i, k / 4.0)
-			var b: Vector3 = rim.call(i + 1, k / 4.0)
-			var c: Vector3 = rim.call(i + 1, (k + 1) / 4.0)
-			var d: Vector3 = rim.call(i, (k + 1) / 4.0)
-			var n := (c - a).cross(d - b).normalized()
-			n = n if n.y > 0.0 else -n
-			if k:
-				_pile.tri(FABRIC, [t * a, t * b, t * c], [n, n, n], [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO], tone)
-			_pile.tri(FABRIC, [t * a, t * c, t * d], [n, n, n], [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO], tone)
-		var p: Vector3 = rim.call(i, 1.0)
-		var q: Vector3 = rim.call(i + 1, 1.0)
-		_pile.quad(FABRIC, t * p, t * q, t * (q + Vector3.DOWN * 0.3), t * (p + Vector3.DOWN * 0.3), ((p + q) * Vector3(1, 0, 1)).normalized(), tone.darkened(0.12))
-		# спица со светодиодной лентой снизу
-		var inner: Vector3 = rim.call(i, 0.12)
-		_pile.tube(DARK, t, [inner + Vector3.DOWN * 0.03, p + Vector3.DOWN * 0.03], 0.02, 4)
-		_pile.tube(AMBER, t, [inner + Vector3.DOWN * 0.06, p + Vector3.DOWN * 0.06], 0.014, 4)
-	_glow.halo(HALO, t * Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3.ZERO), Vector3(0, 0, -3.3), Vector2(6.4, 6.4), AMBER_GLOW * 0.4)
-	# столбы с гирляндами: от края площадки к стене
+## Пивной шатёр «Оболонь»: крыша с прогибом к коньку, стенки с арочными окнами, два входа. К зданию стенки нет.
+func _tent() -> void:
 	var deck := Transform3D(Basis.IDENTITY, DECK)
-	var front := [Vector3(-7.0, 3.9, -6.3), Vector3(-2.4, 3.9, -6.3), Vector3(5.8, 3.9, -6.3), Vector3(7.0, 3.9, -3.2)]
-	var back := [Vector3(-5.2, 5.0, 6.3), Vector3(-1.6, 5.0, 6.3), Vector3(3.0, 5.0, 6.3), Vector3(6.0, 5.0, 4.3)]
-	for i in front.size():
-		var p: Vector3 = front[i]
-		_pile.box(DARK, deck, Vector3(p.x, 1.95, p.z), Vector3(0.09, 3.95, 0.09))
-		_solid_box(deck.translated_local(Vector3(p.x, 1.95, p.z)), Vector3(0.12, 3.9, 0.12))
-		_garland(deck, p, back[i])
-		if i:
-			_garland(deck, front[i - 1], p)
+	var c := TENT.get_center()
+	var half := TENT.size * 0.5
+	var sides := [
+		[Transform3D(Basis(Vector3.UP, PI), Vector3(c.x, 0, TENT.position.y)), half.x, half.y, 5, 3],  # к дороге, вход в четвёртом пролёте
+		[Transform3D(Basis(Vector3.UP, PI / 2), Vector3(TENT.end.x, 0, c.y)), half.y, half.x, 3, 1],  # к стоянке, вход посередине
+		[Transform3D(Basis(Vector3.UP, -PI / 2), Vector3(TENT.position.x, 0, c.y)), half.y, half.x, 3, -1],
+		[Transform3D(Basis.IDENTITY, Vector3(c.x, 0, TENT.end.y)), half.x, half.y, 3, -2]]
+	var roof := PackedVector3Array()
+	for side: Array in sides:
+		var t: Transform3D = deck * side[0]
+		var wide: float = side[1] * 2.0
+		_tent_slope(t, side[1], side[2], roof)
+		_tent_valance(t, side[1])
+		var bay: float = wide / side[3]
+		for i: int in side[3] + 1:
+			var x: float = i * bay - side[1]
+			_pile.box(FRAME, t, Vector3(x, 1.5, 0), Vector3(0.07, 3.0, 0.07), Color.WHITE, [Vector3.DOWN])
+			if side[4] == -2:
+				_solid_box(t.translated_local(Vector3(x, 1.5, 0)), Vector3(0.1, 3.0, 0.1))
+		if side[4] == -2:
+			continue
+		for i: int in side[3]:
+			var at := t.translated_local(Vector3((i + 0.5) * bay - side[1], 0, 0))
+			if i == side[4]:
+				_tent_door(at, bay)
+			else:
+				_tent_window(at, bay, i % 2 == 0)
+	var shape := ConcavePolygonShape3D.new()
+	shape.backface_collision = true
+	shape.set_faces(roof)
+	_solid(_save(shape, "tent_shape"), Transform3D.IDENTITY)
+	# каркас под крышей, по нему светодиодная лента
+	var ends := [Vector3(c.x - TENT_RIDGE, _tent_height(0.0) - 0.05, c.y), Vector3(c.x + TENT_RIDGE, _tent_height(0.0) - 0.05, c.y)]
+	_pile.tube(FRAME, deck, ends, 0.035, 6)
+	_pile.tube(AMBER, deck, [ends[0] + Vector3.DOWN * 0.05, ends[1] + Vector3.DOWN * 0.05], 0.014, 4)
+	for i in 4:
+		var top: Vector3 = ends[i % 2]
+		var foot := Vector3(TENT.end.x if i % 2 else TENT.position.x, 0, TENT.end.y if i > 1 else TENT.position.y)
+		var line := []
+		var strip := []
+		for k in 7:
+			var p := Vector3(lerpf(top.x, foot.x, k / 6.0), _tent_height(k / 6.0) - 0.07, lerpf(top.z, foot.z, k / 6.0))
+			line.append(p)
+			strip.append(p + Vector3.DOWN * 0.05)
+		_pile.tube(FRAME, deck, line, 0.03, 6)
+		_pile.tube(AMBER, deck, strip, 0.014, 4)
+	# гирлянды: под крышей и от края шатра к стене над танцполом
+	for x: float in [-1.0, 1.0]:
+		_garland(deck, Vector3(c.x + x * TENT_RIDGE, 5.9, c.y), Vector3(c.x + x * 2.4, 3.0, TENT.position.y + 0.1))
+		_garland(deck, Vector3(c.x + x * TENT_RIDGE, 5.9, c.y), Vector3(c.x + x * 2.4, 3.0, TENT.end.y - 0.1))
+	for p: Vector2 in [Vector2(-6.9, -4.6), Vector2(-2.4, -3.6), Vector2(-2.4, 0.2), Vector2(2.4, 1.6), Vector2(2.4, 4.6), Vector2(6.9, 6.0)]:
+		_garland(deck, Vector3(p.x, 3.0, TENT.end.y + 0.1), Vector3(p.y, 4.9, 6.3))
+
+
+## Высота крыши: k от 0 на коньке до 1 на краю.
+func _tent_height(k: float) -> float:
+	return TENT_EAVE + TENT_RISE * pow(1.0 - k, 1.35)
+
+
+## Скат над стороной: run это расстояние от стенки до середины шатра, конёк есть только у длинных сторон.
+func _tent_slope(t: Transform3D, half: float, run: float, faces: PackedVector3Array) -> void:
+	var ridge := TENT_RIDGE if half > run else 0.0
+	var reach := run + TENT_OUT if half > run else run - TENT_RIDGE + TENT_OUT
+	var at := func(x: float, k: float) -> Vector3: return t * Vector3(x, _tent_height(k), TENT_OUT - reach * (1.0 - k))
+	var normal := func(k: float) -> Vector3:
+		return (t.basis * Vector3(0, reach, TENT_RISE * 1.35 * pow(1.0 - k, 0.35))).normalized()
+	var wide := func(k: float) -> float: return lerpf(ridge, half + TENT_OUT, k)
+	const STEPS := 8
+	for i in STEPS:
+		var k := i / float(STEPS)
+		var l := (i + 1) / float(STEPS)
+		var a: Vector3 = at.call(-wide.call(k), k)
+		var b: Vector3 = at.call(wide.call(k), k)
+		var c: Vector3 = at.call(wide.call(l), l)
+		var d: Vector3 = at.call(-wide.call(l), l)
+		var n: Vector3 = normal.call(k)
+		var m: Vector3 = normal.call(l)
+		var uv := [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]
+		_pile.tri(TENT_CLOTH, [a, c, d], [n, m, m], uv, TENT_ROOF)
+		faces.append_array([a, c, d])
+		if ridge or i:
+			_pile.tri(TENT_CLOTH, [a, b, c], [n, n, m], uv, TENT_ROOF)
+			faces.append_array([a, b, c])
+	# слово и над ним эмблема, лежат на ткани
+	var size := 6.0 if ridge else 3.0
+	var low := 0.84 if ridge else 0.9
+	for part: Array in [[size, size * 224.0 / 1024.0, Rect2(0, 0, 1, 0.4375)], [size * 0.5, size * 0.5 * 288.0 / 512.0, Rect2(0, 0.4375, 0.5, 0.5625)]]:
+		var slope := Vector2(reach, TENT_RISE * 1.35 * pow(1.0 - low + 0.1, 0.35)).length()
+		var high: float = low - part[1] / slope
+		var uv: Rect2 = part[2]
+		for i in 4:
+			var k := lerpf(high, low, i / 4.0)
+			var l := lerpf(high, low, (i + 1) / 4.0)
+			var n: Vector3 = normal.call(k)
+			var m: Vector3 = normal.call(l)
+			var w: float = part[0] * 0.5
+			var p := [at.call(-w, k) + n * 0.02, at.call(w, k) + n * 0.02, at.call(w, l) + m * 0.02, at.call(-w, l) + m * 0.02]
+			var v := uv.position.y + uv.size.y * i / 4.0
+			var u := uv.position.y + uv.size.y * (i + 1) / 4.0
+			_pile.tri(TENT_LOGO, [p[0], p[1], p[2]], [n, n, m], [Vector2(uv.position.x, v), Vector2(uv.end.x, v), Vector2(uv.end.x, u)])
+			_pile.tri(TENT_LOGO, [p[0], p[2], p[3]], [n, m, m], [Vector2(uv.position.x, v), Vector2(uv.end.x, u), Vector2(uv.position.x, u)])
+		low = high - 0.02
+
+
+## Свисающий край крыши со словами в ряд.
+func _tent_valance(t: Transform3D, half: float) -> void:
+	var w := half + TENT_OUT
+	_sheet(t.translated_local(Vector3(0, 0, TENT_OUT)), PackedVector2Array([Vector2(-w, 2.62), Vector2(w, 2.62), Vector2(w, TENT_EAVE), Vector2(-w, TENT_EAVE)]), TENT_DARK)
+	_pile.box(FRAME, t, Vector3(0, 2.62, TENT_OUT), Vector3(w * 2.0, 0.025, 0.02))
+	var count := roundi(w * 2.0 / 2.0)
+	for i in count:
+		_tent_logo(t, Vector3((i + 0.5) * w * 2.0 / count - w, 2.81, TENT_OUT + 0.012), 1.45, false)
+
+
+func _tent_logo(t: Transform3D, at: Vector3, wide: float, emblem: bool) -> void:
+	var h := Vector2(wide, wide * (288.0 / 512.0 if emblem else 224.0 / 1024.0)) * 0.5
+	var uv := Rect2(0, 0.4375, 0.5, 0.5625) if emblem else Rect2(0, 0, 1, 0.4375)
+	_pile.quad(TENT_LOGO, t * (at + Vector3(-h.x, -h.y, 0)), t * (at + Vector3(h.x, -h.y, 0)), t * (at + Vector3(h.x, h.y, 0)), t * (at + Vector3(-h.x, h.y, 0)),
+		t.basis.z, Color.WHITE, [Vector2(uv.position.x, uv.end.y), uv.end, Vector2(uv.end.x, uv.position.y), uv.position])
+
+
+## Плоский кусок ткани, виден с обеих сторон.
+func _sheet(t: Transform3D, shape: PackedVector2Array, tone: Color) -> void:
+	var list := Geometry2D.triangulate_polygon(shape)
+	for i in range(0, list.size(), 3):
+		var p := []
+		for k in 3:
+			p.append(t * Vector3(shape[list[i + k]].x, shape[list[i + k]].y, 0))
+		_pile.tri(TENT_CLOTH, p, [t.basis.z, t.basis.z, t.basis.z], [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO], tone)
+
+
+func _tent_window(t: Transform3D, bay: float, emblem: bool) -> void:
+	var b := bay * 0.5
+	var w := bay * 0.34
+	const SILL := 1.02
+	const SPRING := 1.72
+	const TOP := 2.42
+	_sheet(t, PackedVector2Array([Vector2(-b, 0.02), Vector2(b, 0.02), Vector2(b, 0.85), Vector2(-b, 0.85)]), TENT_DARK)
+	_pile.box(FRAME, t, Vector3(0, 0.85, 0), Vector3(bay, 0.03, 0.03))
+	_tent_logo(t, Vector3(0, 0.3 if emblem else 0.44, 0.015), bay * (0.42 if emblem else 0.62), false)
+	if emblem:
+		_tent_logo(t, Vector3(0, 0.6, 0.015), 0.62, true)
+	var outline := [Vector3(-w, SILL, 0), Vector3(-w, SPRING, 0)]
+	for side: float in [-1.0, 1.0]:
+		var half := PackedVector2Array([Vector2(side * b, 0.85), Vector2(0, 0.85), Vector2(0, SILL), Vector2(side * w, SILL), Vector2(side * w, SPRING)])
+		for i in range(1, 7):
+			var a := PI * 0.5 * i / 6.0
+			half.append(Vector2(side * w * cos(a), SPRING + (TOP - SPRING) * sin(a)))
+		half.append_array([Vector2(0, 2.64), Vector2(side * b, 2.64)])
+		_sheet(t, half, TENT_LIGHT)
+	for i in range(1, 13):
+		var a := PI * (1.0 - i / 12.0)
+		outline.append(Vector3(w * cos(a), SPRING + (TOP - SPRING) * sin(a), 0))
+	outline.append_array([Vector3(w, SILL, 0), Vector3(-w, SILL, 0)])
+	_pile.tube(FRAME, t, outline, 0.025, 4)
+	for x: float in [-0.5, 0.0, 0.5]:
+		var top := SPRING + (TOP - SPRING) * sqrt(1.0 - x * x)
+		_pile.box(FRAME, t, Vector3(x * w, (SILL + top) * 0.5, 0), Vector3(0.014, top - SILL, 0.014))
+	for y: float in [1.37, SPRING]:
+		_pile.box(FRAME, t, Vector3(0, y, 0), Vector3(w * 2.0, 0.014, 0.014))
+	_solid_box(t.translated_local(Vector3(0, 1.32, 0)), Vector3(bay, 2.64, 0.08))
+
+
+## Вход: белая рама, створки распахнуты наружу и прижаты к стенке.
+func _tent_door(t: Transform3D, bay: float) -> void:
+	const OPEN := 0.78  # половина проёма
+	const TALL := 2.25
+	var b := bay * 0.5
+	_sheet(t, PackedVector2Array([Vector2(-b, TALL), Vector2(b, TALL), Vector2(b, 2.64), Vector2(-b, 2.64)]), TENT_LIGHT)
+	_pile.box(FRAME, t, Vector3(0, TALL, 0), Vector3(OPEN * 2.0 + 0.08, 0.08, 0.08))
+	for side: float in [-1.0, 1.0]:
+		var middle := side * (b + OPEN) * 0.5
+		_sheet(t, PackedVector2Array([Vector2(side * b, 0.02), Vector2(side * OPEN, 0.02), Vector2(side * OPEN, TALL), Vector2(side * b, TALL)]), TENT_LIGHT)
+		_pile.box(FRAME, t, Vector3(side * OPEN, TALL * 0.5, 0), Vector3(0.08, TALL, 0.08), Color.WHITE, [Vector3.DOWN])
+		_solid_box(t.translated_local(Vector3(middle, 1.32, 0)), Vector3(b - OPEN, 2.64, 0.08))
+		var leaf := t.translated_local(Vector3(side * (OPEN + 0.36), 0, 0.075))
+		_pile.box(FRAME, leaf, Vector3(0, 0.45, 0), Vector3(0.64, 0.8, 0.03))
+		_pile.box(FRAME, leaf, Vector3(0, 2.14, 0), Vector3(0.64, 0.08, 0.04))
+		for x: float in [-0.3, 0.3]:
+			_pile.box(FRAME, leaf, Vector3(x, 1.1, 0), Vector3(0.06, 2.1, 0.04))
+		_pile.box(FRAME, leaf, Vector3(0, 1.45, 0), Vector3(0.6, 0.03, 0.03))
 
 
 func _garland(t: Transform3D, a: Vector3, b: Vector3) -> void:
@@ -636,7 +785,7 @@ func _lights() -> void:
 	var group := Node3D.new()
 	_add(_root, group, "Свет")
 	for row: Array in [
-			["ПодЗонтом", DECK + UMBRELLA + Vector3(0, 2.6, 0), Color(1.0, 0.7, 0.4), 6.5, 1.5],
+			["ВШатре", DECK + Vector3(0.8, 3.0, -1.2), Color(1.0, 0.74, 0.46), 9.5, 2.6],
 			["УБара", DECK + Vector3(-3.3, 2.2, 0.8), Color(1.0, 0.25, 0.6), 6.5, 2.2],
 			["Танцы", DECK + Vector3(1.0, 2.9, 3.4), Color(0.25, 0.7, 1.0), 6.5, 2.4],
 			["Фасад", Vector3(-EAST + BLOCK * 0.5, 8.6, SOUTH + 6.0), Color(0.6, 0.7, 1.0), 11.0, 1.6],
@@ -716,7 +865,7 @@ func _cars() -> void:
 func _flowers() -> void:
 	var group := Node3D.new()
 	_add(_root, group, "Кадки")
-	for p: Vector3 in [Vector3(-20.9, 0, SOUTH + 1.9), Vector3(-14.7, 0, SOUTH + 1.9), DECK + Vector3(-5.0, 0, -6.1), DECK + Vector3(-0.6, 0, -6.1), DECK + Vector3(3.8, 0, -6.1), DECK + Vector3(6.75, 0, -5.4)]:
+	for p: Vector3 in [Vector3(-20.9, 0, SOUTH + 1.9), Vector3(-14.7, 0, SOUTH + 1.9), DECK + Vector3(-5.0, 0, -6.1), DECK + Vector3(-0.6, 0, -6.1), DECK + Vector3(3.8, 0, -6.1), DECK + Vector3(6.6, 0, -6.1)]:
 		if p.y == 0.0:
 			p = _land(p.x, p.z, 0.0)
 		_pile.box(DARK, Transform3D(Basis.IDENTITY, p), Vector3(0, 0.24, 0), Vector3(1.3 if p.x < 22.5 else 0.5, 0.52, 0.5))
@@ -755,7 +904,7 @@ func _people() -> void:
 	_guest(crowd, "НаДиване2", "suit", north + Vector3(0.0, 0, 0), -6.0, [&"Sit", &"Sit_Talk"], true, "Вероника",
 		"Добрый вечер.\nЯ на минутку зашла, а уже третий час сижу.\nМузыка хорошая, только соседям, наверное, не спится.\nХорошего вечера!")
 	_guest(crowd, "СКальяном", "beard", DECK + Vector3(-1.75 + sofa, 0, -2.2), 90.0, [&"Sit_Smoke", &"Sit"], true, "Борода",
-		"Тихо. Слышишь бас? Красота.\nЯ этот зонт помогал ставить. Вчетвером еле подняли.\n{На мі каньсь хасавєть!|Не переживай!} Всё будет.\nБывай.")
+		"Тихо. Слышишь бас? Красота.\nЯ этот шатёр помогал ставить. Вчетвером еле подняли.\n{На мі каньсь хасавєть!|Не переживай!} Всё будет.\nБывай.")
 	_guest(crowd, "Напротив", "wine", DECK + Vector3(5.05 - sofa, 0, -1.05), -90.0, [&"Sit_Talk", &"Sit"], true, "Женёк",
 		"Здорово! Пятёрка у входа вся наша, кстати.\nМоя тёмно-синяя. Не царапай, понял?\nШучу. Смотри сколько хочешь.\nДавай!")
 	_guest(crowd, "Танцует1", "polo", DECK + Vector3(0.1, 0, 2.9), 50.0, [&"Dance"], false, "Владос",
