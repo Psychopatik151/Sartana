@@ -79,23 +79,23 @@ curve = SubResource("walk_near")
 curve = SubResource("sweep")
 
 [node name="НаОстановке" type="Path3D" parent="Пути"]
-position = Vector3(346.1, 14.6, 253.2)
+position = Vector3(346.1, 14.6781, 253.2)
 curve = SubResource("stop")
 
 [node name="Лавочка" parent="." instance=ExtResource("2")]
-position = Vector3(367.161, 13.75, 304.387)
+position = Vector3(367.161, 13.5103, 304.387)
 rotation = Vector3(0, -1.2508, 0)
 
 [node name="Olive" parent="." instance=ExtResource("4")]
-position = Vector3(366.811, 13.75, 304.029)
+position = Vector3(366.811, 13.5023, 304.029)
 rotation = Vector3(0, -1.2508, 0)
 
 [node name="Sweeper" parent="." node_paths=PackedStringArray("route") instance=ExtResource("3")]
-position = Vector3(359.5, 14.3, 283)
+position = Vector3(359.5, 14.2282, 283)
 route = NodePath("../Пути/УВорот")
 
 [node name="Wine" parent="." node_paths=PackedStringArray("route", "friend") instance=ExtResource("5")]
-position = Vector3(367, 13.8, 318)
+position = Vector3(367, 13.2637, 318)
 route = NodePath("../Пути/ТротуарУШколы")
 start = 0.72
 backwards = true
@@ -107,7 +107,7 @@ route = NodePath("../Пути/ТротуарДлинный")
 start = 0.12
 
 [node name="Polo" parent="." node_paths=PackedStringArray("route") instance=ExtResource("7")]
-position = Vector3(346.1, 14.7, 253.2)
+position = Vector3(346.1, 14.7781, 253.2)
 route = NodePath("../Пути/НаОстановке")
 
 [node name="Uncle" parent="." instance=ExtResource("uncle")]
@@ -119,7 +119,7 @@ position = Vector3(374.2, 14.02, 302.3)
 rotation = Vector3(0, -1.043, 0)
 
 [node name="Boss" parent="." instance=ExtResource("boss")]
-position = Vector3(372.9, 14.0, 301.6)
+position = Vector3(372.9, 13.9767, 301.6)
 rotation = Vector3(0, 1.077, 0)
 
 [node name="Blouse" parent="." instance=ExtResource("blouse")]
@@ -131,7 +131,7 @@ position = Vector3(378.2, 14.3, 292.2)
 rotation = Vector3(0, -2.099, 0)
 
 [node name="Beige" parent="." instance=ExtResource("beige")]
-position = Vector3(372, 14.3, 285)
+position = Vector3(372, 14.3129, 285)
 rotation = Vector3(0, -2.404, 0)
 
 [node name="Suit" parent="." instance=ExtResource("suit")]
@@ -159,7 +159,7 @@ position = Vector3(385.2, 14.37, 245.5)
 rotation = Vector3(0, 2.622, 0)
 
 [node name="Grandpa" parent="." instance=ExtResource("grandpa")]
-position = Vector3(371.0, 14.3, 283.9)
+position = Vector3(371.0, 14.3191, 283.9)
 rotation = Vector3(0, 0.738, 0)
 
 [node name="Strong" parent="." instance=ExtResource("strong")]
@@ -180,25 +180,25 @@ route = NodePath("../Пути/ТротуарДлинный")
 start = 0.5
 
 [node name="Shirt" parent="." node_paths=PackedStringArray("route") instance=ExtResource("shirt")]
-position = Vector3(378, 13.5, 344)
+position = Vector3(378, 12.7185, 344)
 route = NodePath("../Пути/ТротуарДлинный")
 start = 0.85
 backwards = true
 
 [node name="SeniorWhite" parent="." instance=ExtResource("senior_white")]
-position = Vector3(436.798, 14.710, 224.180)
+position = Vector3(436.798, 15.6327, 224.180)
 rotation = Vector3(0, -1.259, 0)
 
 [node name="SeniorTee" parent="." instance=ExtResource("senior_tee")]
-position = Vector3(437.025, 14.710, 224.885)
+position = Vector3(437.025, 15.6322, 224.885)
 rotation = Vector3(0, -1.259, 0)
 
 [node name="SeniorTrack" parent="." instance=ExtResource("senior_track")]
-position = Vector3(435.458, 14.700, 224.098)
+position = Vector3(435.458, 15.6224, 224.098)
 rotation = Vector3(0, 2.319, 0)
 
 [node name="SeniorGirl" parent="." instance=ExtResource("senior_girl")]
-position = Vector3(435.996, 14.709, 225.605)
+position = Vector3(435.996, 15.6311, 225.605)
 rotation = Vector3(0, 1.446, 0)
 
 [node name="Разговоры" type="Node" parent="."]

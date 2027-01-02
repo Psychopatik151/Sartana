@@ -58,7 +58,7 @@ script = ExtResource("1")
 curve = SubResource("walk_far")
 
 [node name="Strong" parent="." node_paths=PackedStringArray("route") instance=ExtResource("strong")]
-position = Vector3(345, 14.5, 244)
+position = Vector3(345, 14.5496, 244)
 dialogue = SubResource("strong_talk")
 route = NodePath("../Тротуар")
 start = 0.1
@@ -66,7 +66,7 @@ speed = 1.35
 walk_between = Vector2(40, 90)
 
 [node name="Grey" parent="." node_paths=PackedStringArray("route") instance=ExtResource("grey")]
-position = Vector3(355, 14.5, 275)
+position = Vector3(355, 14.4823, 275)
 dialogue = SubResource("grey_talk")
 route = NodePath("../Тротуар")
 start = 0.38
@@ -75,14 +75,14 @@ speed = 1.15
 walk_between = Vector2(50, 110)
 
 [node name="Uncle" parent="." node_paths=PackedStringArray("route") instance=ExtResource("uncle")]
-position = Vector3(368, 13.8, 314)
+position = Vector3(368, 13.448, 314)
 dialogue = SubResource("uncle_talk")
 route = NodePath("../Тротуар")
 start = 0.62
 speed = 1.05
 
 [node name="Suit" parent="." node_paths=PackedStringArray("route") instance=ExtResource("suit")]
-position = Vector3(383, 13.5, 358)
+position = Vector3(383, 13.0847, 358)
 dialogue = SubResource("suit_talk")
 route = NodePath("../Тротуар")
 start = 0.9

@@ -7,196 +7,196 @@
 script = ExtResource("1_hklsl")
 
 [node name="Фонарь1" type="Node3D" parent="." unique_id=1798666023 instance=ExtResource("2_6unxr")]
-transform = Transform3D(-0.00020365318, 0, -1, 0, 1, 0, 1, 0, -0.00020365318, 1215.7999, 23.01, -1477.9)
+transform = Transform3D(-0.00020365318, 0, -1, 0, 1, 0, 1, 0, -0.00020365318, 1215.7999, 22.7557, -1477.9)
 
 [node name="Фонарь2" type="Node3D" parent="." unique_id=865195656 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.500171, 0, -0.8659266, 0, 1, 0, 0.8659266, 0, 0.500171, -18.369999, 38.45, -656.5)
+transform = Transform3D(0.500171, 0, -0.8659266, 0, 1, 0, 0.8659266, 0, 0.500171, -18.369999, 37.8989, -656.5)
 
 [node name="Фонарь3" type="Node3D" parent="." unique_id=1447105065 instance=ExtResource("2_6unxr")]
-transform = Transform3D(-0.96597934, 0, 0.25861925, 0, 1, 0, -0.25861925, 0, -0.96597934, 133.45, 29.64, -238.79999)
+transform = Transform3D(-0.96597934, 0, 0.25861925, 0, 1, 0, -0.25861925, 0, -0.96597934, 133.45, 29.3908, -238.79999)
 
 [node name="Фонарь4" type="Node3D" parent="." unique_id=1938789196 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.25881606, 0, 0.96592665, 0, 1, 0, -0.96592665, 0, 0.25881606, -142.4, 43.84, -926.94995)
+transform = Transform3D(0.25881606, 0, 0.96592665, 0, 1, 0, -0.96592665, 0, 0.25881606, -142.4, 44.2583, -926.94995)
 
 [node name="Фонарь5" type="Node3D" parent="." unique_id=338603100 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.8658247, 0, -0.50034744, 0, 1, 0, 0.50034744, 0, 0.8658247, 442.8, 12.66, 562.67)
+transform = Transform3D(0.8658247, 0, -0.50034744, 0, 1, 0, 0.50034744, 0, 0.8658247, 442.8, 12.3456, 562.67)
 
 [node name="Фонарь6" type="Node3D" parent="." unique_id=1642789958 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.9658739, 0, 0.25901282, 0, 1, 0, -0.25901282, 0, 0.9658739, 570.45996, 8.22, 1063.64)
+transform = Transform3D(0.9658739, 0, 0.25901282, 0, 1, 0, -0.25901282, 0, 0.9658739, 570.45996, 7.6311, 1063.64)
 
 [node name="Фонарь7" type="Node3D" parent="." unique_id=879881863 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.500171, 0, -0.8659266, 0, 1, 0, 0.8659266, 0, 0.500171, 50.23, 32.59, -466.9)
+transform = Transform3D(0.500171, 0, -0.8659266, 0, 1, 0, 0.8659266, 0, 0.500171, 50.23, 31.5784, -466.9)
 
 [node name="Фонарь8" type="Node3D" parent="." unique_id=84240984 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.7073882, 0, 0.7068252, 0, 1, 0, -0.7068252, 0, 0.7073882, 529.57, 8.8, 906.47)
+transform = Transform3D(0.7073882, 0, 0.7068252, 0, 1, 0, -0.7068252, 0, 0.7073882, 529.57, 8.8924, 906.47)
 
 [node name="Фонарь9" type="Node3D" parent="." unique_id=884852127 instance=ExtResource("2_6unxr")]
-transform = Transform3D(-0.96597934, 0, -0.25861925, 0, 1, 0, 0.25861925, 0, -0.96597934, 485.09, 12.67, 727.23)
+transform = Transform3D(-0.96597934, 0, -0.25861925, 0, 1, 0, 0.25861925, 0, -0.96597934, 485.09, 11.768, 727.23)
 
 [node name="Фонарь10" type="Node3D" parent="." unique_id=395955660 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.9658739, 0, 0.25901282, 0, 1, 0, -0.25901282, 0, 0.9658739, -532.64, 8.37, 920.94)
+transform = Transform3D(0.9658739, 0, 0.25901282, 0, 1, 0, -0.25901282, 0, 0.9658739, -532.64, 7.5306, 920.94)
 
 [node name="Фонарь11" type="Node3D" parent="." unique_id=467938482 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.8658247, 0, 0.50034744, 0, 1, 0, -0.50034744, 0, 0.8658247, 1157.7, 13.309999, -437.25998)
+transform = Transform3D(0.8658247, 0, 0.50034744, 0, 1, 0, -0.50034744, 0, 0.8658247, 1157.7, 13.5422, -437.25998)
 
 [node name="Фонарь12" type="Node3D" parent="." unique_id=2005785933 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.9658739, 0, -0.25901282, 0, 1, 0, 0.25901282, 0, 0.9658739, -937.66, 8.19, 887.83997)
+transform = Transform3D(0.9658739, 0, -0.25901282, 0, 1, 0, 0.25901282, 0, 0.9658739, -937.66, 7.7021, 887.83997)
 
 [node name="Фонарь13" type="Node3D" parent="." unique_id=692078584 instance=ExtResource("2_6unxr")]
-transform = Transform3D(-0.00020365318, 0, -1, 0, 1, 0, 1, 0, -0.00020365318, 1213.2999, 18.85, -1245.7)
+transform = Transform3D(-0.00020365318, 0, -1, 0, 1, 0, 1, 0, -0.00020365318, 1213.2999, 18.632, -1245.7)
 
 [node name="Фонарь14" type="Node3D" parent="." unique_id=1742958538 instance=ExtResource("2_6unxr")]
 transform = Transform3D(-0.96597934, 0, -0.25861925, 0, 1, 0, 0.25861925, 0, -0.96597934, 1079.19, 9.41, 598.23)
 
 [node name="Фонарь15" type="Node3D" parent="." unique_id=823170441 instance=ExtResource("2_6unxr")]
-transform = Transform3D(-0.00020365318, 0, 1, 0, 1, 0, -1, 0, -0.00020365318, 1211.9, 11.4, -965.89996)
+transform = Transform3D(-0.00020365318, 0, 1, 0, 1, 0, -1, 0, -0.00020365318, 1211.9, 11.4266, -965.89996)
 
 [node name="Фонарь16" type="Node3D" parent="." unique_id=174792490 instance=ExtResource("2_6unxr")]
-transform = Transform3D(-0.96597934, 0, -0.25861925, 0, 1, 0, 0.25861925, 0, -0.96597934, -526.20996, 5.2, 1481.0299)
+transform = Transform3D(-0.96597934, 0, -0.25861925, 0, 1, 0, 0.25861925, 0, -0.96597934, -526.20996, 5.3212, 1481.0299)
 
 [node name="Фонарь17" type="Node3D" parent="." unique_id=153934132 instance=ExtResource("2_6unxr")]
-transform = Transform3D(-0.99999994, 0, -0.00040730633, 0, 1, 0, 0.00040730633, 0, -0.99999994, -293, 6.2599998, 1523.5)
+transform = Transform3D(-0.99999994, 0, -0.00040730633, 0, 1, 0, 0.00040730633, 0, -0.99999994, -293, 5.8352, 1523.5)
 
 [node name="Фонарь18" type="Node3D" parent="." unique_id=2034716195 instance=ExtResource("2_6unxr")]
-transform = Transform3D(-0.96597934, 0, -0.25861925, 0, 1, 0, 0.25861925, 0, -0.96597934, -324.35, 9.5, 897.6)
+transform = Transform3D(-0.96597934, 0, -0.25861925, 0, 1, 0, 0.25861925, 0, -0.96597934, -324.35, 9.3823, 897.6)
 
 [node name="Фонарь19" type="Node3D" parent="." unique_id=492664978 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.500171, 0, 0.8659266, 0, 1, 0, -0.8659266, 0, 0.500171, -109.2, 10.929999, 842.8)
+transform = Transform3D(0.500171, 0, 0.8659266, 0, 1, 0, -0.8659266, 0, 0.500171, -109.2, 10.6153, 842.8)
 
 [node name="Фонарь20" type="Node3D" parent="." unique_id=1335901303 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.8658247, 0, 0.50034744, 0, 1, 0, -0.50034744, 0, 0.8658247, 879, 11.46, 630.94)
+transform = Transform3D(0.8658247, 0, 0.50034744, 0, 1, 0, -0.50034744, 0, 0.8658247, 879, 11.2935, 630.94)
 
 [node name="Фонарь21" type="Node3D" parent="." unique_id=998549244 instance=ExtResource("2_6unxr")]
-transform = Transform3D(-0.49965787, 0, 0.86622286, 0, 1, 0, -0.86622286, 0, -0.49965787, -63.46, 16.64, 148.7)
+transform = Transform3D(-0.49965787, 0, 0.86622286, 0, 1, 0, -0.86622286, 0, -0.49965787, -63.46, 16.4174, 148.7)
 
 [node name="Фонарь22" type="Node3D" parent="." unique_id=521856867 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.8658247, 0, 0.50034744, 0, 1, 0, -0.50034744, 0, 0.8658247, -427, 10.7699995, 177.64)
+transform = Transform3D(0.8658247, 0, 0.50034744, 0, 1, 0, -0.50034744, 0, 0.8658247, -427, 10.7654, 177.64)
 
 [node name="Фонарь23" type="Node3D" parent="." unique_id=2046149251 instance=ExtResource("2_6unxr")]
-transform = Transform3D(-0.8660285, 0, -0.49999467, 0, 1, 0, 0.49999467, 0, -0.8660285, -1103.6, 29.23, 370.13)
+transform = Transform3D(-0.8660285, 0, -0.49999467, 0, 1, 0, 0.49999467, 0, -0.8660285, -1103.6, 29.4731, 370.13)
 
 [node name="Фонарь24" type="Node3D" parent="." unique_id=81615368 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.8658247, 0, 0.50034744, 0, 1, 0, -0.50034744, 0, 0.8658247, 1217.9, 7.0499997, -215.06)
+transform = Transform3D(0.8658247, 0, 0.50034744, 0, 1, 0, -0.50034744, 0, 0.8658247, 1217.9, 7.3171, -215.06)
 
 [node name="Фонарь25" type="Node3D" parent="." unique_id=1705990688 instance=ExtResource("2_6unxr")]
-transform = Transform3D(-0.7069692, 0, 0.70724434, 0, 1, 0, -0.70724434, 0, -0.7069692, 919.97, 16.02, -166.56999)
+transform = Transform3D(-0.7069692, 0, 0.70724434, 0, 1, 0, -0.70724434, 0, -0.7069692, 919.97, 15.7215, -166.56999)
 
 [node name="Фонарь26" type="Node3D" parent="." unique_id=770767532 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.7073882, 0, 0.7068252, 0, 1, 0, -0.7068252, 0, 0.7073882, -239.14, 16.58, 170.66)
+transform = Transform3D(0.7073882, 0, 0.7068252, 0, 1, 0, -0.7068252, 0, 0.7073882, -239.14, 16.5354, 170.66)
 
 [node name="Фонарь27" type="Node3D" parent="." unique_id=960350935 instance=ExtResource("2_6unxr")]
-transform = Transform3D(-0.00020365318, 0, -1, 0, 1, 0, 1, 0, -0.00020365318, 665.39996, 18.27, -91.6)
+transform = Transform3D(-0.00020365318, 0, -1, 0, 1, 0, 1, 0, -0.00020365318, 665.39996, 17.3071, -91.6)
 
 [node name="Фонарь28" type="Node3D" parent="." unique_id=1126110134 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.25881606, 0, 0.96592665, 0, 1, 0, -0.96592665, 0, 0.25881606, 555.67, 18.38, -1569.69)
+transform = Transform3D(0.25881606, 0, 0.96592665, 0, 1, 0, -0.96592665, 0, 0.25881606, 555.67, 18.3865, -1569.69)
 
 [node name="Фонарь29" type="Node3D" parent="." unique_id=1268016693 instance=ExtResource("2_6unxr")]
-transform = Transform3D(-0.49965787, 0, 0.86622286, 0, 1, 0, -0.86622286, 0, -0.49965787, -248.06, 33.51, -575.5)
+transform = Transform3D(-0.49965787, 0, 0.86622286, 0, 1, 0, -0.86622286, 0, -0.49965787, -248.06, 33.5037, -575.5)
 
 [node name="Фонарь30" type="Node3D" parent="." unique_id=811395616 instance=ExtResource("2_6unxr")]
-transform = Transform3D(-0.00020365318, 0, -1, 0, 1, 0, 1, 0, -0.00020365318, 312.9, 36.53, -773.7)
+transform = Transform3D(-0.00020365318, 0, -1, 0, 1, 0, 1, 0, -0.00020365318, 312.9, 36.5321, -773.7)
 
 [node name="Фонарь31" type="Node3D" parent="." unique_id=404566699 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.9658739, 0, -0.25901282, 0, 1, 0, 0.25901282, 0, 0.9658739, -1198.5599, 21.4, 668.44)
+transform = Transform3D(0.9658739, 0, -0.25901282, 0, 1, 0, 0.25901282, 0, 0.9658739, -1198.5599, 21.2467, 668.44)
 
 [node name="Фонарь32" type="Node3D" parent="." unique_id=1150832545 instance=ExtResource("2_6unxr")]
-transform = Transform3D(-0.00020365318, 0, 1, 0, 1, 0, -1, 0, -0.00020365318, -1720.6, 43.42, 559.1)
+transform = Transform3D(-0.00020365318, 0, 1, 0, 1, 0, -1, 0, -0.00020365318, -1720.6, 43.0348, 559.1)
 
 [node name="Фонарь33" type="Node3D" parent="." unique_id=1888824155 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.500171, 0, 0.8659266, 0, 1, 0, -0.8659266, 0, 0.500171, -141.23, 23.76, -183.2)
+transform = Transform3D(0.500171, 0, 0.8659266, 0, 1, 0, -0.8659266, 0, 0.500171, -141.23, 22.7645, -183.2)
 
 [node name="Фонарь34" type="Node3D" parent="." unique_id=214538031 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.500171, 0, 0.8659266, 0, 1, 0, -0.8659266, 0, 0.500171, -24.029999, 14.66, 318.5)
+transform = Transform3D(0.500171, 0, 0.8659266, 0, 1, 0, -0.8659266, 0, 0.500171, -24.029999, 14.1346, 318.5)
 
 [node name="Фонарь35" type="Node3D" parent="." unique_id=781717798 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.25881606, 0, 0.96592665, 0, 1, 0, -0.96592665, 0, 0.25881606, -346.63, 40.17, -854.19)
+transform = Transform3D(0.25881606, 0, 0.96592665, 0, 1, 0, -0.96592665, 0, 0.25881606, -346.63, 40.5273, -854.19)
 
 [node name="Фонарь36" type="Node3D" parent="." unique_id=2077345641 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.500171, 0, 0.8659266, 0, 1, 0, -0.8659266, 0, 0.500171, 56.469997, 11.969999, 644.5)
+transform = Transform3D(0.500171, 0, 0.8659266, 0, 1, 0, -0.8659266, 0, 0.500171, 56.469997, 11.4871, 644.5)
 
 [node name="Фонарь37" type="Node3D" parent="." unique_id=984006754 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.500171, 0, 0.8659266, 0, 1, 0, -0.8659266, 0, 0.500171, 14.969999, 13.559999, 476.3)
+transform = Transform3D(0.500171, 0, 0.8659266, 0, 1, 0, -0.8659266, 0, 0.500171, 14.969999, 13.3016, 476.3)
 
 [node name="Фонарь38" type="Node3D" parent="." unique_id=839911711 instance=ExtResource("2_6unxr")]
-transform = Transform3D(-0.7069692, 0, 0.70724434, 0, 1, 0, -0.70724434, 0, -0.7069692, -183.12999, 27.369999, -375.06998)
+transform = Transform3D(-0.7069692, 0, 0.70724434, 0, 1, 0, -0.70724434, 0, -0.7069692, -183.12999, 27.0119, -375.06998)
 
 [node name="Фонарь39" type="Node3D" parent="." unique_id=211046496 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.500171, 0, 0.8659266, 0, 1, 0, -0.8659266, 0, 0.500171, 134.27, 8.94, 997.6)
+transform = Transform3D(0.500171, 0, 0.8659266, 0, 1, 0, -0.8659266, 0, 0.500171, 134.27, 8.7623, 997.6)
 
 [node name="Фонарь40" type="Node3D" parent="." unique_id=243081910 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.500171, 0, 0.8659266, 0, 1, 0, -0.8659266, 0, 0.500171, 87.5, 11.73, 801.89996)
+transform = Transform3D(0.500171, 0, 0.8659266, 0, 1, 0, -0.8659266, 0, 0.500171, 87.5, 10.8096, 801.89996)
 
 [node name="Фонарь41" type="Node3D" parent="." unique_id=82823237 instance=ExtResource("2_6unxr")]
-transform = Transform3D(-0.8660285, 0, -0.49999467, 0, 1, 0, 0.49999467, 0, -0.8660285, -499.59998, 7.6699996, 1131.13)
+transform = Transform3D(-0.8660285, 0, -0.49999467, 0, 1, 0, 0.49999467, 0, -0.8660285, -499.59998, 7.3091, 1131.13)
 
 [node name="Фонарь42" type="Node3D" parent="." unique_id=1312252403 instance=ExtResource("2_6unxr")]
-transform = Transform3D(-0.49965787, 0, 0.86622286, 0, 1, 0, -0.86622286, 0, -0.49965787, -405.06, 11.41, -14.299999)
+transform = Transform3D(-0.49965787, 0, 0.86622286, 0, 1, 0, -0.86622286, 0, -0.49965787, -405.06, 11.7676, -14.299999)
 
 [node name="Фонарь43" type="Node3D" parent="." unique_id=240974296 instance=ExtResource("2_6unxr")]
-transform = Transform3D(-0.00020365318, 0, -1, 0, 1, 0, 1, 0, -0.00020365318, 546.6, 28.099998, -394.8)
+transform = Transform3D(-0.00020365318, 0, -1, 0, 1, 0, 1, 0, -0.00020365318, 546.6, 27.8807, -394.8)
 
 [node name="Фонарь44" type="Node3D" parent="." unique_id=1473011343 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.500171, 0, 0.8659266, 0, 1, 0, -0.8659266, 0, 0.500171, 854.39996, 21.46, -377.4)
+transform = Transform3D(0.500171, 0, 0.8659266, 0, 1, 0, -0.8659266, 0, 0.500171, 854.39996, 21.2278, -377.4)
 
 [node name="Фонарь45" type="Node3D" parent="." unique_id=1028968786 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.500171, 0, 0.8659266, 0, 1, 0, -0.8659266, 0, 0.500171, 963.97, 13.4, 18)
+transform = Transform3D(0.500171, 0, 0.8659266, 0, 1, 0, -0.8659266, 0, 0.500171, 963.97, 12.9799, 18)
 
 [node name="Фонарь46" type="Node3D" parent="." unique_id=706235491 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.7073882, 0, 0.7068252, 0, 1, 0, -0.7068252, 0, 0.7073882, -518.73, 8.98, 438.06998)
+transform = Transform3D(0.7073882, 0, 0.7068252, 0, 1, 0, -0.7068252, 0, 0.7073882, -518.73, 8.3923, 438.06998)
 
 [node name="Фонарь47" type="Node3D" parent="." unique_id=1741672526 instance=ExtResource("2_6unxr")]
-transform = Transform3D(-0.00020365318, 0, -1, 0, 1, 0, 1, 0, -0.00020365318, -211.5, 14.19, 371.3)
+transform = Transform3D(-0.00020365318, 0, -1, 0, 1, 0, 1, 0, -0.00020365318, -211.5, 13.8398, 371.3)
 
 [node name="Фонарь48" type="Node3D" parent="." unique_id=886348752 instance=ExtResource("2_6unxr")]
-transform = Transform3D(-0.00020365318, 0, -1, 0, 1, 0, 1, 0, -0.00020365318, 741.89996, 15.349999, 119.1)
+transform = Transform3D(-0.00020365318, 0, -1, 0, 1, 0, 1, 0, -0.00020365318, 741.89996, 14.9398, 119.1)
 
 [node name="Фонарь49" type="Node3D" parent="." unique_id=1240522316 instance=ExtResource("2_6unxr")]
-transform = Transform3D(-0.49965787, 0, -0.86622286, 0, 1, 0, 0.86622286, 0, -0.49965787, -1063.47, 7.5699997, 1079.6)
+transform = Transform3D(-0.49965787, 0, -0.86622286, 0, 1, 0, 0.86622286, 0, -0.49965787, -1063.47, 7.3737, 1079.6)
 
 [node name="Фонарь50" type="Node3D" parent="." unique_id=1684647723 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.9658739, 0, 0.25901282, 0, 1, 0, -0.25901282, 0, 0.9658739, 858.86, 20.52, -1282.0599)
+transform = Transform3D(0.9658739, 0, 0.25901282, 0, 1, 0, -0.25901282, 0, 0.9658739, 858.86, 20.1097, -1282.0599)
 
 [node name="Фонарь51" type="Node3D" parent="." unique_id=1535227606 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.500171, 0, -0.8659266, 0, 1, 0, 0.8659266, 0, 0.500171, 1160.0599, 5.6099997, 862.8)
+transform = Transform3D(0.500171, 0, -0.8659266, 0, 1, 0, 0.8659266, 0, 0.500171, 1160.0599, 5.2847, 862.8)
 
 [node name="Фонарь52" type="Node3D" parent="." unique_id=1270030626 instance=ExtResource("2_6unxr")]
-transform = Transform3D(-0.00020365318, 0, -1, 0, 1, 0, 1, 0, -0.00020365318, 1019.5, 13.54, 205.7)
+transform = Transform3D(-0.00020365318, 0, -1, 0, 1, 0, 1, 0, -0.00020365318, 1019.5, 12.5104, 205.7)
 
 [node name="Фонарь53" type="Node3D" parent="." unique_id=835851980 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.25881606, 0, -0.96592665, 0, 1, 0, 0.96592665, 0, 0.25881606, 1047.16, 11.09, 436.46)
+transform = Transform3D(0.25881606, 0, -0.96592665, 0, 1, 0, 0.96592665, 0, 0.25881606, 1047.16, 10.4187, 436.46)
 
 [node name="Фонарь54" type="Node3D" parent="." unique_id=1134561115 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.7073882, 0, -0.7068252, 0, 1, 0, 0.7068252, 0, 0.7073882, 800.24, 28.26, -597.24)
+transform = Transform3D(0.7073882, 0, -0.7068252, 0, 1, 0, 0.7068252, 0, 0.7073882, 800.24, 27.8358, -597.24)
 
 [node name="Фонарь55" type="Node3D" parent="." unique_id=779913835 instance=ExtResource("2_6unxr")]
-transform = Transform3D(-0.7069692, 0, 0.70724434, 0, 1, 0, -0.70724434, 0, -0.7069692, 748.76996, 24.66, -762.47)
+transform = Transform3D(-0.7069692, 0, 0.70724434, 0, 1, 0, -0.70724434, 0, -0.7069692, 748.76996, 24.7654, -762.47)
 
 [node name="Фонарь56" type="Node3D" parent="." unique_id=1253701201 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.500171, 0, 0.8659266, 0, 1, 0, -0.8659266, 0, 0.500171, -146.03, 11.969999, 692.6)
+transform = Transform3D(0.500171, 0, 0.8659266, 0, 1, 0, -0.8659266, 0, 0.500171, -146.03, 11.4469, 692.6)
 
 [node name="Фонарь57" type="Node3D" parent="." unique_id=879883651 instance=ExtResource("2_6unxr")]
 transform = Transform3D(0.500171, 0, 0.8659266, 0, 1, 0, -0.8659266, 0, 0.500171, -273.03, 6.5099998, 1240)
 
 [node name="Фонарь58" type="Node3D" parent="." unique_id=326487364 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.500171, 0, 0.8659266, 0, 1, 0, -0.8659266, 0, 0.500171, -29.5, 8.849999, 1193.7)
+transform = Transform3D(0.500171, 0, 0.8659266, 0, 1, 0, -0.8659266, 0, 0.500171, -29.5, 8.4949, 1193.7)
 
 [node name="Фонарь59" type="Node3D" parent="." unique_id=1623231340 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.9658739, 0, -0.25901282, 0, 1, 0, 0.25901282, 0, 0.9658739, 468.59, 33.88, -541.43)
+transform = Transform3D(0.9658739, 0, -0.25901282, 0, 1, 0, 0.25901282, 0, 0.9658739, 468.59, 33.1984, -541.43)
 
 [node name="Фонарь60" type="Node3D" parent="." unique_id=1544329760 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.500171, 0, 0.8659266, 0, 1, 0, -0.8659266, 0, 0.500171, -187.33, 13.04, 527.89996)
+transform = Transform3D(0.500171, 0, 0.8659266, 0, 1, 0, -0.8659266, 0, 0.500171, -187.33, 12.3769, 527.89996)
 
 [node name="Фонарь61" type="Node3D" parent="." unique_id=1007495340 instance=ExtResource("2_6unxr")]
-transform = Transform3D(-0.96597934, 0, -0.25861925, 0, 1, 0, 0.25861925, 0, -0.96597934, 829.38995, 12.969999, 322.13)
+transform = Transform3D(-0.96597934, 0, -0.25861925, 0, 1, 0, 0.25861925, 0, -0.96597934, 829.38995, 13.0568, 322.13)
 
 [node name="Фонарь62" type="Node3D" parent="." unique_id=1886863403 instance=ExtResource("2_6unxr")]
-transform = Transform3D(-0.7069692, 0, -0.70724434, 0, 1, 0, 0.70724434, 0, -0.7069692, 138.84, 40.48, -806.56)
+transform = Transform3D(-0.7069692, 0, -0.70724434, 0, 1, 0, 0.70724434, 0, -0.7069692, 138.84, 39.6455, -806.56)
 
 [node name="Фонарь63" type="Node3D" parent="." unique_id=690182116 instance=ExtResource("2_6unxr")]
 transform = Transform3D(-0.96597934, 0, -0.25861925, 0, 1, 0, 0.25861925, 0, -0.96597934, -291.36, 6.92, 1090.0599)
 
 [node name="Фонарь64" type="Node3D" parent="." unique_id=99855975 instance=ExtResource("2_6unxr")]
-transform = Transform3D(0.500171, 0, 0.8659266, 0, 1, 0, -0.8659266, 0, 0.500171, -64.799995, 8.78, 1038.2)
+transform = Transform3D(0.500171, 0, 0.8659266, 0, 1, 0, -0.8659266, 0, 0.500171, -64.799995, 8.5928, 1038.2)
 
 [node name="Фонарь65" type="Node3D" parent="." unique_id=1059974473 instance=ExtResource("2_6unxr")]
-transform = Transform3D(-0.8660285, 0, -0.49999467, 0, 1, 0, 0.49999467, 0, -0.8660285, 922.89996, 9.07, 834.63)
+transform = Transform3D(-0.8660285, 0, -0.49999467, 0, 1, 0, 0.49999467, 0, -0.8660285, 922.89996, 8.8646, 834.63)
