@@ -89,7 +89,7 @@ def components(faces, count, points):
 
 def lift_houses(parts):
     """Дом на фоне собран из стен, крыши и окон в разных сетках. Всё, что стоит рядом, поднимается вместе,
-    низ стен чуть ниже земли."""
+    цоколь уходит в землю на 0,95 м, как у самой модели."""
     boxes, owner = [], []
     for p, x, z, piece, _ in parts:
         for k in range(piece.max() + 1):
@@ -111,7 +111,7 @@ def lift_houses(parts):
     for k in range(count):
         mine = np.flatnonzero(every == k)
         low = mine[py[mine] < py[mine].min() + .3]
-        rise[k] = lift(px[low], pz[low], AFTER).min() - .15 - py[low].min()
+        rise[k] = lift(px[low], pz[low], AFTER).min() - .95 - py[low].min()
     for (p, _, _, _, info), v in zip(parts, vertex):
         p[:, 1] += rise[v].astype("f4")
         info["min"], info["max"] = p.min(0).tolist(), p.max(0).tolist()
