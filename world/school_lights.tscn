@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/facade_lights.gd" id="1_inlof"]
+[ext_resource type="ArrayMesh" path="res://world/school_lights/lamps.res" id="2_cahem"]
+[ext_resource type="ArrayMesh" path="res://world/school_lights/lamps_glow.res" id="3_xut74"]
+
+[node name="SchoolLights" type="Node3D" unique_id=308026083]
+transform = Transform3D(0.31522745, 0, -0.94901615, 0, 1, 0, 0.94901615, 0, 0.31522745, 407.2, 14.266, 278.17)
+script = ExtResource("1_inlof")
+
+[node name="Фонарики" type="MeshInstance3D" parent="." unique_id=1705910626]
+cast_shadow = 0
+visibility_range_end = 90.0
+mesh = ExtResource("2_cahem")
+
+[node name="Сияние" type="MeshInstance3D" parent="." unique_id=2104232414]
+visible = false
+cast_shadow = 0
+mesh = ExtResource("3_xut74")
+
+[node name="Лампы" type="Node3D" parent="." unique_id=164925092]
+
+[node name="Лампа" type="OmniLight3D" parent="Лампы" unique_id=2026156067]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.36, 3.5, 20.6)
+visible = false
+light_color = Color(1, 0.76, 0.48, 1)
+light_energy = 2.6
+distance_fade_enabled = true
+distance_fade_begin = 70.0
+distance_fade_length = 25.0
+omni_range = 9.0
+
+[node name="Лампа2" type="OmniLight3D" parent="Лампы" unique_id=27867153]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 3.6, 26)
+visible = false
+light_color = Color(1, 0.76, 0.48, 1)
+light_energy = 1.8
+distance_fade_enabled = true
+distance_fade_begin = 70.0
+distance_fade_length = 25.0
+omni_range = 10.0
+
+[node name="Лампа3" type="OmniLight3D" parent="Лампы" unique_id=745113780]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 3.6, 26)
+visible = false
+light_color = Color(1, 0.76, 0.48, 1)
+light_energy = 1.8
+distance_fade_enabled = true
+distance_fade_begin = 70.0
+distance_fade_length = 25.0
+omni_range = 10.0

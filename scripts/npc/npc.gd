@@ -687,6 +687,26 @@ func _play(clip: StringName, blend := 0.35) -> void:
 func _clip_length(clip: StringName) -> float:
 	return _animation.get_animation(clip).length if _animation.has_animation(clip) else 1.0
 
+## Убирает жителя с карты или возвращает на его место. Так гости «Спарты» появляются только вечером.
+func set_away(away: bool) -> void:
+	if away == school_away:
+		return
+	school_away = away
+	collision_layer = 0 if away else 1
+	if away:
+		hush()
+		_partner = null
+		set_tier(1000.0)
+		return
+	if not route:
+		global_position = Vector3(_home.x, global_position.y, _home.y)
+		_facing = _home_facing
+		rotation.y = _facing
+	_resume()
+	set_tier(0.0)
+	reset_physics_interpolation()
+
+
 # Уход из школьного двора. Движение по пути обновляется и вдали от камеры.
 var school_away := false
 var school_exit := PackedVector2Array()

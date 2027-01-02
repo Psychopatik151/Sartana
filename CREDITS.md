@@ -11,6 +11,7 @@
 | Улица у школы: дороги, контуры зданий, двор (`world/street_kurkchi.tscn`, `assets/models/houses`, `tools/*.json`) | © участники OpenStreetMap, Overture Maps, выпуск 2026-12-16 | ODbL |
 | Тон земли и травы у школы (`tools/street_tone.png`) | Снимки Sentinel-2 L2A за июль и август 2021 года, изменены: медиана четырёх дат | [Лицензия Copernicus Sentinel](https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice) |
 | Манекен и анимации (`assets/models/mannequin`) | [Universal Animation Library (Standard)](https://quaternius.itch.io/universal-animation-library), Quaternius | CC0 1.0 |
+| Музыка «Спарты» (`assets/audio/music`) | Сделана для этой игры скриптом `tools/audio/make_club_music.py`, чужих записей нет | |
 | Звуки (`assets/audio`) | 25 записей [Freesound](https://freesound.org) из набора [FSD50K](https://zenodo.org/records/4060432), изменены: вырезаны куски, убран шум, выровнена громкость, сделаны петли. Полный список в [audio_sources.csv](assets/audio/audio_sources.csv), авторы с обязательной подписью ниже | CC0 1.0 и CC BY 3.0 |
 | Плагин Terrain3D 1.1.0 | Cory Petkovsek, Roope Palmroos и соавторы | MIT, текст в `addons/terrain_3d/LICENSE.txt` |
 

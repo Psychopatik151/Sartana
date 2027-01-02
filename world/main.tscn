@@ -2,7 +2,6 @@
 [ext_resource type="Script" path="res://scripts/school_market.gd" id="19_market"]
 [ext_resource type="Script" path="res://scripts/audio/school_bell.gd" id="18_bell"]
 [ext_resource type="Script" path="res://scripts/street_night.gd" id="17_night"]
-[ext_resource type="PackedScene" path="res://world/shop_front.tscn" id="16_store"]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/car_2103.tscn" id="7_car"]
@@ -27,6 +26,8 @@
 
 [ext_resource type="PackedScene" path="res://world/school_plaque.tscn" id="15_plaque"]
 [ext_resource type="PackedScene" path="res://world/open_lot.tscn" id="20_lot"]
+[ext_resource type="PackedScene" path="res://world/sparta.tscn" id="21_sparta"]
+[ext_resource type="PackedScene" path="res://world/school_lights.tscn" id="22_school_lights"]
 [ext_resource type="PackedScene" path="res://world/school_moped.tscn" id="16_moped"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
@@ -146,10 +147,6 @@ theme_override_constants/outline_size = 6
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 22
 
-[node name="ShopFront" parent="." instance=ExtResource("16_store")]
-position = Vector3(324.75, 13.559, 375.63)
-rotation = Vector3(0, -2.8973, 0)
-
 [node name="StreetNight" type="Node" parent="."]
 script = ExtResource("17_night")
 
@@ -168,3 +165,12 @@ script = ExtResource("19_market")
 
 [node name="OpenLot" parent="." node_paths=PackedStringArray("street") instance=ExtResource("20_lot")]
 street = NodePath("../StreetKurkchi")
+
+[node name="Sparta" parent="." node_paths=PackedStringArray("street") instance=ExtResource("21_sparta")]
+position = Vector3(324.75, 13.56, 375.63)
+rotation = Vector3(0, 0.2443, 0)
+street = NodePath("../StreetKurkchi")
+
+[node name="SchoolLights" parent="." instance=ExtResource("22_school_lights")]
+position = Vector3(407.2, 14.266, 278.17)
+rotation = Vector3(0, -1.2501, 0)
