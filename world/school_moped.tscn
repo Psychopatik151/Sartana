@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/props/moped_old.glb" id="1"]
+
+[node name="SchoolMoped" type="Node3D"]
+
+[node name="Мопед" parent="." instance=ExtResource("1")]
+position = Vector3(421.65, 14.343, 246.82)
+rotation = Vector3(0, 0.3204, 0)
+
+[node name="moped_old" parent="Мопед" index="0"]
+visibility_range_end = 110.0
+
+[editable path="Мопед"]

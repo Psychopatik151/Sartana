@@ -1,5 +1,6 @@
 # Auto detect text files and perform LF normalization
-* text=auto
+# Концы строк везде LF: Godot сохраняет именно так, иначе Git в Windows считает файлы изменёнными
+* text=auto eol=lf
 
 # Двоичные файлы: Git не пытается сравнивать и менять их построчно
 *.res binary

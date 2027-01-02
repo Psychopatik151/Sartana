@@ -1,13 +1,16 @@
 extends SceneTree
-## Собирает world/school_road.tscn: щебёночная дорога с травой вокруг школы №8 и дорожки из плитки у музея.
+## Собирает world/school_road.tscn: дороги у школы №8. За школой асфальт с бордюром,
+## вдоль стен асфальтовая дорожка (см. school_asphalt.gd), дальше щебень с травой, у музея дорожки из плитки.
 ## Запуск из корня проекта после tools/models/make_gravel.py и импорта текстур:
 ##     godot --script res://tools/build_gravel_road.gd
 ## Без --headless: в этом режиме Godot не хранит положения копий MultiMesh.
+## Убирает траву улицы с асфальта: меняет world/street/grass_*.res и weeds_*.res.
 ## Внимание: перезаписывает сцену, ручные правки в ней пропадут. Рельеф не меняет.
 
 const SCENE := "res://world/school_road.tscn"
 const OUT := "res://world/school_road/"
 const REGION := "res://world/terrain/terrain3d_00_00.res"  # вся дорога лежит в этом куске
+const Asphalt := preload("res://tools/school_asphalt.gd")
 const DRIVE := "res://assets/models/roads/street_surface.glb"
 const STEP := 0.5
 const HALF := 2.35  # половина ширины, как half_width в материале
@@ -18,7 +21,7 @@ const CELL := 32.0  # ячейка MultiMesh в метрах
 const MAIN := [[421.1, 206.0], [426.8, 225.0], [432.9, 245.0], [440.4, 270.0], [446.4, 290.0], [449.2, 299.5], [449.0, 306.0], [445.5, 311.8],
 	[439.0, 315.4], [430.0, 318.0], [418.0, 321.2], [408.0, 324.2], [401.0, 326.8]]
 ## Ответвление вдоль северной стены школы, между ней и детской площадкой.
-const SIDE := [[429.2, 233.0], [422.5, 233.9], [414.0, 236.3], [404.5, 240.1], [396.5, 242.3], [389.0, 245.3], [381.0, 248.6], [373.0, 250.2], [366.8, 251.8]]
+const SIDE := [[429.2, 233.0], [422.5, 233.7], [414.2, 235.7], [404.6, 238.6], [396.0, 241.3], [388.5, 244.1], [381.8, 247.7], [373.7, 250.2], [366.8, 251.8]]
 ## Ветка к беговой дорожке, восточнее скамейки у её края.
 const BRANCH := [[448.9, 306.5], [448.9, 313.0], [448.7, 319.0], [447.2, 327.4]]
 
@@ -27,45 +30,57 @@ const DOOR := Vector2(385.4, 285.0)
 const ALONG := Vector2(0.3163, 0.9487)
 const PATHS := [
 	{"name": "ДорожкаУМузея", "file": "path_museum", "width": 1.7, "line": [[-17.2, 7.0], [-24.0, 7.0], [-27.5, 8.0], [-31.0, 9.6], [-36.0, 10.4], [-43.0, 10.4]]},
-	{"name": "ДорожкаУгол", "file": "path_corner", "width": 1.5, "line": [[-30.6, 1.0], [-32.4, 0.5], [-34.0, -0.8], [-35.2, -2.4]]},
+	{"name": "ДорожкаУгол", "file": "path_corner", "width": 1.5, "line": [[-32.2, 0.6], [-33.6, -0.6], [-35.0, -2.3]]},
 ]
 const PATH_LIFT := 0.06
 
 var _heights: Image
 var _lines: Array[PackedVector2Array] = []
+var _asphalt: Asphalt
 var _old := {}  # треугольники старого проезда по клеткам 4 x 4 м
+var _old_walk := {}  # так же старая отмостка школы, новый асфальт ложится поверх неё
 
 
 func _initialize() -> void:
 	_heights = (load(REGION) as Terrain3DRegion).height_map
 	DirAccess.make_dir_recursive_absolute(OUT)
 	_lines = [_smooth(MAIN), _smooth(SIDE), _smooth(BRANCH)]
-	_read_old_drive()
+	_read_street("drive_gravel*", _old)
+	_read_street("yard_asphalt*", _old_walk)
+	_asphalt = Asphalt.new(_height, _top.bind(_old_walk), _lines[0])
 	var root := Node3D.new()
 	root.name = "SchoolRoad"
-	var surface := MeshInstance3D.new()
-	surface.mesh = _save(_surface(), "surface")
-	surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_add(root, root, surface, "Щебень")
-	var body := StaticBody3D.new()  # чтобы ноги и колёса не тонули в насыпи
-	_add(root, root, body, "Опора")
-	var shape := CollisionShape3D.new()
-	shape.shape = _save(surface.mesh.create_trimesh_shape(), "surface_shape")
-	_add(root, body, shape, "Форма")
-	_scatter(root)
+	_ground_mesh(root, "Щебень", _surface(), "surface")
+	_ground_mesh(root, "АсфальтЗаШколой", _asphalt.road_mesh(), "asphalt_road")
+	_ground_mesh(root, "АсфальтУСтен", _asphalt.walk_mesh(), "asphalt_walk")
+	var paths: Array = []
 	for path: Dictionary in PATHS:
-		var walk := MeshInstance3D.new()
-		walk.mesh = _save(_paved(path), path.file)
-		walk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_add(root, root, walk, path.name)
-		var base := CollisionShape3D.new()
-		base.shape = _save(walk.mesh.create_trimesh_shape(), path.file + "_shape")
-		_add(root, body, base, path.name)
+		_ground_mesh(root, path.name, _paved(path), path.file)
+		paths.append([_path_line(path), path.width])
+	var kerb := MeshInstance3D.new()
+	kerb.mesh = _save(_asphalt.kerb_mesh(paths, [_lines[1]]), "kerb")
+	kerb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_add(root, root, kerb, "Бордюр")
+	_scatter(root)
+	_clear_street()
 	var scene := PackedScene.new()
 	scene.pack(root)
 	print(SCENE, " ", error_string(ResourceSaver.save(scene, SCENE)))
 	root.free()
 	quit()
+
+
+## Сетка с опорой, чтобы ноги и колёса не тонули. По материалу сетки игра узнаёт, какие тут шаги.
+func _ground_mesh(root: Node, title: String, mesh: Mesh, file: String) -> void:
+	var node := MeshInstance3D.new()
+	node.mesh = _save(mesh, file)
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_add(root, root, node, title)
+	var body := StaticBody3D.new()
+	_add(root, node, body, "Опора")
+	var shape := CollisionShape3D.new()
+	shape.shape = _save(mesh.create_trimesh_shape(), file + "_shape")
+	_add(root, body, shape, "Форма")
 
 
 ## Плавная линия через точки, шаг около 0.5 м.
@@ -129,6 +144,8 @@ func _surface() -> Mesh:
 			var corners := [Vector2i(i, j), Vector2i(i + 1, j), Vector2i(i + 1, j + 1), Vector2i(i, j + 1)]
 			if corners.map(func(c: Vector2i) -> float: return grid[c].x).min() > REACH:
 				continue
+			if corners.map(func(c: Vector2i) -> float: return _asphalt.distance(start + Vector2(c) * STEP)).max() < -0.1:
+				continue
 			for k: int in [0, 1, 2, 0, 2, 3]:
 				var p := start + Vector2(corners[k]) * STEP
 				var r: Vector2 = grid[corners[k]]
@@ -138,7 +155,8 @@ func _surface() -> Mesh:
 				# насыпь: посередине выше, к краям сходит на нет, колеи чуть продавлены
 				var lift := lerpf(0.09, 0.025, smoothstep(1.6, HALF + 0.4, r.x)) - 0.02 * smoothstep(0.5, 0.1, absf(r.x - 0.85))
 				lift = lerpf(0.025, lift, smoothstep(2.4, 6.0, p.distance_to(_lines[1][-1])))  # вровень с плиткой
-				tool.add_vertex(Vector3(p.x, _height(p.x, p.y) + lift, p.y))
+				lift = lerpf(-0.05, lift, smoothstep(-0.2, 0.9, _asphalt.distance(p)))  # под асфальт
+				tool.add_vertex(Vector3(p.x, _asphalt.ramp(p, _height(p.x, p.y) + lift, _lines[1]), p.y))
 	tool.index()
 	tool.generate_normals()
 	tool.generate_tangents()
@@ -146,11 +164,15 @@ func _surface() -> Mesh:
 	return tool.commit()
 
 
-## Плитка лентой по рельефу, с боками, чтобы не висела над землёй.
-func _paved(path: Dictionary) -> Mesh:
-	var line := _smooth(path.line.map(func(q: Array) -> Array:
+func _path_line(path: Dictionary) -> PackedVector2Array:
+	return _smooth(path.line.map(func(q: Array) -> Array:
 		var p: Vector2 = DOOR + ALONG * q[0] - Vector2(ALONG.y, -ALONG.x) * q[1]
 		return [p.x, p.y]))
+
+
+## Плитка лентой по рельефу, с боками, чтобы не висела над землёй.
+func _paved(path: Dictionary) -> Mesh:
+	var line := _path_line(path)
 	var rows: Array = []
 	for i in line.size():
 		var ahead := (line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]).normalized()
@@ -202,7 +224,7 @@ func _scatter(root: Node) -> void:
 				var p := line[i] + along * rng.randf() * 0.5 + along.orthogonal() * rng.randf_range(-3.3, 3.3)
 				var r := _road(p)
 				var ragged := rng.randf()
-				if r.y < 1.5 or r.x > 3.3:
+				if r.y < 1.5 or r.x > 3.3 or _asphalt.distance(p) < 0.3:
 					continue
 				var rut := absf(r.x - 0.85) < 0.4
 				if n < 9:
@@ -219,6 +241,29 @@ func _scatter(root: Node) -> void:
 	var grass: Mesh = load("res://world/street/mesh_grass_clump.res")
 	_multi(root, rows.grass, grass, "grass", "Трава", 60.0)
 	_multi(root, rows.stones, stone, "stones", "Камни", 35.0)
+
+
+## Трава и бурьян из сцены улицы, которые росли бы сквозь асфальт.
+func _clear_street() -> void:
+	var street: Node3D = (load("res://world/street_kurkchi.tscn") as PackedScene).instantiate()
+	for node: MultiMeshInstance3D in street.find_children("*", "MultiMeshInstance3D", true, false):
+		var multi := node.multimesh
+		var file := multi.resource_path.get_file()
+		if not (file.begins_with("grass") or file.begins_with("weeds")):
+			continue
+		var keep: Array[Transform3D] = []
+		for i in multi.instance_count:
+			var at := node.position + multi.get_instance_transform(i).origin
+			if _asphalt.distance(Vector2(at.x, at.z)) > 0.35:
+				keep.append(multi.get_instance_transform(i))
+		if keep.size() == multi.instance_count:
+			continue
+		print(file, " убрано ", multi.instance_count - keep.size())
+		multi.instance_count = keep.size()
+		for i in keep.size():
+			multi.set_instance_transform(i, keep[i])
+		ResourceSaver.save(multi, multi.resource_path, ResourceSaver.FLAG_COMPRESS)
+	street.free()
 
 
 func _put(cells: Dictionary, p: Vector2, lift: float, basis: Basis) -> void:
@@ -278,23 +323,28 @@ func _save(resource: Resource, file: String) -> Resource:
 
 
 ## Старый проезд лежит чуть выше рельефа. Новая дорога накрывает его, поэтому нужна и его высота.
-func _read_old_drive() -> void:
+func _read_street(pattern: String, to: Dictionary) -> void:
 	var scene: Node = (load(DRIVE) as PackedScene).instantiate()
-	for node: MeshInstance3D in scene.find_children("drive_gravel*", "MeshInstance3D", true, false):
+	for node: MeshInstance3D in scene.find_children(pattern, "MeshInstance3D", true, false):
 		var faces := node.mesh.get_faces()
 		for i in range(0, faces.size(), 3):
 			var t := [node.transform * faces[i], node.transform * faces[i + 1], node.transform * faces[i + 2]]
 			var box := Rect2(t[0].x, t[0].z, 0, 0).expand(Vector2(t[1].x, t[1].z)).expand(Vector2(t[2].x, t[2].z))
 			for a in range(floori(box.position.x / 4), floori(box.end.x / 4) + 1):
 				for b in range(floori(box.position.y / 4), floori(box.end.y / 4) + 1):
-					_old.get_or_add(Vector2i(a, b), []).append(t)
-	print("старый проезд, клеток: ", _old.size())
+					to.get_or_add(Vector2i(a, b), []).append(t)
+	print(pattern, ", клеток: ", to.size())
 	scene.free()
 
 
 func _height(x: float, z: float) -> float:
-	var top := _ground(x, z)
-	for t: Array in _old.get(Vector2i(floori(x / 4), floori(z / 4)), []):
+	return maxf(_ground(x, z), _top(x, z, _old))
+
+
+## Высота старой сетки улицы в этой точке, мимо неё очень низко.
+func _top(x: float, z: float, triangles: Dictionary) -> float:
+	var top := -1e9
+	for t: Array in triangles.get(Vector2i(floori(x / 4), floori(z / 4)), []):
 		var w := Geometry3D.get_triangle_barycentric_coords(Vector3(x, 0, z), Vector3(t[0].x, 0, t[0].z), Vector3(t[1].x, 0, t[1].z), Vector3(t[2].x, 0, t[2].z))
 		if w.is_finite() and w.x >= -0.15 and w.y >= -0.15 and w.z >= -0.15:
 			top = maxf(top, w.x * t[0].y + w.y * t[1].y + w.z * t[2].y)
