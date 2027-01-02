@@ -45,6 +45,10 @@ var _speed := 0.0
 @onready var _zoom := _arm.spring_length
 
 
+func _enter_tree() -> void:
+	add_to_group(&"saved")
+
+
 func _ready() -> void:
 	_previous_position = global_position
 	# поворот корня задаёт начальный взгляд (-Z), дальше крутятся только модель и камера
@@ -98,6 +102,25 @@ func view() -> Transform3D:
 ## Поворачивает тело туда же, куда смотрит герой.
 func face_view() -> void:
 	_model.rotation.y = _pivot.rotation.y + PI
+
+
+func save_key() -> String:
+	return "player"
+
+
+func save_state() -> Dictionary:
+	return {"place": global_position, "look": _pivot.rotation, "facing": _model.rotation.y, "zoom": _zoom}
+
+
+func load_state(state: Dictionary) -> void:
+	global_position = state.get("place", global_position)
+	_previous_position = global_position
+	velocity = Vector3.ZERO
+	_pivot.rotation = state.get("look", _pivot.rotation)
+	_model.rotation.y = state.get("facing", _model.rotation.y)
+	_zoom = state.get("zoom", _zoom)
+	_arm.spring_length = _zoom
+	reset_physics_interpolation()
 
 
 func _unhandled_input(event: InputEvent) -> void:

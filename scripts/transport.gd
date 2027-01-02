@@ -29,6 +29,10 @@ var _say_left := 0.0
 @onready var _mark: Label3D = $OwnMark
 
 
+func _enter_tree() -> void:
+	add_to_group(&"saved")
+
+
 func _ready() -> void:
 	player.collision_mask |= Bike.PARKED_LAYER
 	_hint.text = ""
@@ -68,6 +72,41 @@ func ridden() -> Node3D:
 		if bike.occupied:
 			return bike
 	return null
+
+
+func save_key() -> String:
+	return "transport"
+
+
+## Чужие велосипеды на своих местах не записываются: если их переставят на карте, сохранение не помешает.
+func save_state() -> Dictionary:
+	var cars := {}
+	for car in _cars:
+		if car.pilot:
+			continue  # житель ездит сам, его место хранить незачем
+		cars[String(car.name)] = {"place": car.global_transform, "available": car.available}
+	var bikes := {}
+	for bike in _bikes:
+		if bike.own or bike.occupied or bike.global_position.distance_to(bike.home.origin) > 1.0:
+			bikes[String(bike.name)] = bike.global_transform
+	var now := ridden()
+	return {"cars": cars, "bikes": bikes, "ridden": String(now.name) if now else ""}
+
+
+func load_state(state: Dictionary) -> void:
+	var was_ridden: String = state.get("ridden", "")
+	var cars: Dictionary = state.get("cars", {})
+	for car in _cars:
+		if not car.pilot and cars.has(String(car.name)):
+			var saved: Dictionary = cars[String(car.name)]
+			car.available = saved.get("available", car.available)
+			car.restore(saved.get("place", car.global_transform), was_ridden == String(car.name))
+	var bikes: Dictionary = state.get("bikes", {})
+	for bike in _bikes:
+		if bikes.has(String(bike.name)):
+			bike.put(bikes[String(bike.name)])
+		if was_ridden == String(bike.name):
+			bike.mount()
 
 
 func say(text: String) -> void:

@@ -30,6 +30,7 @@ var _note_left := 0.0
 
 func _enter_tree() -> void:
 	add_to_group(&"wallet")
+	add_to_group(&"saved")
 
 
 func _ready() -> void:
@@ -37,6 +38,21 @@ func _ready() -> void:
 	_shown = _money
 	_sum.text = in_hryvnias(_money)
 	_note.modulate.a = 0.0
+
+
+func save_key() -> String:
+	return "wallet"
+
+
+func save_state() -> Dictionary:
+	return {"money": _money}
+
+
+func load_state(state: Dictionary) -> void:
+	_money = maxi(state.get("money", _money), 0)
+	_shown = _money
+	_sum.text = in_hryvnias(_money)
+	changed.emit(_money)
 
 
 func can_pay(amount: int) -> bool:
