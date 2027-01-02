@@ -29,7 +29,7 @@ const PBR := [
 	["facade_school school_maroon", "facade_school", "facade_school", 1.0, 0.0, 0.35],
 	["slate school_slate school_roof_hall museum_roof", "slate", "", 1.0, 0.0, 0.35],
 	["wood_dark wood_light wood_green wood_blue wood_worn_green", "wood", "", 1.0, 0.0, 0.4],
-	["tile_entrance", "tiles", "", 1.0, 0.0, 0.5],
+	["tile_entrance", "tiles", "", 0.5, 0.0, 0.5],
 	["paving paving_grey", "paving_hex", "paving_hex", 1.0, 0.0, 0.45],
 	["asphalt asphalt_patch asphalt_dark gravel sand", "asphalt", "", 1.0, 0.0, 0.35],
 	["asphalt_worn", "asphalt_worn", "", 1.0, 0.0, 0.4],
@@ -54,6 +54,10 @@ var weather: Weather
 var world: WorldEnvironment
 var look := 1
 
+var _water: ShaderMaterial = load(MATERIALS + "water.tres")
+var _beam := CylinderMesh.new()
+var _beams: Array[Node3D] = []
+
 var _saved := {}  # прежние значения, чтобы вернуть вид как был
 var _env_saved := {}
 var _puddle := ShaderMaterial.new()
@@ -74,11 +78,13 @@ var _shop_lights: Array[Light3D] = []
 
 func _ready() -> void:
 	process_priority = 50  # после часов и погоды
+	add_to_group(&"saved")
 	_remember_environment()
 	_make_screen_layers()
 	_make_mirror()
 	_make_probes()
 	_make_lamp_air()
+	_make_headlight_air()
 	_make_window_lights()
 	_make_sign_lights()
 	_details = StreetDetails.new()
@@ -98,6 +104,18 @@ func summary() -> String:
 	return "F6 вид: " + LOOKS[look].title
 
 
+func save_key() -> String:
+	return "look"
+
+
+func save_state() -> Dictionary:
+	return {"look": look}
+
+
+func load_state(state: Dictionary) -> void:
+	show_look(clampi(int(state.get("look", look)), 0, LOOKS.size() - 1))
+
+
 func show_look(number: int) -> void:
 	look = number
 	var on := look > 0
@@ -107,6 +125,11 @@ func show_look(number: int) -> void:
 		_restore()
 	for node in _extra:
 		node.visible = on
+	_beams = _beams.filter(func(beam: Variant) -> bool: return is_instance_valid(beam))
+	for beam in _beams:
+		beam.visible = on
+	_water.set_shader_parameter(&"rough", 0.06 if on else 0.16)
+	weather._show_wet(weather.wetness)
 	_mirror.active = false
 	_set_wet(false)
 	_grade(LOOKS[look])
@@ -125,7 +148,7 @@ func _process(_delta: float) -> void:
 		_puddle.set_shader_parameter(&"wetness", weather.wetness)
 		_puddle.set_shader_parameter(&"rain", weather.rain)
 		_puddle.set_shader_parameter(&"sky_color", day.sky_horizon_color.srgb_to_linear())
-	world.environment.tonemap_exposure = float(LOOKS[look].exposure) * (1.0 + 0.3 * storm * (1.0 - dark) + 0.4 * dark)  # в тучах глаз привыкает к сумраку
+	world.environment.tonemap_exposure = float(LOOKS[look].exposure) * (1.0 + 0.3 * storm * (1.0 - dark) + 0.58 * dark)  # в тучах глаз привыкает к сумраку
 	_aim_shafts(storm)
 	_lamp_air.set_shader_parameter(&"strength", dark * (0.04 + 0.05 * storm))
 	for i in _windows.size():
@@ -387,6 +410,35 @@ func _make_lamp_air() -> void:
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)
 	_extra.append(node)
+
+
+## Лучи перед фарами машин и мопедов. Машины появляются по ходу игры, поэтому луч добавляется каждой новой фаре.
+func _make_headlight_air() -> void:
+	_beam.top_radius = 0.07
+	_beam.bottom_radius = 1.5
+	_beam.height = 8.0
+	_beam.cap_top = false
+	_beam.cap_bottom = false
+	_beam.radial_segments = 16
+	_beam.rings = 1
+	for lamp in get_parent().find_children("*", "SpotLight3D", true, false):
+		_light_air(lamp)
+	get_tree().node_added.connect(_light_air)
+
+
+func _light_air(node: Node) -> void:
+	var lamp := node as SpotLight3D
+	if not lamp or not (lamp is Headlights or lamp.get_parent() is CarLights or lamp.get_parent() is Moped):
+		return
+	var beam := MeshInstance3D.new()
+	beam.mesh = _beam
+	beam.material_override = _lamp_air
+	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	beam.rotation.x = PI / 2  # конус смотрит туда же, куда фара
+	beam.position.z = -4.0
+	beam.visible = look > 0
+	lamp.add_child.call_deferred(beam)
+	_beams.append(beam)
 
 
 ## В каждом третьем доме вечером горит окно, у всех свой оттенок.

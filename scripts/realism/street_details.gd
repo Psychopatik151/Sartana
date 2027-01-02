@@ -22,6 +22,8 @@ const PIPES := [Color(0.5, 0.5, 0.48), Color(0.28, 0.16, 0.1), Color(0.68, 0.67,
 var terrain: Terrain3D
 var street: Node3D
 var placed := 0
+var budget := 6000  # мкс за кадр на расстановку, чтобы игра не замирала при запуске
+var ready_all := false
 
 var _rng := RandomNumberGenerator.new()
 var _patches := FastNoiseLite.new()
@@ -36,22 +38,27 @@ func _ready() -> void:
 	_patches.seed = 5
 	_patches.frequency = 0.11
 	_space = get_world_3d().direct_space_state
-	_scatter_ground()
+	await _scatter_ground()
 	_dress_houses()
 	_paint_repeats()
 	_build(DetailKit.new().build())
 	_plant_far_trees()
+	ready_all = true
 
 
 # --- Земля -----------------------------------------------------------------------------------------------------
 
 func _scatter_ground() -> void:
 	var x := AREA.position.x
+	var started := Time.get_ticks_usec()
 	while x < AREA.end.x:
 		var z := AREA.position.y
 		while z < AREA.end.y:
 			_settle(Vector2(x + _rng.randf_range(-0.5, 0.5), z + _rng.randf_range(-0.5, 0.5)) * 1.0)
 			z += STEP
+			if Time.get_ticks_usec() - started > budget:
+				await get_tree().physics_frame
+				started = Time.get_ticks_usec()
 		x += STEP
 
 

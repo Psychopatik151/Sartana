@@ -8,6 +8,7 @@ uniform vec3 deep : source_color = vec3(0.09, 0.17, 0.18);
 uniform float flow = 0.12;
 uniform float ripple_size = 7.0;
 uniform float ripple_force = 0.35;
+uniform float rough = 0.16;
 
 varying vec2 place;
 
@@ -24,6 +25,6 @@ void fragment() {
 	NORMAL = up;
 	float across = pow(1.0 - clamp(dot(up, VIEW), 0.0, 1.0), 3.0);
 	ALBEDO = mix(deep, shallow, 0.35 + 0.4 * across);
-	ROUGHNESS = 0.16;
+	ROUGHNESS = rough;
 	SPECULAR = 0.5;
 }
