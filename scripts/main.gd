@@ -49,7 +49,10 @@ func _ready() -> void:
 	add_child(_transport)
 	_minimap.terrain = _terrain
 	_minimap.day = _day
-	_minimap.places = CONTROL_POINTS
+	_minimap.places = CONTROL_POINTS.duplicate()
+	var garage := get_tree().get_first_node_in_group(&"tuning_garage") as Node3D
+	if garage:
+		_minimap.places["Михалыч"] = Vector2(garage.global_position.x, garage.global_position.z)
 	add_child(_minimap)
 	add_child(_wallet)
 	_needs.player = _player

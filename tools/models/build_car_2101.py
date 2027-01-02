@@ -21,6 +21,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 
 from car_plate import draw_plate
+from fix_wheel_caps import fix
 
 SOURCE = Path("assets/models/car_2103/car_2103.glb")
 OUT = Path("assets/models/car_2101/car_2101.glb")
@@ -342,3 +343,4 @@ for node in dict.fromkeys(p[0] for p in parts):
     print(node, len(tris), names)
 OUT.parent.mkdir(parents=True, exist_ok=True)
 bpy.ops.export_scene.gltf(filepath=str(OUT), export_yup=True, export_apply=False, export_materials="EXPORT")
+fix(OUT)

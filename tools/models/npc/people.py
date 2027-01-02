@@ -120,6 +120,22 @@ def grandpa(s):  # плотный седой мужчина с усами, си�
     s.hair_shell(.012, .002); s.beard(0, .0085, chin=False); s.top('knit', .90, .43, (.10, .20, .42), sr=.072, loose=.015, neck=(.083, .112), collar=TEE); s.trousers('weave', (.26, .25, .24), cuff=.086, knee=.096, loose=.013); s.shoes(.078, (.13, .11, .10), (.08, .07, .07), (.16, .16, .17), .14)
 
 
+def oil(s, spots, dark=.42):
+    """масляные пятна спереди: (x, y, радиус). Темнят цвет вершин, поэтому края мягкие"""
+    for i, (t, V, w, uv, c, N) in enumerate(s.parts['weave']):
+        k = sum(np.exp(-((V[:, 0] - x) ** 2 + ((V[:, 1] - y) * .75) ** 2) / r ** 2) for x, y, r in spots) * (N[:, 2] > 0)
+        s.parts['weave'][i] = (t, V, w, uv, c * (1 - dark * np.clip(k, 0, 1))[:, None], N)
+
+
+def mihalych(s):  # автомеханик: синяя роба в масляных пятнах, под ней тельняшка, кепка, седые усы
+    c = (.47, .53, .61); d = (.41, .47, .55); s.hair_shell(.007, .001); s.cap((.62, .58, .52)); s.beard(0, .0145, chin=False)
+    s.top('knit', 1.16, .17, (.80, .80, .78), loose=.003, sr=.03, neck=(.084, .112), collar=TEE, trims=[(chest(y, y + .013), (.10, .14, .28), .002) for y in np.arange(1.17, 1.47, .029)])
+    s.top('weave', .865, .665, c, sr=.070, loose=.019, neck=(.088, .118), vneck=.175, collar=POLO | {'mat': 'weave'}, buttons=(1.25, .93, (.50, .50, .50)),
+        trims=[(cuff(.62), d, .003), (hem(.895), d, .003), (lambda v, n: [.050 - np.abs(v[:, 0] - .115), .055 - np.abs(v[:, 1] - 1.235), n[:, 2]], d, .004)])
+    s.trousers('weave', c, cuff=.090, knee=.098, loose=.015); s.shoes(.085, (.20, .17, .15), (.12, .11, .11), (.16, .16, .17), .14)
+    oil(s, [(-.10, 1.10, .026), (.13, 1.20, .022), (.06, .97, .024), (-.10, .53, .030), (.09, .56, .024)])
+
+
 def strong(s):  # крепкий мужчина: белая майка, тёмные джинсы, узор вокруг плеча
     s.hair_shell(.008, .001); s.top('knit', .93, .160, (.79, .79, .76), sr=.01, loose=.008, neck=(.108, .150), collar=TEE); s.trousers('weave', (.11, .13, .18), cuff=.082, knee=.092, loose=.012); s.shoes(.085, (.14, .14, .15), (.70, .70, .68), (.15, .15, .16), .14)
 
@@ -203,8 +219,6 @@ PEOPLE = {
         body={C: 1, MY + 'averageweight': .6, MY + 'maxweight': .4, 'head/head-round': .6, 'nose/nose-scale-vert-decr': .4, 'eyes/#-eye-scale-incr': .3}),
     'wine': LAD | dict(dress=wine, bald=-.012, skin=(.74, .53, .41), lips=(.64, .41, .36), hair=(.12, .09, .07), brow=(.11, .08, .06), rosy=.3, stubble=.5, arm_skin=.69, covered=([0, 60, 110, 180], [56, 64, 74, 84]),
         body={C: 1, MY + 'minweight': .5, MY + 'averageweight': .5, 'head/head-oval': .5, 'nose/nose-hump-incr': .7, 'chin/chin-width-decr': .3}),
-    'yablochko': LAD | dict(dress=yablochko, bald=-.016, skin=(.81, .61, .50), lips=(.71, .46, .41), hair=(.13, .095, .07), brow=(.13, .095, .07), brow_a=.75, rosy=.5, stubble=.2, arm_skin=.69, covered=CAP,
-        body={C: 1, MY + 'averageweight': .6, MY + 'minweight': .4, 'head/head-rectangular': .35, 'nose/nose-scale-vert-decr': .35, 'nose/nose-scale-horiz-incr': .2, 'chin/chin-height-incr': .25, 'eyes/#-eye-scale-incr': .2}),
     'uncle': MAN | dict(dress=uncle, bald=-.006, skin=(.70, .48, .36), lips=(.58, .36, .31), hair=(.40, .39, .38), brow=(.20, .17, .15), old=.8, stubble=.35, arm_skin=.39,
         body={CO: .8, C: .2, MO + 'maxweight': .9, MY + 'maxweight': .1, BELLY: 1.0, 'nose/nose-hump-incr': .9, 'nose/nose-scale-vert-incr': .5, 'nose/nose-scale-horiz-incr': .4, 'head/head-square': .4, 'neck/neck-double-incr': 1, 'head/head-fat-incr': 0.8, 'cheek/#-cheek-volume-incr': 0.6}),
     'vest': MAN | BARE | dict(dress=vest, bald=.006, skin=(.68, .46, .34), lips=(.56, .35, .30), hair=(.11, .09, .08), brow=(.09, .07, .06), old=.4, stubble=.8,
@@ -235,6 +249,8 @@ PEOPLE = {
         body={CF: .9, M + 'caucasian-female-old': .1, FY + 'averageweight': .6, FY + 'maxweight': .4, 'nose/nose-hump-incr': .4, 'head/head-oval': .3}),
     'grandpa': MAN | dict(dress=grandpa, bald=-.018, skin=(.77, .55, .45), lips=(.62, .40, .35), hair=(.55, .55, .55), brow=(.34, .33, .32), old=.8, rosy=.7, stubble=.1, arm_skin=.39,
         body={CO: .7, C: .3, MO + 'maxweight': .8, MY + 'maxweight': .3, BELLY: .7, 'nose/nose-scale-horiz-incr': .5, 'head/head-square': .5, 'neck/neck-double-incr': 1, 'head/head-fat-incr': .7, 'cheek/#-cheek-volume-incr': .5}),
+    'mihalych': MAN | dict(dress=mihalych, bald=-.010, skin=(.82, .56, .42), lips=(.60, .38, .33), hair=(.80, .79, .77), brow=(.48, .47, .45), old=.9, rosy=.85, stubble=.3, smile=.55, arm_skin=.64, covered=([0, 60, 110, 180], [56, 64, 74, 84]),
+        body={CO: .75, C: .25, MO + 'maxweight': .8, MY + 'maxweight': .25, BELLY: .8, 'nose/nose-scale-horiz-incr': .7, 'nose/nose-scale-vert-incr': .3, 'head/head-round': .6, 'neck/neck-double-incr': .8, 'head/head-fat-incr': .6, 'cheek/#-cheek-volume-incr': .7}),
     'strong': MAN | BARE | dict(dress=strong, tattoo=True, arm_low=1.2, legs_skin=(9, 9), bald=-.014, skin=(.79, .57, .46), lips=(.64, .42, .37), hair=(.24, .17, .12), brow=(.22, .16, .11), stubble=.4, smile=.1,
         body={CO: .2, C: .8, MM + 'maxweight': .9, MM + 'averageweight': .2, BELLY: .25, 'head/head-square': .6, 'nose/nose-scale-horiz-incr': .3, 'neck/neck-scale-horiz-incr': .5}),
     'dancer': MAN | dict(dress=dancer, bald=-.022, skin=(.70, .49, .37), lips=(.60, .38, .33), hair=(.08, .06, .05), brow=(.08, .06, .05), arm_skin=.60,

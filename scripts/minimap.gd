@@ -19,6 +19,7 @@ const SIGNS := {
 	"Школа №8": "школа",
 	"Аграрный лицей": "школа",
 	"Детсад №166": "сад",
+	"Михалыч": "гараж",
 	"Братская могила": "памятник",
 }
 
@@ -236,6 +237,9 @@ func _draw_place(at: Vector2, kind: String) -> void:
 			_signs.draw_colored_polygon(PackedVector2Array([Vector2(0, -6), Vector2(9, -2), Vector2(0, 2), Vector2(-9, -2)]), Color.WHITE)
 			_signs.draw_colored_polygon(PackedVector2Array([Vector2(-5, 1), Vector2(0, 3.4), Vector2(5, 1), Vector2(5, 5), Vector2(0, 7), Vector2(-5, 5)]), Color.WHITE)
 			_signs.draw_line(Vector2(7.5, -1.5), Vector2(7.5, 4.5), GOLD, 1.4, true)
+		"гараж":  # гаечный ключ
+			_signs.draw_line(Vector2(-5.5, 5.5), Vector2(3, -3), Color.WHITE, 3.0, true)
+			_signs.draw_arc(Vector2(4.5, -4.5), 3.4, deg_to_rad(0), deg_to_rad(270), 14, Color.WHITE, 2.2, true)
 		"сад":
 			for part: Array in [[Vector2(-5.5, 0), Color("e57368")], [Vector2(0.5, 0), Color("7db7e8")], [Vector2(-2.5, -6), GOLD]]:
 				_signs.draw_rect(Rect2(part[0], Vector2(5, 5)), part[1])
