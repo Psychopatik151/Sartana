@@ -11,7 +11,7 @@ const SCENE := "res://world/memorial.tscn"
 const OUT := "res://world/memorial/"
 const TERRAIN := "res://world/terrain/terrain3d%s%s.res"
 const REGION := 512
-const FLOWER := preload("res://assets/materials/flowers.tres")
+const FLOWER := preload("res://assets/materials/flowers_memorial.tres")
 ## Цветы: цвет, высота, радиус кустика, сколько венчиков, радиус венчика, сердцевина.
 const FLOWERS := {
 	"petunia_white": [Color(0.86, 0.85, 0.82), 0.22, 0.2, 10, 0.05, Color(0.75, 0.72, 0.35)],

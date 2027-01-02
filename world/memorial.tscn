@@ -640,756 +640,756 @@ size = Vector3(3.7682624, 2, 0.9)
 [sub_resource type="BoxShape3D" id="BoxShape3D_op56c"]
 size = Vector3(3.772855, 2, 0.9)
 
-[node name="Memorial" type="Node3D" unique_id=1510293237]
+[node name="Memorial" type="Node3D" unique_id=1881110534]
 script = ExtResource("1_4f0km")
 
-[node name="Асфальт" type="MeshInstance3D" parent="." unique_id=707697771]
+[node name="Асфальт" type="MeshInstance3D" parent="." unique_id=1083790087]
 cast_shadow = 0
 mesh = ExtResource("2_4t2na")
 
-[node name="Опора" type="StaticBody3D" parent="Асфальт" unique_id=1437650985]
+[node name="Опора" type="StaticBody3D" parent="Асфальт" unique_id=593201364]
 
-[node name="Форма" type="CollisionShape3D" parent="Асфальт/Опора" unique_id=685057714]
+[node name="Форма" type="CollisionShape3D" parent="Асфальт/Опора" unique_id=798874154]
 shape = ExtResource("3_tdrfa")
 
-[node name="Заплаты" type="MeshInstance3D" parent="." unique_id=85891323]
+[node name="Заплаты" type="MeshInstance3D" parent="." unique_id=2118824473]
 cast_shadow = 0
 mesh = ExtResource("4_caitc")
 
-[node name="Щебень" type="MeshInstance3D" parent="." unique_id=2102044045]
+[node name="Щебень" type="MeshInstance3D" parent="." unique_id=710934605]
 cast_shadow = 0
 mesh = ExtResource("5_7v7rx")
 
-[node name="Опора" type="StaticBody3D" parent="Щебень" unique_id=116740216]
+[node name="Опора" type="StaticBody3D" parent="Щебень" unique_id=38804119]
 
-[node name="Форма" type="CollisionShape3D" parent="Щебень/Опора" unique_id=1988308314]
+[node name="Форма" type="CollisionShape3D" parent="Щебень/Опора" unique_id=900610956]
 shape = ExtResource("6_pbquf")
 
-[node name="Тротуар" type="MeshInstance3D" parent="." unique_id=122574644]
+[node name="Тротуар" type="MeshInstance3D" parent="." unique_id=1321087733]
 cast_shadow = 0
 mesh = ExtResource("7_1fnk1")
 
-[node name="Опора" type="StaticBody3D" parent="Тротуар" unique_id=549513980]
+[node name="Опора" type="StaticBody3D" parent="Тротуар" unique_id=780239381]
 
-[node name="Форма" type="CollisionShape3D" parent="Тротуар/Опора" unique_id=1033021961]
+[node name="Форма" type="CollisionShape3D" parent="Тротуар/Опора" unique_id=1214456676]
 shape = ExtResource("8_oo6al")
 
-[node name="Обочина" type="MeshInstance3D" parent="." unique_id=116402959]
+[node name="Обочина" type="MeshInstance3D" parent="." unique_id=1293497745]
 cast_shadow = 0
 mesh = ExtResource("9_ndmx5")
 
-[node name="Клумба" type="MeshInstance3D" parent="." unique_id=1616501668]
+[node name="Клумба" type="MeshInstance3D" parent="." unique_id=1839901610]
 cast_shadow = 0
 mesh = ExtResource("10_je8vp")
 
-[node name="Опора" type="StaticBody3D" parent="Клумба" unique_id=487524288]
+[node name="Опора" type="StaticBody3D" parent="Клумба" unique_id=1579219121]
 
-[node name="Форма" type="CollisionShape3D" parent="Клумба/Опора" unique_id=978718610]
+[node name="Форма" type="CollisionShape3D" parent="Клумба/Опора" unique_id=1129024683]
 shape = ExtResource("11_loqah")
 
-[node name="Плиты" type="MeshInstance3D" parent="." unique_id=839473215]
+[node name="Плиты" type="MeshInstance3D" parent="." unique_id=2034484709]
 cast_shadow = 0
 mesh = ExtResource("12_s82no")
 
-[node name="Опора" type="StaticBody3D" parent="Плиты" unique_id=1277792443]
+[node name="Опора" type="StaticBody3D" parent="Плиты" unique_id=125853348]
 
-[node name="Форма" type="CollisionShape3D" parent="Плиты/Опора" unique_id=1991140091]
+[node name="Форма" type="CollisionShape3D" parent="Плиты/Опора" unique_id=512932435]
 shape = ExtResource("13_upj8m")
 
-[node name="Плитка" type="MeshInstance3D" parent="." unique_id=70749429]
+[node name="Плитка" type="MeshInstance3D" parent="." unique_id=626409981]
 cast_shadow = 0
 mesh = ExtResource("14_xw6uy")
 
-[node name="Опора" type="StaticBody3D" parent="Плитка" unique_id=133974404]
+[node name="Опора" type="StaticBody3D" parent="Плитка" unique_id=1710950382]
 
-[node name="Форма" type="CollisionShape3D" parent="Плитка/Опора" unique_id=411439258]
+[node name="Форма" type="CollisionShape3D" parent="Плитка/Опора" unique_id=482360747]
 shape = ExtResource("15_lrbud")
 
-[node name="Опоры" type="StaticBody3D" parent="." unique_id=214752112]
+[node name="Опоры" type="StaticBody3D" parent="." unique_id=643151090]
 
-[node name="Форма" type="CollisionShape3D" parent="Опоры" unique_id=1871674760]
+[node name="Форма" type="CollisionShape3D" parent="Опоры" unique_id=478494637]
 transform = Transform3D(-0.29236603, 0, 0.9563065, 0, 1, 0, -0.9563065, 0, -0.29236603, 150.601, 26.82, -143.298)
 shape = SubResource("BoxShape3D_xoudd")
 
-[node name="Форма2" type="CollisionShape3D" parent="Опоры" unique_id=2026810784]
+[node name="Форма2" type="CollisionShape3D" parent="Опоры" unique_id=1018886210]
 transform = Transform3D(-0.29236603, 0, 0.9563065, 0, 1, 0, -0.9563065, 0, -0.29236603, 150.601, 27.82, -143.298)
 shape = SubResource("BoxShape3D_q40pm")
 
-[node name="Форма3" type="CollisionShape3D" parent="Опоры" unique_id=308661864]
+[node name="Форма3" type="CollisionShape3D" parent="Опоры" unique_id=1063886659]
 transform = Transform3D(-0.29236603, 0, 0.9563065, 0, 1, 0, -0.9563065, 0, -0.29236603, 150.601, 29.07, -143.298)
 shape = SubResource("BoxShape3D_er6pk")
 
-[node name="Форма4" type="CollisionShape3D" parent="Опоры" unique_id=1894846526]
+[node name="Форма4" type="CollisionShape3D" parent="Опоры" unique_id=1163902178]
 transform = Transform3D(-0.29236603, 0, 0.9563065, 0, 1, 0, -0.9563065, 0, -0.29236603, 150.601, 31.169998, -143.298)
 shape = SubResource("BoxShape3D_flrsc")
 
-[node name="Форма5" type="CollisionShape3D" parent="Опоры" unique_id=1689044989]
+[node name="Форма5" type="CollisionShape3D" parent="Опоры" unique_id=1314020770]
 transform = Transform3D(0.9665839, 0, 0.25635046, 0, 1, 0, -0.25635046, 0, 0.9665839, 158.2415, 27.199656, -130.77927)
 shape = SubResource("BoxShape3D_j83nl")
 
-[node name="Форма6" type="CollisionShape3D" parent="Опоры" unique_id=678833322]
+[node name="Форма6" type="CollisionShape3D" parent="Опоры" unique_id=370986825]
 transform = Transform3D(0.9665839, 0, 0.25635046, 0, 1, 0, -0.25635046, 0, 0.9665839, 160.09851, 27.260527, -131.27176)
 shape = SubResource("BoxShape3D_ybbrw")
 
-[node name="Форма7" type="CollisionShape3D" parent="Опоры" unique_id=723218163]
+[node name="Форма7" type="CollisionShape3D" parent="Опоры" unique_id=1989091596]
 transform = Transform3D(0.9665839, 0, 0.25635046, 0, 1, 0, -0.25635046, 0, 0.9665839, 161.9555, 27.287983, -131.76425)
 shape = SubResource("BoxShape3D_wrk5j")
 
-[node name="Форма8" type="CollisionShape3D" parent="Опоры" unique_id=1178218525]
+[node name="Форма8" type="CollisionShape3D" parent="Опоры" unique_id=1980932911]
 transform = Transform3D(0.9665839, 0, 0.25635046, 0, 1, 0, -0.25635046, 0, 0.9665839, 163.8125, 27.30575, -132.25674)
 shape = SubResource("BoxShape3D_waryw")
 
-[node name="Форма9" type="CollisionShape3D" parent="Опоры" unique_id=943204457]
+[node name="Форма9" type="CollisionShape3D" parent="Опоры" unique_id=2003689738]
 transform = Transform3D(0.9665839, 0, 0.25635046, 0, 1, 0, -0.25635046, 0, 0.9665839, 165.6695, 27.319674, -132.74927)
 shape = SubResource("BoxShape3D_vd3aa")
 
-[node name="Форма10" type="CollisionShape3D" parent="Опоры" unique_id=1952219105]
+[node name="Форма10" type="CollisionShape3D" parent="Опоры" unique_id=1678380678]
 transform = Transform3D(0.9665839, 0, 0.25635046, 0, 1, 0, -0.25635046, 0, 0.9665839, 167.5265, 27.334185, -133.24176)
 shape = SubResource("BoxShape3D_pcdms")
 
-[node name="Форма11" type="CollisionShape3D" parent="Опоры" unique_id=907386834]
+[node name="Форма11" type="CollisionShape3D" parent="Опоры" unique_id=653584503]
 transform = Transform3D(0.9665839, 0, 0.25635046, 0, 1, 0, -0.25635046, 0, 0.9665839, 169.38351, 27.343065, -133.73425)
 shape = SubResource("BoxShape3D_c3pdy")
 
-[node name="Форма12" type="CollisionShape3D" parent="Опоры" unique_id=2015050985]
+[node name="Форма12" type="CollisionShape3D" parent="Опоры" unique_id=2130275141]
 transform = Transform3D(0.9665839, 0, 0.25635046, 0, 1, 0, -0.25635046, 0, 0.9665839, 171.24051, 27.370823, -134.22675)
 shape = SubResource("BoxShape3D_wie2q")
 
-[node name="Форма13" type="CollisionShape3D" parent="Опоры" unique_id=1635581392]
+[node name="Форма13" type="CollisionShape3D" parent="Опоры" unique_id=71224150]
 transform = Transform3D(0.9695282, 0, 0.24497986, 0, 1, 0, -0.24497986, 0, 0.9695282, 172.65378, 27.431103, -134.59549)
 shape = SubResource("BoxShape3D_n10qm")
 
-[node name="Форма14" type="CollisionShape3D" parent="Опоры" unique_id=204601365]
+[node name="Форма14" type="CollisionShape3D" parent="Опоры" unique_id=267490070]
 transform = Transform3D(0.96953017, 0, 0.24497207, 0, 1, 0, -0.24497207, 0, 0.96953017, 178.42778, 27.84715, -136.05441)
 shape = SubResource("BoxShape3D_kkuch")
 
-[node name="Форма15" type="CollisionShape3D" parent="Опоры" unique_id=2046840008]
+[node name="Форма15" type="CollisionShape3D" parent="Опоры" unique_id=469566440]
 transform = Transform3D(0.96953017, 0, 0.24497207, 0, 1, 0, -0.24497207, 0, 0.96953017, 180.28049, 27.89523, -136.52255)
 shape = SubResource("BoxShape3D_4o401")
 
-[node name="Форма16" type="CollisionShape3D" parent="Опоры" unique_id=4160341]
+[node name="Форма16" type="CollisionShape3D" parent="Опоры" unique_id=164943053]
 transform = Transform3D(0.96953017, 0, 0.24497207, 0, 1, 0, -0.24497207, 0, 0.96953017, 182.13321, 27.946821, -136.99068)
 shape = SubResource("BoxShape3D_0dhpg")
 
-[node name="Форма17" type="CollisionShape3D" parent="Опоры" unique_id=1880956873]
+[node name="Форма17" type="CollisionShape3D" parent="Опоры" unique_id=676659225]
 transform = Transform3D(0.96953017, 0, 0.24497207, 0, 1, 0, -0.24497207, 0, 0.96953017, 183.98593, 28.020546, -137.4588)
 shape = SubResource("BoxShape3D_ri3pd")
 
-[node name="Форма18" type="CollisionShape3D" parent="Опоры" unique_id=1882640822]
+[node name="Форма18" type="CollisionShape3D" parent="Опоры" unique_id=1358563265]
 transform = Transform3D(0.96953017, 0, 0.24497207, 0, 1, 0, -0.24497207, 0, 0.96953017, 185.83864, 28.091825, -137.92694)
 shape = SubResource("BoxShape3D_cbvt4")
 
-[node name="Форма19" type="CollisionShape3D" parent="Опоры" unique_id=1867302554]
+[node name="Форма19" type="CollisionShape3D" parent="Опоры" unique_id=1255629868]
 transform = Transform3D(0.32175633, 0, -0.9468225, 0, 1, 0, 0.9468225, 0, 0.32175633, 187.07977, 28.11344, -137.23473)
 shape = SubResource("BoxShape3D_engl0")
 
-[node name="Форма20" type="CollisionShape3D" parent="Опоры" unique_id=1070253981]
+[node name="Форма20" type="CollisionShape3D" parent="Опоры" unique_id=1624652517]
 transform = Transform3D(0.32175633, 0, -0.9468225, 0, 1, 0, 0.9468225, 0, 0.32175633, 187.70932, 28.095068, -135.38217)
 shape = SubResource("BoxShape3D_w1nr3")
 
-[node name="Форма21" type="CollisionShape3D" parent="Опоры" unique_id=505838192]
+[node name="Форма21" type="CollisionShape3D" parent="Опоры" unique_id=1159874016]
 transform = Transform3D(0.32175633, 0, -0.9468225, 0, 1, 0, 0.9468225, 0, 0.32175633, 188.33887, 28.074121, -133.52963)
 shape = SubResource("BoxShape3D_5s6ft")
 
-[node name="Форма22" type="CollisionShape3D" parent="Опоры" unique_id=1920579126]
+[node name="Форма22" type="CollisionShape3D" parent="Опоры" unique_id=1220427696]
 transform = Transform3D(0.32175633, 0, -0.9468225, 0, 1, 0, 0.9468225, 0, 0.32175633, 188.96841, 28.046919, -131.6771)
 shape = SubResource("BoxShape3D_wqen0")
 
-[node name="Форма23" type="CollisionShape3D" parent="Опоры" unique_id=487910801]
+[node name="Форма23" type="CollisionShape3D" parent="Опоры" unique_id=2107732644]
 transform = Transform3D(0.32175633, 0, -0.9468225, 0, 1, 0, 0.9468225, 0, 0.32175633, 189.59796, 28.025158, -129.82454)
 shape = SubResource("BoxShape3D_b3fjp")
 
-[node name="Форма24" type="CollisionShape3D" parent="Опоры" unique_id=415603895]
+[node name="Форма24" type="CollisionShape3D" parent="Опоры" unique_id=1825871680]
 transform = Transform3D(0.32175633, 0, -0.9468225, 0, 1, 0, 0.9468225, 0, 0.32175633, 190.22751, 28.000628, -127.972)
 shape = SubResource("BoxShape3D_h8fa8")
 
-[node name="Форма25" type="CollisionShape3D" parent="Опоры" unique_id=55238418]
+[node name="Форма25" type="CollisionShape3D" parent="Опоры" unique_id=1152029139]
 transform = Transform3D(0.32175633, 0, -0.9468225, 0, 1, 0, 0.9468225, 0, 0.32175633, 190.85704, 27.972242, -126.119446)
 shape = SubResource("BoxShape3D_sdwbu")
 
-[node name="Форма26" type="CollisionShape3D" parent="Опоры" unique_id=479185989]
+[node name="Форма26" type="CollisionShape3D" parent="Опоры" unique_id=1400133125]
 transform = Transform3D(0.32175633, 0, -0.9468225, 0, 1, 0, 0.9468225, 0, 0.32175633, 191.48659, 27.94412, -124.26691)
 shape = SubResource("BoxShape3D_yyka5")
 
-[node name="Форма27" type="CollisionShape3D" parent="Опоры" unique_id=599158859]
+[node name="Форма27" type="CollisionShape3D" parent="Опоры" unique_id=703218831]
 transform = Transform3D(0.32175633, 0, -0.9468225, 0, 1, 0, 0.9468225, 0, 0.32175633, 192.11613, 27.902952, -122.41436)
 shape = SubResource("BoxShape3D_dkrx0")
 
-[node name="Форма28" type="CollisionShape3D" parent="Опоры" unique_id=1283739232]
+[node name="Форма28" type="CollisionShape3D" parent="Опоры" unique_id=2121492804]
 transform = Transform3D(0.32175633, 0, -0.9468225, 0, 1, 0, 0.9468225, 0, 0.32175633, 192.74568, 27.78047, -120.56181)
 shape = SubResource("BoxShape3D_fm6ru")
 
-[node name="Форма29" type="CollisionShape3D" parent="Опоры" unique_id=1147043303]
+[node name="Форма29" type="CollisionShape3D" parent="Опоры" unique_id=1625654974]
 transform = Transform3D(0.32175633, 0, -0.9468225, 0, 1, 0, 0.9468225, 0, 0.32175633, 193.37523, 27.593061, -118.709274)
 shape = SubResource("BoxShape3D_dqk5i")
 
-[node name="Форма30" type="CollisionShape3D" parent="Опоры" unique_id=143183052]
+[node name="Форма30" type="CollisionShape3D" parent="Опоры" unique_id=835409364]
 transform = Transform3D(0.31780556, 0, -0.9481559, 0, 1, 0, 0.9481559, 0, 0.31780556, 194.00217, 27.497738, -116.85167)
 shape = SubResource("BoxShape3D_c6r0r")
 
-[node name="Форма31" type="CollisionShape3D" parent="Опоры" unique_id=2100250516]
+[node name="Форма31" type="CollisionShape3D" parent="Опоры" unique_id=1347232656]
 transform = Transform3D(0.31780556, 0, -0.9481559, 0, 1, 0, 0.9481559, 0, 0.31780556, 194.6265, 27.478827, -114.989)
 shape = SubResource("BoxShape3D_oed7n")
 
-[node name="Форма32" type="CollisionShape3D" parent="Опоры" unique_id=2004820310]
+[node name="Форма32" type="CollisionShape3D" parent="Опоры" unique_id=944860390]
 transform = Transform3D(0.31780556, 0, -0.9481559, 0, 1, 0, 0.9481559, 0, 0.31780556, 195.25084, 27.43485, -113.12633)
 shape = SubResource("BoxShape3D_ppaax")
 
-[node name="Форма33" type="CollisionShape3D" parent="Опоры" unique_id=29404635]
+[node name="Форма33" type="CollisionShape3D" parent="Опоры" unique_id=983647254]
 transform = Transform3D(0.96502453, 0, 0.26215968, 0, 1, 0, -0.26215968, 0, 0.96502453, 127.76802, 25.839897, -121.30316)
 shape = SubResource("BoxShape3D_iegcs")
 
-[node name="Форма34" type="CollisionShape3D" parent="Опоры" unique_id=768684998]
+[node name="Форма34" type="CollisionShape3D" parent="Опоры" unique_id=43792568]
 transform = Transform3D(0.96502453, 0, 0.26215968, 0, 1, 0, -0.26215968, 0, 0.96502453, 129.69807, 25.880363, -121.827484)
 shape = SubResource("BoxShape3D_n5ot0")
 
-[node name="Форма35" type="CollisionShape3D" parent="Опоры" unique_id=1288592460]
+[node name="Форма35" type="CollisionShape3D" parent="Опоры" unique_id=1296958456]
 transform = Transform3D(0.96502453, 0, 0.26215968, 0, 1, 0, -0.26215968, 0, 0.96502453, 131.62813, 25.92405, -122.3518)
 shape = SubResource("BoxShape3D_aq011")
 
-[node name="Форма36" type="CollisionShape3D" parent="Опоры" unique_id=968778889]
+[node name="Форма36" type="CollisionShape3D" parent="Опоры" unique_id=629031853]
 transform = Transform3D(0.9650245, 0, 0.26215982, 0, 1, 0, -0.26215982, 0, 0.9650245, 137.94814, 26.170101, -124.0687)
 shape = SubResource("BoxShape3D_xy8w4")
 
-[node name="Форма37" type="CollisionShape3D" parent="Опоры" unique_id=970807695]
+[node name="Форма37" type="CollisionShape3D" parent="Опоры" unique_id=1931882570]
 transform = Transform3D(0.9650245, 0, 0.26215982, 0, 1, 0, -0.26215982, 0, 0.9650245, 139.97289, 26.240211, -124.618744)
 shape = SubResource("BoxShape3D_4sjco")
 
-[node name="Форма38" type="CollisionShape3D" parent="Опоры" unique_id=674700941]
+[node name="Форма38" type="CollisionShape3D" parent="Опоры" unique_id=375444863]
 transform = Transform3D(0.9650245, 0, 0.26215982, 0, 1, 0, -0.26215982, 0, 0.9650245, 141.99763, 26.301903, -125.16879)
 shape = SubResource("BoxShape3D_s3jhi")
 
-[node name="Форма39" type="CollisionShape3D" parent="Опоры" unique_id=1866544544]
+[node name="Форма39" type="CollisionShape3D" parent="Опоры" unique_id=649686721]
 transform = Transform3D(0.9650245, 0, 0.26215982, 0, 1, 0, -0.26215982, 0, 0.9650245, 144.02237, 26.36357, -125.71884)
 shape = SubResource("BoxShape3D_uhn36")
 
-[node name="Форма40" type="CollisionShape3D" parent="Опоры" unique_id=1023313694]
+[node name="Форма40" type="CollisionShape3D" parent="Опоры" unique_id=666381632]
 transform = Transform3D(0.9650245, 0, 0.26215982, 0, 1, 0, -0.26215982, 0, 0.9650245, 146.04712, 26.42206, -126.26888)
 shape = SubResource("BoxShape3D_1l5ms")
 
-[node name="Форма41" type="CollisionShape3D" parent="Опоры" unique_id=633866066]
+[node name="Форма41" type="CollisionShape3D" parent="Опоры" unique_id=1720222591]
 transform = Transform3D(0.9650245, 0, 0.26215982, 0, 1, 0, -0.26215982, 0, 0.9650245, 148.07187, 26.471539, -126.818924)
 shape = SubResource("BoxShape3D_0q7m2")
 
-[node name="Форма42" type="CollisionShape3D" parent="Опоры" unique_id=833916243]
+[node name="Форма42" type="CollisionShape3D" parent="Опоры" unique_id=1235542894]
 transform = Transform3D(0.9650245, 0, 0.26215982, 0, 1, 0, -0.26215982, 0, 0.9650245, 150.09662, 26.52104, -127.36897)
 shape = SubResource("BoxShape3D_5h2t4")
 
-[node name="Форма43" type="CollisionShape3D" parent="Опоры" unique_id=2135019123]
+[node name="Форма43" type="CollisionShape3D" parent="Опоры" unique_id=536692335]
 transform = Transform3D(0.90652984, 0, 0.42214176, 0, 1, 0, -0.42214176, 0, 0.90652984, 152.143, 26.588459, -128.12549)
 shape = SubResource("BoxShape3D_br6ls")
 
-[node name="Форма44" type="CollisionShape3D" parent="Опоры" unique_id=1465013056]
+[node name="Форма44" type="CollisionShape3D" parent="Опоры" unique_id=949789125]
 transform = Transform3D(0.90652984, 0, 0.42214176, 0, 1, 0, -0.42214176, 0, 0.90652984, 154.211, 26.677334, -129.0885)
 shape = SubResource("BoxShape3D_3pdw6")
 
-[node name="Форма45" type="CollisionShape3D" parent="Опоры" unique_id=1266811951]
+[node name="Форма45" type="CollisionShape3D" parent="Опоры" unique_id=1992910442]
 transform = Transform3D(0.90652984, 0, 0.42214176, 0, 1, 0, -0.42214176, 0, 0.90652984, 156.27899, 26.780142, -130.05151)
 shape = SubResource("BoxShape3D_njo6r")
 
-[node name="Форма46" type="CollisionShape3D" parent="Опоры" unique_id=78164228]
+[node name="Форма46" type="CollisionShape3D" parent="Опоры" unique_id=1132911555]
 transform = Transform3D(-0.28832635, 0, 0.9575322, 0, 1, 0, -0.9575322, 0, -0.28832635, 167.6675, 28.366238, -166.01016)
 shape = SubResource("BoxShape3D_v46nr")
 
-[node name="Форма47" type="CollisionShape3D" parent="Опоры" unique_id=1986700820]
+[node name="Форма47" type="CollisionShape3D" parent="Опоры" unique_id=942975987]
 transform = Transform3D(-0.28832635, 0, 0.9575322, 0, 1, 0, -0.9575322, 0, -0.28832635, 167.04651, 28.38978, -168.07251)
 shape = SubResource("BoxShape3D_m3bkj")
 
-[node name="Форма48" type="CollisionShape3D" parent="Опоры" unique_id=1155064843]
+[node name="Форма48" type="CollisionShape3D" parent="Опоры" unique_id=723042407]
 transform = Transform3D(-0.28832635, 0, 0.9575322, 0, 1, 0, -0.9575322, 0, -0.28832635, 166.4255, 28.424908, -170.13483)
 shape = SubResource("BoxShape3D_iy8n6")
 
-[node name="Форма49" type="CollisionShape3D" parent="Опоры" unique_id=1442878770]
+[node name="Форма49" type="CollisionShape3D" parent="Опоры" unique_id=897853789]
 transform = Transform3D(-0.45301208, 0, 0.8915044, 0, 1, 0, -0.8915044, 0, -0.45301208, 165.68936, 28.466385, -172.00365)
 shape = SubResource("BoxShape3D_x80hg")
 
-[node name="Форма50" type="CollisionShape3D" parent="Опоры" unique_id=1686756605]
+[node name="Форма50" type="CollisionShape3D" parent="Опоры" unique_id=55678935]
 transform = Transform3D(-0.45301208, 0, 0.8915044, 0, 1, 0, -0.8915044, 0, -0.45301208, 164.83807, 28.497845, -173.67892)
 shape = SubResource("BoxShape3D_fxkn4")
 
-[node name="Форма51" type="CollisionShape3D" parent="Опоры" unique_id=1885152620]
+[node name="Форма51" type="CollisionShape3D" parent="Опоры" unique_id=832182466]
 transform = Transform3D(-0.45301208, 0, 0.8915044, 0, 1, 0, -0.8915044, 0, -0.45301208, 163.98679, 28.52781, -175.35422)
 shape = SubResource("BoxShape3D_e8e61")
 
-[node name="Форма52" type="CollisionShape3D" parent="Опоры" unique_id=584510485]
+[node name="Форма52" type="CollisionShape3D" parent="Опоры" unique_id=1214789276]
 transform = Transform3D(-0.45301208, 0, 0.8915044, 0, 1, 0, -0.8915044, 0, -0.45301208, 163.1355, 28.55819, -177.02951)
 shape = SubResource("BoxShape3D_tabxe")
 
-[node name="Форма53" type="CollisionShape3D" parent="Опоры" unique_id=1696608783]
+[node name="Форма53" type="CollisionShape3D" parent="Опоры" unique_id=1278356500]
 transform = Transform3D(-0.45301208, 0, 0.8915044, 0, 1, 0, -0.8915044, 0, -0.45301208, 162.28423, 28.587135, -178.70479)
 shape = SubResource("BoxShape3D_ylmsp")
 
-[node name="Форма54" type="CollisionShape3D" parent="Опоры" unique_id=546735092]
+[node name="Форма54" type="CollisionShape3D" parent="Опоры" unique_id=400865206]
 transform = Transform3D(-0.45301208, 0, 0.8915044, 0, 1, 0, -0.8915044, 0, -0.45301208, 161.43294, 28.610718, -180.38007)
 shape = SubResource("BoxShape3D_eyvwh")
 
-[node name="Форма55" type="CollisionShape3D" parent="Опоры" unique_id=363467209]
+[node name="Форма55" type="CollisionShape3D" parent="Опоры" unique_id=473419286]
 transform = Transform3D(-0.45301208, 0, 0.8915044, 0, 1, 0, -0.8915044, 0, -0.45301208, 160.58165, 28.6333, -182.05536)
 shape = SubResource("BoxShape3D_rxm2y")
 
-[node name="Форма56" type="CollisionShape3D" parent="Опоры" unique_id=1861052254]
+[node name="Форма56" type="CollisionShape3D" parent="Опоры" unique_id=1695964570]
 transform = Transform3D(-0.34472778, 0, 0.9387027, 0, 1, 0, -0.9387027, 0, -0.34472778, 136.4155, 27.46123, -155.16324)
 shape = SubResource("BoxShape3D_hgio0")
 
-[node name="Форма57" type="CollisionShape3D" parent="Опоры" unique_id=1508096430]
+[node name="Форма57" type="CollisionShape3D" parent="Опоры" unique_id=1271984455]
 transform = Transform3D(-0.34472778, 0, 0.9387027, 0, 1, 0, -0.9387027, 0, -0.34472778, 135.72049, 27.461725, -157.05576)
 shape = SubResource("BoxShape3D_hvn00")
 
-[node name="Форма58" type="CollisionShape3D" parent="Опоры" unique_id=1151408879]
+[node name="Форма58" type="CollisionShape3D" parent="Опоры" unique_id=1224221457]
 transform = Transform3D(-0.34472778, 0, 0.9387027, 0, 1, 0, -0.9387027, 0, -0.34472778, 135.02551, 27.48057, -158.94824)
 shape = SubResource("BoxShape3D_eyhgc")
 
-[node name="Форма59" type="CollisionShape3D" parent="Опоры" unique_id=1069529442]
+[node name="Форма59" type="CollisionShape3D" parent="Опоры" unique_id=332005493]
 transform = Transform3D(-0.34472778, 0, 0.9387027, 0, 1, 0, -0.9387027, 0, -0.34472778, 134.3305, 27.52418, -160.84076)
 shape = SubResource("BoxShape3D_kd1gb")
 
-[node name="Форма60" type="CollisionShape3D" parent="Опоры" unique_id=1253722731]
+[node name="Форма60" type="CollisionShape3D" parent="Опоры" unique_id=1185910404]
 transform = Transform3D(-0.9670345, 0, -0.2546454, 0, 1, 0, 0.2546454, 0, -0.9670345, 107.21409, 26.18625, -140.91653)
 shape = SubResource("BoxShape3D_dfia3")
 
-[node name="Форма61" type="CollisionShape3D" parent="Опоры" unique_id=1519264209]
+[node name="Форма61" type="CollisionShape3D" parent="Опоры" unique_id=1594108622]
 transform = Transform3D(-0.9670345, 0, -0.2546454, 0, 1, 0, 0.2546454, 0, -0.9670345, 105.03826, 26.159481, -140.34357)
 shape = SubResource("BoxShape3D_wnntm")
 
-[node name="Форма62" type="CollisionShape3D" parent="Опоры" unique_id=1275245689]
+[node name="Форма62" type="CollisionShape3D" parent="Опоры" unique_id=1180373475]
 transform = Transform3D(-0.9670345, 0, -0.2546454, 0, 1, 0, 0.2546454, 0, -0.9670345, 102.862434, 26.131649, -139.77063)
 shape = SubResource("BoxShape3D_5tj6e")
 
-[node name="Форма63" type="CollisionShape3D" parent="Опоры" unique_id=413571032]
+[node name="Форма63" type="CollisionShape3D" parent="Опоры" unique_id=1238902420]
 transform = Transform3D(-0.9670345, 0, -0.2546454, 0, 1, 0, 0.2546454, 0, -0.9670345, 100.68661, 26.102715, -139.19766)
 shape = SubResource("BoxShape3D_o73d2")
 
-[node name="Форма64" type="CollisionShape3D" parent="Опоры" unique_id=963509629]
+[node name="Форма64" type="CollisionShape3D" parent="Опоры" unique_id=580444782]
 transform = Transform3D(-0.9670344, 0, -0.25464588, 0, 1, 0, 0.25464588, 0, -0.9670344, 94.21966, 25.989677, -137.49475)
 shape = SubResource("BoxShape3D_ythk3")
 
-[node name="Форма65" type="CollisionShape3D" parent="Опоры" unique_id=849284054]
+[node name="Форма65" type="CollisionShape3D" parent="Опоры" unique_id=413373508]
 transform = Transform3D(-0.9670344, 0, -0.25464588, 0, 1, 0, 0.25464588, 0, -0.9670344, 92.1649, 25.94233, -136.95367)
 shape = SubResource("BoxShape3D_i0ykw")
 
-[node name="Форма66" type="CollisionShape3D" parent="Опоры" unique_id=892119598]
+[node name="Форма66" type="CollisionShape3D" parent="Опоры" unique_id=2092556812]
 transform = Transform3D(-0.9670344, 0, -0.25464588, 0, 1, 0, 0.25464588, 0, -0.9670344, 90.11014, 25.894907, -136.4126)
 shape = SubResource("BoxShape3D_vhuv3")
 
-[node name="Форма67" type="CollisionShape3D" parent="Опоры" unique_id=971744155]
+[node name="Форма67" type="CollisionShape3D" parent="Опоры" unique_id=919584340]
 transform = Transform3D(-0.9670344, 0, -0.25464588, 0, 1, 0, 0.25464588, 0, -0.9670344, 88.05538, 25.846745, -135.87154)
 shape = SubResource("BoxShape3D_lpbcw")
 
-[node name="Форма68" type="CollisionShape3D" parent="Опоры" unique_id=1437188973]
+[node name="Форма68" type="CollisionShape3D" parent="Опоры" unique_id=1195905413]
 transform = Transform3D(-0.9670262, 0, -0.254677, 0, 1, 0, 0.254677, 0, -0.9670262, 86.060974, 26.124979, -135.34631)
 shape = SubResource("BoxShape3D_t1f3o")
 
-[node name="Форма69" type="CollisionShape3D" parent="Опоры" unique_id=1001335986]
+[node name="Форма69" type="CollisionShape3D" parent="Опоры" unique_id=445594547]
 transform = Transform3D(-0.9670262, 0, -0.254677, 0, 1, 0, 0.254677, 0, -0.9670262, 84.12692, 26.078959, -134.83698)
 shape = SubResource("BoxShape3D_5d3ua")
 
-[node name="Форма70" type="CollisionShape3D" parent="Опоры" unique_id=1418434420]
+[node name="Форма70" type="CollisionShape3D" parent="Опоры" unique_id=1500457640]
 transform = Transform3D(-0.9670262, 0, -0.254677, 0, 1, 0, 0.254677, 0, -0.9670262, 82.19287, 26.032318, -134.3276)
 shape = SubResource("BoxShape3D_xksae")
 
-[node name="Форма71" type="CollisionShape3D" parent="Опоры" unique_id=1533868362]
+[node name="Форма71" type="CollisionShape3D" parent="Опоры" unique_id=1487950889]
 transform = Transform3D(-0.9670262, 0, -0.254677, 0, 1, 0, 0.254677, 0, -0.9670262, 80.25882, 25.984903, -133.81827)
 shape = SubResource("BoxShape3D_xugx6")
 
-[node name="Форма72" type="CollisionShape3D" parent="Опоры" unique_id=510668901]
+[node name="Форма72" type="CollisionShape3D" parent="Опоры" unique_id=1667319420]
 transform = Transform3D(-0.96702623, 0, -0.25467676, 0, 1, 0, 0.25467676, 0, -0.96702623, 74.021454, 25.848684, -132.1756)
 shape = SubResource("BoxShape3D_eu5cm")
 
-[node name="Форма73" type="CollisionShape3D" parent="Опоры" unique_id=405405152]
+[node name="Форма73" type="CollisionShape3D" parent="Опоры" unique_id=421687061]
 transform = Transform3D(-0.96702623, 0, -0.25467676, 0, 1, 0, 0.25467676, 0, -0.96702623, 72.18402, 25.803373, -131.69168)
 shape = SubResource("BoxShape3D_sbqgw")
 
-[node name="Форма74" type="CollisionShape3D" parent="Опоры" unique_id=479049266]
+[node name="Форма74" type="CollisionShape3D" parent="Опоры" unique_id=670723224]
 transform = Transform3D(-0.96702623, 0, -0.25467676, 0, 1, 0, 0.25467676, 0, -0.96702623, 70.34659, 25.749603, -131.20776)
 shape = SubResource("BoxShape3D_lqjtr")
 
-[node name="Форма75" type="CollisionShape3D" parent="Опоры" unique_id=1278784678]
+[node name="Форма75" type="CollisionShape3D" parent="Опоры" unique_id=453386569]
 transform = Transform3D(-0.96702623, 0, -0.25467676, 0, 1, 0, 0.25467676, 0, -0.96702623, 68.50915, 25.693491, -130.72386)
 shape = SubResource("BoxShape3D_8f6hu")
 
-[node name="Форма76" type="CollisionShape3D" parent="Опоры" unique_id=452514364]
+[node name="Форма76" type="CollisionShape3D" parent="Опоры" unique_id=1215176920]
 transform = Transform3D(-0.96702623, 0, -0.25467676, 0, 1, 0, 0.25467676, 0, -0.96702623, 66.671715, 25.656416, -130.23996)
 shape = SubResource("BoxShape3D_d6ygs")
 
-[node name="Форма77" type="CollisionShape3D" parent="Опоры" unique_id=1898523337]
+[node name="Форма77" type="CollisionShape3D" parent="Опоры" unique_id=520639338]
 transform = Transform3D(-0.96703506, 0, -0.25464335, 0, 1, 0, 0.25464335, 0, -0.96703506, 64.785965, 25.5759, -129.74335)
 shape = SubResource("BoxShape3D_myysv")
 
-[node name="Форма78" type="CollisionShape3D" parent="Опоры" unique_id=637146259]
+[node name="Форма78" type="CollisionShape3D" parent="Опоры" unique_id=1736870226]
 transform = Transform3D(-0.96703506, 0, -0.25464335, 0, 1, 0, 0.25464335, 0, -0.96703506, 62.85189, 25.550756, -129.23407)
 shape = SubResource("BoxShape3D_mxjne")
 
-[node name="Форма79" type="CollisionShape3D" parent="Опоры" unique_id=1392865699]
+[node name="Форма79" type="CollisionShape3D" parent="Опоры" unique_id=356984933]
 transform = Transform3D(-0.96703506, 0, -0.25464335, 0, 1, 0, 0.25464335, 0, -0.96703506, 60.917824, 25.523611, -128.7248)
 shape = SubResource("BoxShape3D_61s1e")
 
-[node name="Форма80" type="CollisionShape3D" parent="Опоры" unique_id=1219120824]
+[node name="Форма80" type="CollisionShape3D" parent="Опоры" unique_id=2124277774]
 transform = Transform3D(-0.96703506, 0, -0.25464335, 0, 1, 0, 0.25464335, 0, -0.96703506, 58.983757, 25.48852, -128.2155)
 shape = SubResource("BoxShape3D_4kvpj")
 
-[node name="Форма81" type="CollisionShape3D" parent="Опоры" unique_id=706996447]
+[node name="Форма81" type="CollisionShape3D" parent="Опоры" unique_id=1351561727]
 transform = Transform3D(-0.96703506, 0, -0.25464335, 0, 1, 0, 0.25464335, 0, -0.96703506, 57.049683, 25.439234, -127.70621)
 shape = SubResource("BoxShape3D_11s0n")
 
-[node name="Форма82" type="CollisionShape3D" parent="Опоры" unique_id=144256023]
+[node name="Форма82" type="CollisionShape3D" parent="Опоры" unique_id=36906609]
 transform = Transform3D(-0.9670352, 0, -0.25464287, 0, 1, 0, 0.25464287, 0, -0.9670352, 50.79849, 25.261389, -126.060135)
 shape = SubResource("BoxShape3D_0dm2p")
 
-[node name="Форма83" type="CollisionShape3D" parent="Опоры" unique_id=421879364]
+[node name="Форма83" type="CollisionShape3D" parent="Опоры" unique_id=404304438]
 transform = Transform3D(-0.9670352, 0, -0.25464287, 0, 1, 0, 0.25464287, 0, -0.9670352, 48.93349, 25.228233, -125.56903)
 shape = SubResource("BoxShape3D_agskb")
 
-[node name="Форма84" type="CollisionShape3D" parent="Опоры" unique_id=1856036902]
+[node name="Форма84" type="CollisionShape3D" parent="Опоры" unique_id=555918613]
 transform = Transform3D(-0.9670352, 0, -0.25464287, 0, 1, 0, 0.25464287, 0, -0.9670352, 47.068493, 25.178617, -125.07794)
 shape = SubResource("BoxShape3D_h8rob")
 
-[node name="Форма85" type="CollisionShape3D" parent="Опоры" unique_id=1593998989]
+[node name="Форма85" type="CollisionShape3D" parent="Опоры" unique_id=1818104949]
 transform = Transform3D(-0.9670352, 0, -0.25464287, 0, 1, 0, 0.25464287, 0, -0.9670352, 45.20349, 25.092684, -124.58684)
 shape = SubResource("BoxShape3D_ripr2")
 
-[node name="Форма86" type="CollisionShape3D" parent="Опоры" unique_id=597239387]
+[node name="Форма86" type="CollisionShape3D" parent="Опоры" unique_id=124501048]
 transform = Transform3D(-0.9670352, 0, -0.25464287, 0, 1, 0, 0.25464287, 0, -0.9670352, 43.338493, 24.984056, -124.09573)
 shape = SubResource("BoxShape3D_tm0iq")
 
-[node name="Форма87" type="CollisionShape3D" parent="Опоры" unique_id=493052068]
+[node name="Форма87" type="CollisionShape3D" parent="Опоры" unique_id=1404234077]
 transform = Transform3D(-0.9670352, 0, -0.25464287, 0, 1, 0, 0.25464287, 0, -0.9670352, 41.473495, 24.875282, -123.604645)
 shape = SubResource("BoxShape3D_fwevo")
 
-[node name="Форма88" type="CollisionShape3D" parent="Опоры" unique_id=1614429750]
+[node name="Форма88" type="CollisionShape3D" parent="Опоры" unique_id=580403415]
 transform = Transform3D(-0.9670352, 0, -0.25464287, 0, 1, 0, 0.25464287, 0, -0.9670352, 39.608498, 24.781878, -123.11354)
 shape = SubResource("BoxShape3D_kropy")
 
-[node name="Форма89" type="CollisionShape3D" parent="Опоры" unique_id=1731518411]
+[node name="Форма89" type="CollisionShape3D" parent="Опоры" unique_id=1909306346]
 transform = Transform3D(-0.967027, 0, -0.25467378, 0, 1, 0, 0.25467378, 0, -0.967027, 109.573975, 25.705862, -124.37233)
 shape = SubResource("BoxShape3D_b56dw")
 
-[node name="Форма90" type="CollisionShape3D" parent="Опоры" unique_id=1004635932]
+[node name="Форма90" type="CollisionShape3D" parent="Опоры" unique_id=262397662]
 transform = Transform3D(-0.967027, 0, -0.25467378, 0, 1, 0, 0.25467378, 0, -0.967027, 107.63992, 25.63726, -123.862976)
 shape = SubResource("BoxShape3D_jkxvx")
 
-[node name="Форма91" type="CollisionShape3D" parent="Опоры" unique_id=1512094608]
+[node name="Форма91" type="CollisionShape3D" parent="Опоры" unique_id=423454243]
 transform = Transform3D(-0.967027, 0, -0.25467378, 0, 1, 0, 0.25467378, 0, -0.967027, 105.705864, 25.605019, -123.35363)
 shape = SubResource("BoxShape3D_pjak2")
 
-[node name="Форма92" type="CollisionShape3D" parent="Опоры" unique_id=546225430]
+[node name="Форма92" type="CollisionShape3D" parent="Опоры" unique_id=1470670449]
 transform = Transform3D(-0.967027, 0, -0.25467378, 0, 1, 0, 0.25467378, 0, -0.967027, 103.771805, 25.578518, -122.844284)
 shape = SubResource("BoxShape3D_1t4pm")
 
-[node name="Форма93" type="CollisionShape3D" parent="Опоры" unique_id=341371594]
+[node name="Форма93" type="CollisionShape3D" parent="Опоры" unique_id=1499791735]
 transform = Transform3D(-0.967027, 0, -0.25467378, 0, 1, 0, 0.25467378, 0, -0.967027, 101.83775, 25.552883, -122.33493)
 shape = SubResource("BoxShape3D_iq5lf")
 
-[node name="Форма94" type="CollisionShape3D" parent="Опоры" unique_id=2037259363]
+[node name="Форма94" type="CollisionShape3D" parent="Опоры" unique_id=1072776284]
 transform = Transform3D(-0.96702707, 0, -0.25467354, 0, 1, 0, 0.25467354, 0, -0.96702707, 95.6005, 25.454058, -120.69231)
 shape = SubResource("BoxShape3D_k707d")
 
-[node name="Форма95" type="CollisionShape3D" parent="Опоры" unique_id=597676300]
+[node name="Форма95" type="CollisionShape3D" parent="Опоры" unique_id=514046358]
 transform = Transform3D(-0.96702707, 0, -0.25467354, 0, 1, 0, 0.25467354, 0, -0.96702707, 93.763275, 25.414171, -120.20846)
 shape = SubResource("BoxShape3D_a2ro7")
 
-[node name="Форма96" type="CollisionShape3D" parent="Опоры" unique_id=933383119]
+[node name="Форма96" type="CollisionShape3D" parent="Опоры" unique_id=885175342]
 transform = Transform3D(-0.96702707, 0, -0.25467354, 0, 1, 0, 0.25467354, 0, -0.96702707, 91.926056, 25.374317, -119.72461)
 shape = SubResource("BoxShape3D_glmwh")
 
-[node name="Форма97" type="CollisionShape3D" parent="Опоры" unique_id=1064332197]
+[node name="Форма97" type="CollisionShape3D" parent="Опоры" unique_id=1405596745]
 transform = Transform3D(-0.96702707, 0, -0.25467354, 0, 1, 0, 0.25467354, 0, -0.96702707, 90.08884, 25.333385, -119.24077)
 shape = SubResource("BoxShape3D_ef8tp")
 
-[node name="Форма98" type="CollisionShape3D" parent="Опоры" unique_id=1706702729]
+[node name="Форма98" type="CollisionShape3D" parent="Опоры" unique_id=748304490]
 transform = Transform3D(-0.96702707, 0, -0.25467354, 0, 1, 0, 0.25467354, 0, -0.96702707, 88.25161, 25.292168, -118.75693)
 shape = SubResource("BoxShape3D_sknc0")
 
-[node name="Форма99" type="CollisionShape3D" parent="Опоры" unique_id=2025491861]
+[node name="Форма99" type="CollisionShape3D" parent="Опоры" unique_id=1450855044]
 transform = Transform3D(-0.9670374, 0, -0.25463435, 0, 1, 0, 0.25463435, 0, -0.9670374, 86.48685, 25.57752, -118.29219)
 shape = SubResource("BoxShape3D_gps65")
 
-[node name="Форма100" type="CollisionShape3D" parent="Опоры" unique_id=1954888530]
+[node name="Форма100" type="CollisionShape3D" parent="Опоры" unique_id=1657000340]
 transform = Transform3D(-0.9670374, 0, -0.25463435, 0, 1, 0, 0.25463435, 0, -0.9670374, 84.794525, 25.53794, -117.84659)
 shape = SubResource("BoxShape3D_eymml")
 
-[node name="Форма101" type="CollisionShape3D" parent="Опоры" unique_id=116673895]
+[node name="Форма101" type="CollisionShape3D" parent="Опоры" unique_id=1729674809]
 transform = Transform3D(-0.9670374, 0, -0.25463435, 0, 1, 0, 0.25463435, 0, -0.9670374, 83.1022, 25.500134, -117.40097)
 shape = SubResource("BoxShape3D_8i561")
 
-[node name="Форма102" type="CollisionShape3D" parent="Опоры" unique_id=1315712592]
+[node name="Форма102" type="CollisionShape3D" parent="Опоры" unique_id=48354092]
 transform = Transform3D(-0.9670374, 0, -0.25463435, 0, 1, 0, 0.25463435, 0, -0.9670374, 81.4099, 25.459356, -116.95537)
 shape = SubResource("BoxShape3D_yxi8f")
 
-[node name="Форма103" type="CollisionShape3D" parent="Опоры" unique_id=557399066]
+[node name="Форма103" type="CollisionShape3D" parent="Опоры" unique_id=1528640778]
 transform = Transform3D(-0.9670374, 0, -0.25463435, 0, 1, 0, 0.25463435, 0, -0.9670374, 75.196655, 25.333448, -115.319336)
 shape = SubResource("BoxShape3D_an4q8")
 
-[node name="Форма104" type="CollisionShape3D" parent="Опоры" unique_id=1938248033]
+[node name="Форма104" type="CollisionShape3D" parent="Опоры" unique_id=358362296]
 transform = Transform3D(-0.9670374, 0, -0.25463435, 0, 1, 0, 0.25463435, 0, -0.9670374, 73.16585, 25.306913, -114.78459)
 shape = SubResource("BoxShape3D_ii725")
 
-[node name="Форма105" type="CollisionShape3D" parent="Опоры" unique_id=585613769]
+[node name="Форма105" type="CollisionShape3D" parent="Опоры" unique_id=1306249251]
 transform = Transform3D(-0.9670374, 0, -0.25463435, 0, 1, 0, 0.25463435, 0, -0.9670374, 71.13503, 25.281073, -114.249855)
 shape = SubResource("BoxShape3D_bqsve")
 
-[node name="Форма106" type="CollisionShape3D" parent="Опоры" unique_id=260823382]
+[node name="Форма106" type="CollisionShape3D" parent="Опоры" unique_id=815322266]
 transform = Transform3D(-0.9670374, 0, -0.25463435, 0, 1, 0, 0.25463435, 0, -0.9670374, 69.10422, 25.254927, -113.71512)
 shape = SubResource("BoxShape3D_l7m0t")
 
-[node name="Форма107" type="CollisionShape3D" parent="Опоры" unique_id=2055303601]
+[node name="Форма107" type="CollisionShape3D" parent="Опоры" unique_id=1668150222]
 transform = Transform3D(-0.9670374, 0, -0.25463435, 0, 1, 0, 0.25463435, 0, -0.9670374, 67.07341, 25.228327, -113.180374)
 shape = SubResource("BoxShape3D_86dnq")
 
-[node name="Форма108" type="CollisionShape3D" parent="Опоры" unique_id=929546087]
+[node name="Форма108" type="CollisionShape3D" parent="Опоры" unique_id=422728874]
 transform = Transform3D(-0.9670298, 0, -0.25466317, 0, 1, 0, 0.25466317, 0, -0.9670298, 65.18767, 24.874563, -112.68381)
 shape = SubResource("BoxShape3D_q5q0d")
 
-[node name="Форма109" type="CollisionShape3D" parent="Опоры" unique_id=99115351]
+[node name="Форма109" type="CollisionShape3D" parent="Опоры" unique_id=740822609]
 transform = Transform3D(-0.9670298, 0, -0.25466317, 0, 1, 0, 0.25466317, 0, -0.9670298, 63.447018, 24.843548, -112.22541)
 shape = SubResource("BoxShape3D_n5uct")
 
-[node name="Форма110" type="CollisionShape3D" parent="Опоры" unique_id=1229617606]
+[node name="Форма110" type="CollisionShape3D" parent="Опоры" unique_id=632860374]
 transform = Transform3D(-0.9670298, 0, -0.25466317, 0, 1, 0, 0.25466317, 0, -0.9670298, 61.706364, 24.807308, -111.76701)
 shape = SubResource("BoxShape3D_sss41")
 
-[node name="Форма111" type="CollisionShape3D" parent="Опоры" unique_id=1415978635]
+[node name="Форма111" type="CollisionShape3D" parent="Опоры" unique_id=534375401]
 transform = Transform3D(-0.9670298, 0, -0.25466317, 0, 1, 0, 0.25466317, 0, -0.9670298, 59.96571, 24.77055, -111.308624)
 shape = SubResource("BoxShape3D_rpea7")
 
-[node name="Форма112" type="CollisionShape3D" parent="Опоры" unique_id=304765282]
+[node name="Форма112" type="CollisionShape3D" parent="Опоры" unique_id=340146360]
 transform = Transform3D(-0.9670298, 0, -0.25466317, 0, 1, 0, 0.25466317, 0, -0.9670298, 58.225056, 24.736351, -110.850235)
 shape = SubResource("BoxShape3D_xep5x")
 
-[node name="Форма113" type="CollisionShape3D" parent="Опоры" unique_id=1595129961]
+[node name="Форма113" type="CollisionShape3D" parent="Опоры" unique_id=600777543]
 transform = Transform3D(-0.96702975, 0, -0.2546634, 0, 1, 0, 0.2546634, 0, -0.96702975, 51.987686, 24.586163, -109.20764)
 shape = SubResource("BoxShape3D_2jtsu")
 
-[node name="Форма114" type="CollisionShape3D" parent="Опоры" unique_id=1362524707]
+[node name="Форма114" type="CollisionShape3D" parent="Опоры" unique_id=598579977]
 transform = Transform3D(-0.96702975, 0, -0.2546634, 0, 1, 0, 0.2546634, 0, -0.96702975, 49.95687, 24.50001, -108.67284)
 shape = SubResource("BoxShape3D_41ves")
 
-[node name="Форма115" type="CollisionShape3D" parent="Опоры" unique_id=760197626]
+[node name="Форма115" type="CollisionShape3D" parent="Опоры" unique_id=426282860]
 transform = Transform3D(-0.96702975, 0, -0.2546634, 0, 1, 0, 0.2546634, 0, -0.96702975, 47.92605, 24.392307, -108.13802)
 shape = SubResource("BoxShape3D_yp8qr")
 
-[node name="Форма116" type="CollisionShape3D" parent="Опоры" unique_id=815998320]
+[node name="Форма116" type="CollisionShape3D" parent="Опоры" unique_id=326981502]
 transform = Transform3D(-0.96702975, 0, -0.2546634, 0, 1, 0, 0.2546634, 0, -0.96702975, 45.895226, 24.28423, -107.60321)
 shape = SubResource("BoxShape3D_n68vp")
 
-[node name="Форма117" type="CollisionShape3D" parent="Опоры" unique_id=228881187]
+[node name="Форма117" type="CollisionShape3D" parent="Опоры" unique_id=255465256]
 transform = Transform3D(-0.96702975, 0, -0.2546634, 0, 1, 0, 0.2546634, 0, -0.96702975, 43.86441, 24.179607, -107.068405)
 shape = SubResource("BoxShape3D_8r0mi")
 
-[node name="Форма118" type="CollisionShape3D" parent="Опоры" unique_id=1487326971]
+[node name="Форма118" type="CollisionShape3D" parent="Опоры" unique_id=1606215278]
 transform = Transform3D(-0.34176135, 0, 0.9397868, 0, 1, 0, -0.9397868, 0, -0.34176135, 198.78125, 26.44554, -94.21179)
 shape = SubResource("BoxShape3D_xqp3b")
 
-[node name="Форма119" type="CollisionShape3D" parent="Опоры" unique_id=1596801591]
+[node name="Форма119" type="CollisionShape3D" parent="Опоры" unique_id=223452394]
 transform = Transform3D(-0.34176135, 0, 0.9397868, 0, 1, 0, -0.9397868, 0, -0.34176135, 198.09772, 26.456938, -96.09136)
 shape = SubResource("BoxShape3D_5udax")
 
-[node name="Форма120" type="CollisionShape3D" parent="Опоры" unique_id=431862616]
+[node name="Форма120" type="CollisionShape3D" parent="Опоры" unique_id=622098019]
 transform = Transform3D(-0.34176135, 0, 0.9397868, 0, 1, 0, -0.9397868, 0, -0.34176135, 197.41418, 26.496874, -97.97093)
 shape = SubResource("BoxShape3D_ytdys")
 
-[node name="Форма121" type="CollisionShape3D" parent="Опоры" unique_id=500270899]
+[node name="Форма121" type="CollisionShape3D" parent="Опоры" unique_id=419902182]
 transform = Transform3D(-0.34176034, 0, 0.93978715, 0, 1, 0, -0.93978715, 0, -0.34176034, 195.21405, 27.14659, -104.02092)
 shape = SubResource("BoxShape3D_rt7ti")
 
-[node name="Форма122" type="CollisionShape3D" parent="Опоры" unique_id=1460871707]
+[node name="Форма122" type="CollisionShape3D" parent="Опоры" unique_id=388104904]
 transform = Transform3D(-0.34176034, 0, 0.93978715, 0, 1, 0, -0.93978715, 0, -0.34176034, 194.57318, 27.115767, -105.783226)
 shape = SubResource("BoxShape3D_njbeq")
 
-[node name="Форма123" type="CollisionShape3D" parent="Опоры" unique_id=1066436217]
+[node name="Форма123" type="CollisionShape3D" parent="Опоры" unique_id=495274166]
 transform = Transform3D(-0.34176034, 0, 0.93978715, 0, 1, 0, -0.93978715, 0, -0.34176034, 193.93231, 27.077324, -107.54554)
 shape = SubResource("BoxShape3D_faakn")
 
-[node name="Форма124" type="CollisionShape3D" parent="Опоры" unique_id=1380975198]
+[node name="Форма124" type="CollisionShape3D" parent="Опоры" unique_id=1547464465]
 transform = Transform3D(-0.34176034, 0, 0.93978715, 0, 1, 0, -0.93978715, 0, -0.34176034, 193.29144, 27.063576, -109.307846)
 shape = SubResource("BoxShape3D_qyln5")
 
-[node name="Форма125" type="CollisionShape3D" parent="Опоры" unique_id=283916325]
+[node name="Форма125" type="CollisionShape3D" parent="Опоры" unique_id=990705681]
 transform = Transform3D(-0.34174252, 0, 0.93979365, 0, 1, 0, -0.93979365, 0, -0.34174252, 206.67543, 25.541225, -72.50281)
 shape = SubResource("BoxShape3D_vqi31")
 
-[node name="Форма126" type="CollisionShape3D" parent="Опоры" unique_id=914770628]
+[node name="Форма126" type="CollisionShape3D" parent="Опоры" unique_id=888390726]
 transform = Transform3D(-0.34174252, 0, 0.93979365, 0, 1, 0, -0.93979365, 0, -0.34174252, 206.0603, 25.557552, -74.19444)
 shape = SubResource("BoxShape3D_0cdnj")
 
-[node name="Форма127" type="CollisionShape3D" parent="Опоры" unique_id=1549208371]
+[node name="Форма127" type="CollisionShape3D" parent="Опоры" unique_id=1751168748]
 transform = Transform3D(-0.34174252, 0, 0.93979365, 0, 1, 0, -0.93979365, 0, -0.34174252, 205.44516, 25.578993, -75.88607)
 shape = SubResource("BoxShape3D_8w2tn")
 
-[node name="Форма128" type="CollisionShape3D" parent="Опоры" unique_id=469658650]
+[node name="Форма128" type="CollisionShape3D" parent="Опоры" unique_id=193374584]
 transform = Transform3D(-0.34174252, 0, 0.93979365, 0, 1, 0, -0.93979365, 0, -0.34174252, 204.83002, 25.613033, -77.5777)
 shape = SubResource("BoxShape3D_08nty")
 
-[node name="Форма129" type="CollisionShape3D" parent="Опоры" unique_id=19775037]
+[node name="Форма129" type="CollisionShape3D" parent="Опоры" unique_id=1198819280]
 transform = Transform3D(-0.34174252, 0, 0.93979365, 0, 1, 0, -0.93979365, 0, -0.34174252, 204.21489, 25.702576, -79.26933)
 shape = SubResource("BoxShape3D_8b6fr")
 
-[node name="Форма130" type="CollisionShape3D" parent="Опоры" unique_id=2069842655]
+[node name="Форма130" type="CollisionShape3D" parent="Опоры" unique_id=1762022097]
 transform = Transform3D(-0.3417434, 0, 0.9397933, 0, 1, 0, -0.9397933, 0, -0.3417434, 202.04483, 26.248466, -85.236984)
 shape = SubResource("BoxShape3D_6tg7y")
 
-[node name="Форма131" type="CollisionShape3D" parent="Опоры" unique_id=426288329]
+[node name="Форма131" type="CollisionShape3D" parent="Опоры" unique_id=685429936]
 transform = Transform3D(-0.3417434, 0, 0.9397933, 0, 1, 0, -0.9397933, 0, -0.3417434, 201.39554, 26.247135, -87.02255)
 shape = SubResource("BoxShape3D_2tv5g")
 
-[node name="Форма132" type="CollisionShape3D" parent="Опоры" unique_id=1392667947]
+[node name="Форма132" type="CollisionShape3D" parent="Опоры" unique_id=1328886462]
 transform = Transform3D(-0.3417434, 0, 0.9397933, 0, 1, 0, -0.9397933, 0, -0.3417434, 200.74625, 26.215454, -88.808105)
 shape = SubResource("BoxShape3D_jpnkk")
 
-[node name="Форма133" type="CollisionShape3D" parent="Опоры" unique_id=687537572]
+[node name="Форма133" type="CollisionShape3D" parent="Опоры" unique_id=1897847337]
 transform = Transform3D(-0.3417434, 0, 0.9397933, 0, 1, 0, -0.9397933, 0, -0.3417434, 200.09694, 26.18575, -90.59366)
 shape = SubResource("BoxShape3D_751ob")
 
-[node name="Форма134" type="CollisionShape3D" parent="Опоры" unique_id=1895510980]
+[node name="Форма134" type="CollisionShape3D" parent="Опоры" unique_id=814274105]
 transform = Transform3D(-0.3417434, 0, 0.9397933, 0, 1, 0, -0.9397933, 0, -0.3417434, 199.44765, 26.171015, -92.37923)
 shape = SubResource("BoxShape3D_8b1ja")
 
-[node name="Форма135" type="CollisionShape3D" parent="Опоры" unique_id=112158918]
+[node name="Форма135" type="CollisionShape3D" parent="Опоры" unique_id=976874011]
 transform = Transform3D(-0.34174722, 0, 0.9397919, 0, 1, 0, -0.9397919, 0, -0.34174722, 213.47624, 25.13782, -53.800793)
 shape = SubResource("BoxShape3D_8awqp")
 
-[node name="Форма136" type="CollisionShape3D" parent="Опоры" unique_id=2101095672]
+[node name="Форма136" type="CollisionShape3D" parent="Опоры" unique_id=596915306]
 transform = Transform3D(-0.34174722, 0, 0.9397919, 0, 1, 0, -0.9397919, 0, -0.34174722, 212.79276, 25.173544, -55.680378)
 shape = SubResource("BoxShape3D_mrv04")
 
-[node name="Форма137" type="CollisionShape3D" parent="Опоры" unique_id=162700072]
+[node name="Форма137" type="CollisionShape3D" parent="Опоры" unique_id=442981709]
 transform = Transform3D(-0.34174722, 0, 0.9397919, 0, 1, 0, -0.9397919, 0, -0.34174722, 212.10925, 25.219122, -57.55996)
 shape = SubResource("BoxShape3D_kpusx")
 
-[node name="Форма138" type="CollisionShape3D" parent="Опоры" unique_id=723697138]
+[node name="Форма138" type="CollisionShape3D" parent="Опоры" unique_id=932575077]
 transform = Transform3D(-0.34174722, 0, 0.9397919, 0, 1, 0, -0.9397919, 0, -0.34174722, 211.42577, 25.256166, -59.439545)
 shape = SubResource("BoxShape3D_j8pbt")
 
-[node name="Форма139" type="CollisionShape3D" parent="Опоры" unique_id=947912864]
+[node name="Форма139" type="CollisionShape3D" parent="Опоры" unique_id=2106808805]
 transform = Transform3D(-0.34174645, 0, 0.9397922, 0, 1, 0, -0.9397922, 0, -0.34174645, 209.22577, 25.531202, -65.48947)
 shape = SubResource("BoxShape3D_o7syw")
 
-[node name="Форма140" type="CollisionShape3D" parent="Опоры" unique_id=1375679463]
+[node name="Форма140" type="CollisionShape3D" parent="Опоры" unique_id=372672407]
 transform = Transform3D(-0.34174645, 0, 0.9397922, 0, 1, 0, -0.9397922, 0, -0.34174645, 208.58498, 25.758345, -67.25162)
 shape = SubResource("BoxShape3D_bpaqw")
 
-[node name="Форма141" type="CollisionShape3D" parent="Опоры" unique_id=463604289]
+[node name="Форма141" type="CollisionShape3D" parent="Опоры" unique_id=1680117475]
 transform = Transform3D(-0.34174645, 0, 0.9397922, 0, 1, 0, -0.9397922, 0, -0.34174645, 207.94418, 25.865953, -69.01378)
 shape = SubResource("BoxShape3D_0fl6p")
 
-[node name="Форма142" type="CollisionShape3D" parent="Опоры" unique_id=1153046523]
+[node name="Форма142" type="CollisionShape3D" parent="Опоры" unique_id=624526455]
 transform = Transform3D(-0.34174645, 0, 0.9397922, 0, 1, 0, -0.9397922, 0, -0.34174645, 207.3034, 25.866064, -70.775925)
 shape = SubResource("BoxShape3D_vm82t")
 
-[node name="Форма143" type="CollisionShape3D" parent="Опоры" unique_id=1330800201]
+[node name="Форма143" type="CollisionShape3D" parent="Опоры" unique_id=796248538]
 transform = Transform3D(-0.4927025, 0, 0.87019783, 0, 1, 0, -0.87019783, 0, -0.4927025, 147.81456, 28.70924, -204.51318)
 shape = SubResource("BoxShape3D_7reon")
 
-[node name="Форма144" type="CollisionShape3D" parent="Опоры" unique_id=1804610193]
+[node name="Форма144" type="CollisionShape3D" parent="Опоры" unique_id=951244315]
 transform = Transform3D(-0.4927025, 0, 0.87019783, 0, 1, 0, -0.87019783, 0, -0.4927025, 146.9277, 28.790516, -206.07953)
 shape = SubResource("BoxShape3D_bwopw")
 
-[node name="Форма145" type="CollisionShape3D" parent="Опоры" unique_id=942362013]
+[node name="Форма145" type="CollisionShape3D" parent="Опоры" unique_id=1187524836]
 transform = Transform3D(-0.4927025, 0, 0.87019783, 0, 1, 0, -0.87019783, 0, -0.4927025, 146.04083, 28.88995, -207.64589)
 shape = SubResource("BoxShape3D_7wawa")
 
-[node name="Форма146" type="CollisionShape3D" parent="Опоры" unique_id=402258086]
+[node name="Форма146" type="CollisionShape3D" parent="Опоры" unique_id=1061388942]
 transform = Transform3D(-0.4927025, 0, 0.87019783, 0, 1, 0, -0.87019783, 0, -0.4927025, 145.15396, 28.955055, -209.21225)
 shape = SubResource("BoxShape3D_60s5s")
 
-[node name="Форма147" type="CollisionShape3D" parent="Опоры" unique_id=2106039193]
+[node name="Форма147" type="CollisionShape3D" parent="Опоры" unique_id=514626841]
 transform = Transform3D(-0.4927025, 0, 0.87019783, 0, 1, 0, -0.87019783, 0, -0.4927025, 144.2671, 28.991129, -210.7786)
 shape = SubResource("BoxShape3D_7kxb3")
 
-[node name="Форма148" type="CollisionShape3D" parent="Опоры" unique_id=1873877471]
+[node name="Форма148" type="CollisionShape3D" parent="Опоры" unique_id=1314370293]
 transform = Transform3D(-0.49270272, 0, 0.8701977, 0, 1, 0, -0.8701977, 0, -0.49270272, 141.08917, 29.124159, -216.39142)
 shape = SubResource("BoxShape3D_lanil")
 
-[node name="Форма149" type="CollisionShape3D" parent="Опоры" unique_id=1584003658]
+[node name="Форма149" type="CollisionShape3D" parent="Опоры" unique_id=1360087542]
 transform = Transform3D(-0.49270272, 0, 0.8701977, 0, 1, 0, -0.8701977, 0, -0.49270272, 140.05447, 29.169434, -218.21887)
 shape = SubResource("BoxShape3D_nak85")
 
-[node name="Форма150" type="CollisionShape3D" parent="Опоры" unique_id=508183346]
+[node name="Форма150" type="CollisionShape3D" parent="Опоры" unique_id=1034421228]
 transform = Transform3D(-0.49270272, 0, 0.8701977, 0, 1, 0, -0.8701977, 0, -0.49270272, 139.01976, 29.209839, -220.04634)
 shape = SubResource("BoxShape3D_1iifw")
 
-[node name="Форма151" type="CollisionShape3D" parent="Опоры" unique_id=945051787]
+[node name="Форма151" type="CollisionShape3D" parent="Опоры" unique_id=1847486588]
 transform = Transform3D(-0.49270272, 0, 0.8701977, 0, 1, 0, -0.8701977, 0, -0.49270272, 137.98505, 29.250942, -221.87381)
 shape = SubResource("BoxShape3D_my75y")
 
-[node name="Форма152" type="CollisionShape3D" parent="Опоры" unique_id=931283712]
+[node name="Форма152" type="CollisionShape3D" parent="Опоры" unique_id=38876268]
 transform = Transform3D(-0.49270272, 0, 0.8701977, 0, 1, 0, -0.8701977, 0, -0.49270272, 136.95035, 29.29645, -223.70126)
 shape = SubResource("BoxShape3D_wfccb")
 
-[node name="Форма153" type="CollisionShape3D" parent="Опоры" unique_id=1626820783]
+[node name="Форма153" type="CollisionShape3D" parent="Опоры" unique_id=428455026]
 transform = Transform3D(-0.4927442, 0, 0.87017417, 0, 1, 0, -0.87017417, 0, -0.4927442, 132.98425, 29.722624, -230.70618)
 shape = SubResource("BoxShape3D_xhyrp")
 
-[node name="Форма154" type="CollisionShape3D" parent="Опоры" unique_id=261745991]
+[node name="Форма154" type="CollisionShape3D" parent="Опоры" unique_id=1620492791]
 transform = Transform3D(-0.4927442, 0, 0.87017417, 0, 1, 0, -0.87017417, 0, -0.4927442, 131.99878, 29.754896, -232.44653)
 shape = SubResource("BoxShape3D_s5ngf")
 
-[node name="Форма155" type="CollisionShape3D" parent="Опоры" unique_id=739008950]
+[node name="Форма155" type="CollisionShape3D" parent="Опоры" unique_id=1073972872]
 transform = Transform3D(-0.4927442, 0, 0.87017417, 0, 1, 0, -0.87017417, 0, -0.4927442, 131.01328, 29.78008, -234.18686)
 shape = SubResource("BoxShape3D_lrq4e")
 
-[node name="Форма156" type="CollisionShape3D" parent="Опоры" unique_id=378691735]
+[node name="Форма156" type="CollisionShape3D" parent="Опоры" unique_id=1505843418]
 transform = Transform3D(-0.4927442, 0, 0.87017417, 0, 1, 0, -0.87017417, 0, -0.4927442, 130.0278, 29.825691, -235.92722)
 shape = SubResource("BoxShape3D_hp3lu")
 
-[node name="Форма157" type="CollisionShape3D" parent="Опоры" unique_id=557980300]
+[node name="Форма157" type="CollisionShape3D" parent="Опоры" unique_id=409867990]
 transform = Transform3D(-0.45137638, 0, 0.8923337, 0, 1, 0, -0.8923337, 0, -0.45137638, 126.8972, 29.980322, -241.5657)
 shape = SubResource("BoxShape3D_qklqb")
 
-[node name="Форма158" type="CollisionShape3D" parent="Опоры" unique_id=1431999489]
+[node name="Форма158" type="CollisionShape3D" parent="Опоры" unique_id=2136341191]
 transform = Transform3D(-0.45137638, 0, 0.8923337, 0, 1, 0, -0.8923337, 0, -0.45137638, 126.0396, 29.991648, -243.26111)
 shape = SubResource("BoxShape3D_j45ku")
 
-[node name="Форма159" type="CollisionShape3D" parent="Опоры" unique_id=251460680]
+[node name="Форма159" type="CollisionShape3D" parent="Опоры" unique_id=1323948019]
 transform = Transform3D(-0.45137638, 0, 0.8923337, 0, 1, 0, -0.8923337, 0, -0.45137638, 125.182, 30.004133, -244.95651)
 shape = SubResource("BoxShape3D_d5yeg")
 
-[node name="Форма160" type="CollisionShape3D" parent="Опоры" unique_id=850943259]
+[node name="Форма160" type="CollisionShape3D" parent="Опоры" unique_id=1249884191]
 transform = Transform3D(-0.45137638, 0, 0.8923337, 0, 1, 0, -0.8923337, 0, -0.45137638, 124.3244, 30.01618, -246.6519)
 shape = SubResource("BoxShape3D_ytunc")
 
-[node name="Форма161" type="CollisionShape3D" parent="Опоры" unique_id=1348805617]
+[node name="Форма161" type="CollisionShape3D" parent="Опоры" unique_id=870926262]
 transform = Transform3D(-0.45137638, 0, 0.8923337, 0, 1, 0, -0.8923337, 0, -0.45137638, 123.4668, 30.029818, -248.3473)
 shape = SubResource("BoxShape3D_nudrg")
 
-[node name="Форма162" type="CollisionShape3D" parent="Опоры" unique_id=684310456]
+[node name="Форма162" type="CollisionShape3D" parent="Опоры" unique_id=177804312]
 transform = Transform3D(0.9505747, 0, 0.31049603, 0, 1, 0, -0.31049603, 0, 0.9505747, 138.54901, 27.661327, -154.8175)
 shape = SubResource("BoxShape3D_wd2cy")
 
-[node name="Форма163" type="CollisionShape3D" parent="Опоры" unique_id=25667250]
+[node name="Форма163" type="CollisionShape3D" parent="Опоры" unique_id=167161401]
 transform = Transform3D(0.9470291, 0, 0.32114768, 0, 1, 0, -0.32114768, 0, 0.9470291, 142.076, 27.661327, -155.9915)
 shape = SubResource("BoxShape3D_2uv1a")
 
-[node name="Форма164" type="CollisionShape3D" parent="Опоры" unique_id=289056693]
+[node name="Форма164" type="CollisionShape3D" parent="Опоры" unique_id=146049985]
 transform = Transform3D(0.9443719, 0, 0.3288796, 0, 1, 0, -0.3288796, 0, 0.9443719, 145.578, 27.711746, -157.195)
 shape = SubResource("BoxShape3D_2sgrv")
 
-[node name="Форма165" type="CollisionShape3D" parent="Опоры" unique_id=1729911808]
+[node name="Форма165" type="CollisionShape3D" parent="Опоры" unique_id=1857286389]
 transform = Transform3D(0.9421804, 0, 0.33510616, 0, 1, 0, -0.33510616, 0, 0.9421804, 149.067, 27.867088, -158.423)
 shape = SubResource("BoxShape3D_nv6cx")
 
-[node name="Форма166" type="CollisionShape3D" parent="Опоры" unique_id=355676366]
+[node name="Форма166" type="CollisionShape3D" parent="Опоры" unique_id=440652582]
 transform = Transform3D(0.9414261, 0, 0.3372193, 0, 1, 0, -0.3372193, 0, 0.9414261, 152.60251, 28.032993, -159.685)
 shape = SubResource("BoxShape3D_tv53x")
 
-[node name="Форма167" type="CollisionShape3D" parent="Опоры" unique_id=797853433]
+[node name="Форма167" type="CollisionShape3D" parent="Опоры" unique_id=362536989]
 transform = Transform3D(0.9448127, 0, 0.32761088, 0, 1, 0, -0.32761088, 0, 0.9448127, 156.1065, 28.159586, -160.9205)
 shape = SubResource("BoxShape3D_2abct")
 
-[node name="Форма168" type="CollisionShape3D" parent="Опоры" unique_id=896603305]
+[node name="Форма168" type="CollisionShape3D" parent="Опоры" unique_id=2103517411]
 transform = Transform3D(0.95109874, 0, 0.30888703, 0, 1, 0, -0.30888703, 0, 0.95109874, 159.6115, 28.30222, -162.0965)
 shape = SubResource("BoxShape3D_jtk45")
 
-[node name="Форма169" type="CollisionShape3D" parent="Опоры" unique_id=1997536545]
+[node name="Форма169" type="CollisionShape3D" parent="Опоры" unique_id=1644418236]
 transform = Transform3D(0.93884456, 0, 0.34434125, 0, 1, 0, -0.34434125, 0, 0.93884456, 163.1715, 28.45844, -163.327)
 shape = SubResource("BoxShape3D_op56c")
 
-[node name="Бордюр" type="MeshInstance3D" parent="." unique_id=646681404]
+[node name="Бордюр" type="MeshInstance3D" parent="." unique_id=1483272119]
 mesh = ExtResource("16_n8asp")
 
 [node name="Памятник" parent="." unique_id=1650760223 instance=ExtResource("17_yqcec")]
 transform = Transform3D(-0.29236603, 0, 0.9563065, 0, 1, 0, -0.9563065, 0, -0.29236603, 150.601, 26.869999, -143.298)
 
-[node name="Дома" type="Node3D" parent="." unique_id=134413369]
+[node name="Дома" type="Node3D" parent="." unique_id=1750564085]
 
 [node name="m_0c919018_5866_44" parent="Дома" unique_id=1382632538 instance=ExtResource("18_popdv")]
 transform = Transform3D(0.33875775, 0, -0.9408736, 0, 1, 0, 0.9408736, 0, 0.33875775, 84.75, 26.738228, -173.44)
@@ -1463,10 +1463,10 @@ transform = Transform3D(-0.94026357, 0, -0.34044743, 0, 1, 0, 0.34044743, 0, -0.
 [node name="m_w775763234" parent="Дома" unique_id=234312843 instance=ExtResource("41_vcd7c")]
 transform = Transform3D(-0.9404336, 0, -0.3399773, 0, 1, 0, 0.3399773, 0, -0.9404336, 187.84, 25.795845, -89.7)
 
-[node name="ДомаДальше" type="MeshInstance3D" parent="." unique_id=511762522]
+[node name="ДомаДальше" type="MeshInstance3D" parent="." unique_id=702478117]
 mesh = ExtResource("42_yhbpx")
 
-[node name="Ворота" type="Node3D" parent="." unique_id=315050248]
+[node name="Ворота" type="Node3D" parent="." unique_id=58704946]
 
 [node name="gate" parent="Ворота" unique_id=70672552 instance=ExtResource("43_ncm5d")]
 transform = Transform3D(0.9695378, 0, 0.24494167, 0, 1, 0, -0.24494167, 0, 0.9695378, 173.139, 27.165318, -134.718)
@@ -1486,191 +1486,191 @@ transform = Transform3D(-0.96703446, 0, -0.25464565, 0, 1, 0, 0.25464565, 0, -0.
 [node name="wicket3" parent="Ворота" unique_id=1152920184 instance=ExtResource("48_jrch3")]
 transform = Transform3D(-0.96703446, 0, -0.25464565, 0, 1, 0, 0.25464565, 0, -0.96703446, 96.21438, 25.766241, -138.02074)
 
-[node name="gate4" parent="Ворота" unique_id=1289651743 instance=ExtResource("47_5astw")]
+[node name="gate4" parent="Ворота" unique_id=1235775858 instance=ExtResource("47_5astw")]
 transform = Transform3D(-0.96702, 0, -0.2547005, 0, 1, 0, 0.2547005, 0, -0.96702, 79.291, 25.308083, -133.564)
 
-[node name="wicket4" parent="Ворота" unique_id=2065093390 instance=ExtResource("48_jrch3")]
+[node name="wicket4" parent="Ворота" unique_id=126938908 instance=ExtResource("48_jrch3")]
 transform = Transform3D(-0.96702, 0, -0.2547005, 0, 1, 0, 0.2547005, 0, -0.96702, 75.90643, 25.308083, -132.67255)
 
-[node name="gate5" parent="Ворота" unique_id=762376601 instance=ExtResource("43_ncm5d")]
+[node name="gate5" parent="Ворота" unique_id=190211906 instance=ExtResource("43_ncm5d")]
 transform = Transform3D(-0.96703404, 0, -0.25464702, 0, 1, 0, 0.25464702, 0, -0.96703404, 56.083, 24.798082, -127.452)
 
-[node name="wicket5" parent="Ворота" unique_id=1096067288 instance=ExtResource("44_fcqfg")]
+[node name="wicket5" parent="Ворота" unique_id=725247259 instance=ExtResource("44_fcqfg")]
 transform = Transform3D(-0.96703404, 0, -0.25464702, 0, 1, 0, 0.25464702, 0, -0.96703404, 52.69838, 24.798082, -126.56074)
 
-[node name="gate6" parent="Ворота" unique_id=1619685164 instance=ExtResource("45_kb3s2")]
+[node name="gate6" parent="Ворота" unique_id=152950385 instance=ExtResource("45_kb3s2")]
 transform = Transform3D(-0.96703404, 0, -0.25464702, 0, 1, 0, 0.25464702, 0, -0.96703404, 100.871, 25.212732, -122.081)
 
-[node name="wicket6" parent="Ворота" unique_id=951370011 instance=ExtResource("46_q7toq")]
+[node name="wicket6" parent="Ворота" unique_id=2086046171 instance=ExtResource("46_q7toq")]
 transform = Transform3D(-0.96703404, 0, -0.25464702, 0, 1, 0, 0.25464702, 0, -0.96703404, 97.48638, 25.212732, -121.189735)
 
-[node name="gate7" parent="Ворота" unique_id=418873463 instance=ExtResource("47_5astw")]
+[node name="gate7" parent="Ворота" unique_id=582166962 instance=ExtResource("47_5astw")]
 transform = Transform3D(-0.9670197, 0, -0.25470167, 0, 1, 0, 0.25470167, 0, -0.9670197, 80.563, 24.78925, -116.733)
 
-[node name="wicket7" parent="Ворота" unique_id=134576713 instance=ExtResource("48_jrch3")]
+[node name="wicket7" parent="Ворота" unique_id=89086268 instance=ExtResource("48_jrch3")]
 transform = Transform3D(-0.9670197, 0, -0.25470167, 0, 1, 0, 0.25470167, 0, -0.9670197, 77.17844, 24.78925, -115.841545)
 
-[node name="gate8" parent="Ворота" unique_id=1900004641 instance=ExtResource("45_kb3s2")]
+[node name="gate8" parent="Ворота" unique_id=943846246 instance=ExtResource("45_kb3s2")]
 transform = Transform3D(-0.96703404, 0, -0.25464702, 0, 1, 0, 0.25464702, 0, -0.96703404, 57.355, 24.395868, -110.621)
 
-[node name="wicket8" parent="Ворота" unique_id=595353324 instance=ExtResource("46_q7toq")]
+[node name="wicket8" parent="Ворота" unique_id=749229857 instance=ExtResource("46_q7toq")]
 transform = Transform3D(-0.96703404, 0, -0.25464702, 0, 1, 0, 0.25464702, 0, -0.96703404, 53.97038, 24.395868, -109.72974)
 
-[node name="gate9" parent="Ворота" unique_id=263211041 instance=ExtResource("43_ncm5d")]
+[node name="gate9" parent="Ворота" unique_id=1881704912 instance=ExtResource("43_ncm5d")]
 transform = Transform3D(-0.34178084, 0, 0.9397797, 0, 1, 0, -0.9397797, 0, -0.34178084, 197.072, 26.552008, -98.911)
 
-[node name="wicket9" parent="Ворота" unique_id=1005935115 instance=ExtResource("44_fcqfg")]
+[node name="wicket9" parent="Ворота" unique_id=105767122 instance=ExtResource("44_fcqfg")]
 transform = Transform3D(-0.34178084, 0, 0.9397797, 0, 1, 0, -0.9397797, 0, -0.34178084, 195.87578, 26.552008, -102.20023)
 
-[node name="gate10" parent="Ворота" unique_id=1560454024 instance=ExtResource("47_5astw")]
+[node name="gate10" parent="Ворота" unique_id=140842043 instance=ExtResource("47_5astw")]
 transform = Transform3D(-0.34177735, 0, 0.93978095, 0, 1, 0, -0.93978095, 0, -0.34177735, 203.907, 25.907074, -80.115)
 
-[node name="wicket10" parent="Ворота" unique_id=660888313 instance=ExtResource("48_jrch3")]
+[node name="wicket10" parent="Ворота" unique_id=643212881 instance=ExtResource("48_jrch3")]
 transform = Transform3D(-0.34177735, 0, 0.93978095, 0, 1, 0, -0.93978095, 0, -0.34177735, 202.71077, 25.907074, -83.40423)
 
-[node name="gate11" parent="Ворота" unique_id=1788325382 instance=ExtResource("43_ncm5d")]
+[node name="gate11" parent="Ворота" unique_id=1728320733 instance=ExtResource("43_ncm5d")]
 transform = Transform3D(-0.34170634, 0, 0.93980676, 0, 1, 0, -0.93980676, 0, -0.34170634, 211.084, 24.755545, -60.379)
 
-[node name="wicket11" parent="Ворота" unique_id=1250711417 instance=ExtResource("44_fcqfg")]
+[node name="wicket11" parent="Ворота" unique_id=75463394 instance=ExtResource("44_fcqfg")]
 transform = Transform3D(-0.34170634, 0, 0.93980676, 0, 1, 0, -0.93980676, 0, -0.34170634, 209.88803, 24.755545, -63.668327)
 
-[node name="gate12" parent="Ворота" unique_id=449015209 instance=ExtResource("45_kb3s2")]
+[node name="gate12" parent="Ворота" unique_id=1995283659 instance=ExtResource("45_kb3s2")]
 transform = Transform3D(-0.49266392, 0, 0.87021965, 0, 1, 0, -0.87021965, 0, -0.49266392, 143.823, 28.77415, -211.562)
 
-[node name="wicket12" parent="Ворота" unique_id=1973879775 instance=ExtResource("46_q7toq")]
+[node name="wicket12" parent="Ворота" unique_id=35211856 instance=ExtResource("46_q7toq")]
 transform = Transform3D(-0.49266392, 0, 0.87021965, 0, 1, 0, -0.87021965, 0, -0.49266392, 142.09868, 28.77415, -214.60776)
 
-[node name="gate13" parent="Ворота" unique_id=1407783179 instance=ExtResource("43_ncm5d")]
+[node name="gate13" parent="Ворота" unique_id=115697002 instance=ExtResource("43_ncm5d")]
 transform = Transform3D(-0.4909378, 0, 0.8711946, 0, 1, 0, -0.8711946, 0, -0.4909378, 129.535, 29.37488, -236.798)
 
-[node name="wicket13" parent="Ворота" unique_id=1231692811 instance=ExtResource("44_fcqfg")]
+[node name="wicket13" parent="Ворота" unique_id=1410665253 instance=ExtResource("44_fcqfg")]
 transform = Transform3D(-0.4909378, 0, 0.8711946, 0, 1, 0, -0.8711946, 0, -0.4909378, 127.81672, 29.37488, -239.84718)
 
-[node name="fence_profsheet_brown" type="MultiMeshInstance3D" parent="." unique_id=1162051994]
+[node name="fence_profsheet_brown" type="MultiMeshInstance3D" parent="." unique_id=427154415]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168, 26.50832, -120)
 multimesh = ExtResource("49_4onrr")
 
-[node name="fence_profsheet_brown2" type="MultiMeshInstance3D" parent="." unique_id=1729776450]
+[node name="fence_profsheet_brown2" type="MultiMeshInstance3D" parent="." unique_id=745744013]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 216, 27.227673, -120)
 multimesh = ExtResource("50_y7bku")
 
-[node name="fence_profsheet_brown3" type="MultiMeshInstance3D" parent="." unique_id=1393013040]
+[node name="fence_profsheet_brown3" type="MultiMeshInstance3D" parent="." unique_id=1887005201]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 216, 24.471487, -72)
 multimesh = ExtResource("51_8wtyt")
 
-[node name="fence_picket_blue" type="MultiMeshInstance3D" parent="." unique_id=804218378]
+[node name="fence_picket_blue" type="MultiMeshInstance3D" parent="." unique_id=1231712743]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 25.496782, -120)
 multimesh = ExtResource("52_5mc6d")
 
-[node name="fence_picket_blue2" type="MultiMeshInstance3D" parent="." unique_id=1706303072]
+[node name="fence_picket_blue2" type="MultiMeshInstance3D" parent="." unique_id=1723595247]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168, 26.068913, -120)
 multimesh = ExtResource("53_3bgk4")
 
-[node name="fence_picket_blue3" type="MultiMeshInstance3D" parent="." unique_id=1190117914]
+[node name="fence_picket_blue3" type="MultiMeshInstance3D" parent="." unique_id=278681308]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72, 25.112099, -120)
 multimesh = ExtResource("54_tqn3e")
 
-[node name="fence_picket_blue4" type="MultiMeshInstance3D" parent="." unique_id=1459177635]
+[node name="fence_picket_blue4" type="MultiMeshInstance3D" parent="." unique_id=1916394513]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 24.011812, -120)
 multimesh = ExtResource("55_kdqbh")
 
-[node name="fence_picket_blue5" type="MultiMeshInstance3D" parent="." unique_id=1144218441]
+[node name="fence_picket_blue5" type="MultiMeshInstance3D" parent="." unique_id=862826130]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168, 28.355402, -216)
 multimesh = ExtResource("56_4b3pb")
 
-[node name="fence_picket_blue6" type="MultiMeshInstance3D" parent="." unique_id=1942618181]
+[node name="fence_picket_blue6" type="MultiMeshInstance3D" parent="." unique_id=2034359132]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 28.774149, -216)
 multimesh = ExtResource("57_guvnv")
 
-[node name="fence_mesh" type="MultiMeshInstance3D" parent="." unique_id=967291906]
+[node name="fence_mesh" type="MultiMeshInstance3D" parent="." unique_id=546219576]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168, 27.85226, -168)
 multimesh = ExtResource("58_7nede")
 
-[node name="fence_slate" type="MultiMeshInstance3D" parent="." unique_id=635408424]
+[node name="fence_slate" type="MultiMeshInstance3D" parent="." unique_id=114119078]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 26.861328, -168)
 multimesh = ExtResource("59_mtaax")
 
-[node name="fence_slate2" type="MultiMeshInstance3D" parent="." unique_id=99605045]
+[node name="fence_slate2" type="MultiMeshInstance3D" parent="." unique_id=560038925]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72, 25.00088, -120)
 multimesh = ExtResource("60_lr7p8")
 
-[node name="fence_slate3" type="MultiMeshInstance3D" parent="." unique_id=105930650]
+[node name="fence_slate3" type="MultiMeshInstance3D" parent="." unique_id=814180398]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 24.550453, -120)
 multimesh = ExtResource("61_y21fr")
 
-[node name="fence_slate4" type="MultiMeshInstance3D" parent="." unique_id=510608365]
+[node name="fence_slate4" type="MultiMeshInstance3D" parent="." unique_id=825687723]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 216, 25.846966, -72)
 multimesh = ExtResource("62_pmkmx")
 
-[node name="fence_slate5" type="MultiMeshInstance3D" parent="." unique_id=1215827807]
+[node name="fence_slate5" type="MultiMeshInstance3D" parent="." unique_id=496308121]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 216, 25.869764, -120)
 multimesh = ExtResource("63_v16dx")
 
-[node name="fence_slate6" type="MultiMeshInstance3D" parent="." unique_id=578049661]
+[node name="fence_slate6" type="MultiMeshInstance3D" parent="." unique_id=851478195]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 29.102398, -216)
 multimesh = ExtResource("64_5017j")
 
-[node name="fence_slate7" type="MultiMeshInstance3D" parent="." unique_id=1711837851]
+[node name="fence_slate7" type="MultiMeshInstance3D" parent="." unique_id=378628373]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 29.37488, -264)
 multimesh = ExtResource("65_o315i")
 
-[node name="fence_picket_green" type="MultiMeshInstance3D" parent="." unique_id=765675929]
+[node name="fence_picket_green" type="MultiMeshInstance3D" parent="." unique_id=442377610]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 25.877604, -120)
 multimesh = ExtResource("66_y0ux2")
 
-[node name="fence_picket_green2" type="MultiMeshInstance3D" parent="." unique_id=522575431]
+[node name="fence_picket_green2" type="MultiMeshInstance3D" parent="." unique_id=10772356]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72, 25.685972, -120)
 multimesh = ExtResource("67_bikof")
 
-[node name="fence_picket_green3" type="MultiMeshInstance3D" parent="." unique_id=471455350]
+[node name="fence_picket_green3" type="MultiMeshInstance3D" parent="." unique_id=1521824889]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 216, 25.209978, -72)
 multimesh = ExtResource("68_ygoh3")
 
-[node name="fence_profsheet_green" type="MultiMeshInstance3D" parent="." unique_id=1587459493]
+[node name="fence_profsheet_green" type="MultiMeshInstance3D" parent="." unique_id=758161629]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72, 25.494946, -120)
 multimesh = ExtResource("69_e08so")
 
-[node name="Столбы" type="Node3D" parent="." unique_id=1477019488]
+[node name="Столбы" type="Node3D" parent="." unique_id=979061460]
 
 [node name="pole_concrete" parent="Столбы" unique_id=158336751 instance=ExtResource("70_xs225")]
 transform = Transform3D(-0.9998624, 0, 0.016591892, 0, 1, 0, -0.016591892, 0, -0.9998624, 120.533, 25.70824, -129.524)
 
-[node name="pole_concrete2" parent="Столбы" unique_id=110106732 instance=ExtResource("70_xs225")]
+[node name="pole_concrete2" parent="Столбы" unique_id=781374421 instance=ExtResource("70_xs225")]
 transform = Transform3D(-0.9998624, 0, 0.016591892, 0, 1, 0, -0.016591892, 0, -0.9998624, 144.012, 26.096882, -127.592)
 
 [node name="pole_lamp" parent="Столбы" unique_id=573383202 instance=ExtResource("71_8cjy2")]
 transform = Transform3D(-0.95604515, 0, -0.29321942, 0, 1, 0, 0.29321942, 0, -0.95604515, 158.062, 26.704044, -134.453)
 
-[node name="pole_lamp2" parent="Столбы" unique_id=1529800641 instance=ExtResource("71_8cjy2")]
+[node name="pole_lamp2" parent="Столбы" unique_id=1989562996 instance=ExtResource("71_8cjy2")]
 transform = Transform3D(0.9658739, 0, 0.25901282, 0, 1, 0, -0.25901282, 0, 0.9658739, 152.068, 27.013699, -154.302)
 
-[node name="pole_concrete3" parent="Столбы" unique_id=1007036850 instance=ExtResource("70_xs225")]
+[node name="pole_concrete3" parent="Столбы" unique_id=1265963629 instance=ExtResource("70_xs225")]
 transform = Transform3D(-0.34120986, 0, 0.9399871, 0, 1, 0, -0.9399871, 0, -0.34120986, 219.24, 24.57825, -47.6)
 
-[node name="pole_concrete4" parent="Столбы" unique_id=1577846709 instance=ExtResource("70_xs225")]
+[node name="pole_concrete4" parent="Столбы" unique_id=1017917620 instance=ExtResource("70_xs225")]
 transform = Transform3D(-0.34120986, 0, 0.9399871, 0, 1, 0, -0.9399871, 0, -0.34120986, 206.94, 26.12943, -81.43)
 
-[node name="pole_lamp3" parent="Столбы" unique_id=681721294 instance=ExtResource("71_8cjy2")]
+[node name="pole_lamp3" parent="Столбы" unique_id=1948662959 instance=ExtResource("71_8cjy2")]
 transform = Transform3D(-0.34214962, 0, 0.93964547, 0, 1, 0, -0.93964547, 0, -0.34214962, 194.64, 26.811457, -115.26)
 
-[node name="pole_lamp4" parent="Столбы" unique_id=147099088 instance=ExtResource("71_8cjy2")]
+[node name="pole_lamp4" parent="Столбы" unique_id=374740506 instance=ExtResource("71_8cjy2")]
 transform = Transform3D(-0.43514884, 0, 0.90035856, 0, 1, 0, -0.90035856, 0, -0.43514884, 168.16, 28.181356, -175.08)
 
-[node name="pole_concrete5" parent="Столбы" unique_id=1241035878 instance=ExtResource("70_xs225")]
+[node name="pole_concrete5" parent="Столбы" unique_id=486134641 instance=ExtResource("70_xs225")]
 transform = Transform3D(-0.49358195, 0, 0.8696993, 0, 1, 0, -0.8696993, 0, -0.49358195, 150.68, 28.671965, -206.15)
 
-[node name="pole_concrete6" parent="Столбы" unique_id=1947548053 instance=ExtResource("70_xs225")]
+[node name="pole_concrete6" parent="Столбы" unique_id=1449881927 instance=ExtResource("70_xs225")]
 transform = Transform3D(-0.49271205, 0, 0.8701924, 0, 1, 0, -0.8701924, 0, -0.49271205, 133.93, 29.338842, -235.74)
 
-[node name="pole_concrete7" parent="Столбы" unique_id=1265140538 instance=ExtResource("70_xs225")]
+[node name="pole_concrete7" parent="Столбы" unique_id=1425769703 instance=ExtResource("70_xs225")]
 transform = Transform3D(-0.99999994, 0, -0.00040730633, 0, 1, 0, 0.00040730633, 0, -0.99999994, 80.48, 25.021194, -120.93)
 
-[node name="pole_concrete8" parent="Столбы" unique_id=1103587781 instance=ExtResource("70_xs225")]
+[node name="pole_concrete8" parent="Столбы" unique_id=2135078897 instance=ExtResource("70_xs225")]
 transform = Transform3D(-0.99999994, 0, -0.00040730633, 0, 1, 0, 0.00040730633, 0, -0.99999994, 45.66, 24.408218, -111.76)
 
-[node name="Лампы" type="Node3D" parent="." unique_id=761014673]
+[node name="Лампы" type="Node3D" parent="." unique_id=1295005012]
 
-[node name="Фонарь" type="OmniLight3D" parent="Лампы" unique_id=543828337]
+[node name="Фонарь" type="OmniLight3D" parent="Лампы" unique_id=2036096715]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 157.5342, 33.604046, -136.17389)
 light_color = Color(1, 0.73, 0.4, 1)
 light_energy = 5.0
@@ -1680,7 +1680,7 @@ distance_fade_length = 30.0
 omni_range = 17.0
 omni_attenuation = 0.9
 
-[node name="Фонарь2" type="OmniLight3D" parent="Лампы" unique_id=716759497]
+[node name="Фонарь2" type="OmniLight3D" parent="Лампы" unique_id=101843701]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 152.53421, 33.9137, -152.56343)
 light_color = Color(1, 0.73, 0.4, 1)
 light_energy = 5.0
@@ -1690,7 +1690,7 @@ distance_fade_length = 30.0
 omni_range = 17.0
 omni_attenuation = 0.9
 
-[node name="Фонарь3" type="OmniLight3D" parent="Лампы" unique_id=1525998844]
+[node name="Фонарь3" type="OmniLight3D" parent="Лампы" unique_id=756143321]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 196.33136, 33.711456, -115.87587)
 light_color = Color(1, 0.73, 0.4, 1)
 light_energy = 5.0
@@ -1700,7 +1700,7 @@ distance_fade_length = 30.0
 omni_range = 17.0
 omni_attenuation = 0.9
 
-[node name="Фонарь4" type="OmniLight3D" parent="Лампы" unique_id=1665406312]
+[node name="Фонарь4" type="OmniLight3D" parent="Лампы" unique_id=441692147]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 169.78065, 35.081356, -175.86327)
 light_color = Color(1, 0.73, 0.4, 1)
 light_energy = 5.0
@@ -1710,331 +1710,331 @@ distance_fade_length = 30.0
 omni_range = 17.0
 omni_attenuation = 0.9
 
-[node name="Сияние" type="MeshInstance3D" parent="." unique_id=774252809]
+[node name="Сияние" type="MeshInstance3D" parent="." unique_id=26555686]
 cast_shadow = 0
 mesh = ExtResource("72_jfb4f")
 
-[node name="wires" type="MeshInstance3D" parent="." unique_id=238904815]
+[node name="wires" type="MeshInstance3D" parent="." unique_id=998195119]
 cast_shadow = 0
 mesh = ExtResource("73_jqpo2")
 
-[node name="Юкка" type="MultiMeshInstance3D" parent="." unique_id=637570149]
+[node name="Юкка" type="MultiMeshInstance3D" parent="." unique_id=1453421022]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168, 27.039879, -168)
 visibility_range_end = 140.0
 multimesh = ExtResource("74_fa330")
 
-[node name="Юкка2" type="MultiMeshInstance3D" parent="." unique_id=1619525133]
+[node name="Юкка2" type="MultiMeshInstance3D" parent="." unique_id=1811985270]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168, 27.078741, -120)
 visibility_range_end = 140.0
 multimesh = ExtResource("75_6l3hj")
 
-[node name="Изгородь" type="MultiMeshInstance3D" parent="." unique_id=977271879]
+[node name="Изгородь" type="MultiMeshInstance3D" parent="." unique_id=2011166195]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 26.911327, -168)
 material_override = ExtResource("76_wiomp")
 multimesh = ExtResource("77_ikd8c")
 
-[node name="Изгородь2" type="MultiMeshInstance3D" parent="." unique_id=2038092370]
+[node name="Изгородь2" type="MultiMeshInstance3D" parent="." unique_id=89903851]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168, 26.912933, -168)
 material_override = ExtResource("76_wiomp")
 multimesh = ExtResource("78_mywnn")
 
-[node name="petunia_white" type="MultiMeshInstance3D" parent="." unique_id=28689117]
+[node name="petunia_white" type="MultiMeshInstance3D" parent="." unique_id=1513034450]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 26.658388, -120)
 cast_shadow = 0
 visibility_range_end = 110.0
 multimesh = ExtResource("79_2r0s1")
 
-[node name="petunia_white2" type="MultiMeshInstance3D" parent="." unique_id=1432173162]
+[node name="petunia_white2" type="MultiMeshInstance3D" parent="." unique_id=964587449]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168, 26.655224, -120)
 cast_shadow = 0
 visibility_range_end = 110.0
 multimesh = ExtResource("80_kx6g1")
 
-[node name="petunia_white3" type="MultiMeshInstance3D" parent="." unique_id=108902121]
+[node name="petunia_white3" type="MultiMeshInstance3D" parent="." unique_id=146772179]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168, 27.183926, -168)
 cast_shadow = 0
 visibility_range_end = 110.0
 multimesh = ExtResource("81_2vjwc")
 
-[node name="petunia_white4" type="MultiMeshInstance3D" parent="." unique_id=1498097781]
+[node name="petunia_white4" type="MultiMeshInstance3D" parent="." unique_id=878509125]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 26.421427, -168)
 cast_shadow = 0
 visibility_range_end = 110.0
 multimesh = ExtResource("82_tsyqp")
 
-[node name="petunia_pink" type="MultiMeshInstance3D" parent="." unique_id=772873576]
+[node name="petunia_pink" type="MultiMeshInstance3D" parent="." unique_id=1657577641]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168, 26.647358, -120)
 cast_shadow = 0
 visibility_range_end = 110.0
 multimesh = ExtResource("83_jbn8j")
 
-[node name="petunia_pink2" type="MultiMeshInstance3D" parent="." unique_id=224335187]
+[node name="petunia_pink2" type="MultiMeshInstance3D" parent="." unique_id=1691899042]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168, 27.177988, -168)
 cast_shadow = 0
 visibility_range_end = 110.0
 multimesh = ExtResource("84_oaixr")
 
-[node name="petunia_pink3" type="MultiMeshInstance3D" parent="." unique_id=466347836]
+[node name="petunia_pink3" type="MultiMeshInstance3D" parent="." unique_id=1815927838]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 26.461685, -168)
 cast_shadow = 0
 visibility_range_end = 110.0
 multimesh = ExtResource("85_hu6xk")
 
-[node name="petunia_violet" type="MultiMeshInstance3D" parent="." unique_id=487653219]
+[node name="petunia_violet" type="MultiMeshInstance3D" parent="." unique_id=1736601108]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168, 27.04464, -120)
 cast_shadow = 0
 visibility_range_end = 110.0
 multimesh = ExtResource("86_83kt3")
 
-[node name="petunia_violet2" type="MultiMeshInstance3D" parent="." unique_id=82408701]
+[node name="petunia_violet2" type="MultiMeshInstance3D" parent="." unique_id=1212007257]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168, 27.060364, -168)
 cast_shadow = 0
 visibility_range_end = 110.0
 multimesh = ExtResource("87_h25tr")
 
-[node name="marigold" type="MultiMeshInstance3D" parent="." unique_id=1384391921]
+[node name="marigold" type="MultiMeshInstance3D" parent="." unique_id=1281079903]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168, 26.665314, -120)
 cast_shadow = 0
 visibility_range_end = 110.0
 multimesh = ExtResource("88_5jxu5")
 
-[node name="marigold2" type="MultiMeshInstance3D" parent="." unique_id=748549324]
+[node name="marigold2" type="MultiMeshInstance3D" parent="." unique_id=1052399970]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168, 27.166515, -168)
 cast_shadow = 0
 visibility_range_end = 110.0
 multimesh = ExtResource("89_p14x1")
 
-[node name="marigold3" type="MultiMeshInstance3D" parent="." unique_id=1502280821]
+[node name="marigold3" type="MultiMeshInstance3D" parent="." unique_id=1595163740]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 26.461672, -168)
 cast_shadow = 0
 visibility_range_end = 110.0
 multimesh = ExtResource("90_bpcvu")
 
-[node name="marigold_yellow" type="MultiMeshInstance3D" parent="." unique_id=1800229702]
+[node name="marigold_yellow" type="MultiMeshInstance3D" parent="." unique_id=194081284]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168, 26.70606, -120)
 cast_shadow = 0
 visibility_range_end = 110.0
 multimesh = ExtResource("91_7pgjf")
 
-[node name="marigold_yellow2" type="MultiMeshInstance3D" parent="." unique_id=583963747]
+[node name="marigold_yellow2" type="MultiMeshInstance3D" parent="." unique_id=1546574038]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168, 27.186274, -168)
 cast_shadow = 0
 visibility_range_end = 110.0
 multimesh = ExtResource("92_vlb1h")
 
-[node name="salvia" type="MultiMeshInstance3D" parent="." unique_id=847496366]
+[node name="salvia" type="MultiMeshInstance3D" parent="." unique_id=1642572795]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168, 26.672468, -120)
 cast_shadow = 0
 visibility_range_end = 110.0
 multimesh = ExtResource("93_sj3nr")
 
-[node name="salvia2" type="MultiMeshInstance3D" parent="." unique_id=654680448]
+[node name="salvia2" type="MultiMeshInstance3D" parent="." unique_id=677782468]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168, 27.157818, -168)
 cast_shadow = 0
 visibility_range_end = 110.0
 multimesh = ExtResource("94_m6aev")
 
-[node name="rose" type="MultiMeshInstance3D" parent="." unique_id=25092840]
+[node name="rose" type="MultiMeshInstance3D" parent="." unique_id=478382013]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168, 26.917746, -168)
 cast_shadow = 0
 visibility_range_end = 110.0
 multimesh = ExtResource("95_qteea")
 
-[node name="rose2" type="MultiMeshInstance3D" parent="." unique_id=177125431]
+[node name="rose2" type="MultiMeshInstance3D" parent="." unique_id=133828242]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168, 26.776487, -120)
 cast_shadow = 0
 visibility_range_end = 110.0
 multimesh = ExtResource("96_hlkt4")
 
-[node name="Трава" type="MultiMeshInstance3D" parent="." unique_id=1144536082]
+[node name="Трава" type="MultiMeshInstance3D" parent="." unique_id=642553194]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168, 27.574766, -168)
 cast_shadow = 0
 visibility_range_end = 60.0
 multimesh = ExtResource("97_ga028")
 
-[node name="Трава2" type="MultiMeshInstance3D" parent="." unique_id=383732728]
+[node name="Трава2" type="MultiMeshInstance3D" parent="." unique_id=2027949175]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 216, 29.030785, -216)
 cast_shadow = 0
 visibility_range_end = 60.0
 multimesh = ExtResource("98_gmyum")
 
-[node name="Трава3" type="MultiMeshInstance3D" parent="." unique_id=358920142]
+[node name="Трава3" type="MultiMeshInstance3D" parent="." unique_id=2127115331]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 216, 26.297558, -72)
 cast_shadow = 0
 visibility_range_end = 60.0
 multimesh = ExtResource("99_faxfl")
 
-[node name="Трава4" type="MultiMeshInstance3D" parent="." unique_id=1367999955]
+[node name="Трава4" type="MultiMeshInstance3D" parent="." unique_id=2097946441]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 26.860079, -168)
 cast_shadow = 0
 visibility_range_end = 60.0
 multimesh = ExtResource("100_lrl4k")
 
-[node name="Трава5" type="MultiMeshInstance3D" parent="." unique_id=1769919934]
+[node name="Трава5" type="MultiMeshInstance3D" parent="." unique_id=2089990591]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 28.96971, -216)
 cast_shadow = 0
 visibility_range_end = 60.0
 multimesh = ExtResource("101_eabfc")
 
-[node name="Трава6" type="MultiMeshInstance3D" parent="." unique_id=1514435758]
+[node name="Трава6" type="MultiMeshInstance3D" parent="." unique_id=1041487509]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 216, 27.264883, -120)
 cast_shadow = 0
 visibility_range_end = 60.0
 multimesh = ExtResource("102_0r2ot")
 
-[node name="Трава7" type="MultiMeshInstance3D" parent="." unique_id=1804974284]
+[node name="Трава7" type="MultiMeshInstance3D" parent="." unique_id=1262867338]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 264, 29.00736, -216)
 cast_shadow = 0
 visibility_range_end = 60.0
 multimesh = ExtResource("103_0p6a5")
 
-[node name="Трава8" type="MultiMeshInstance3D" parent="." unique_id=1470839814]
+[node name="Трава8" type="MultiMeshInstance3D" parent="." unique_id=1417659748]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168, 26.883905, -120)
 cast_shadow = 0
 visibility_range_end = 60.0
 multimesh = ExtResource("104_msmb1")
 
-[node name="Трава9" type="MultiMeshInstance3D" parent="." unique_id=324392712]
+[node name="Трава9" type="MultiMeshInstance3D" parent="." unique_id=455295523]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72, 24.557886, -120)
 cast_shadow = 0
 visibility_range_end = 60.0
 multimesh = ExtResource("105_m37po")
 
-[node name="Трава10" type="MultiMeshInstance3D" parent="." unique_id=1946805480]
+[node name="Трава10" type="MultiMeshInstance3D" parent="." unique_id=857074396]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 25.41274, -120)
 cast_shadow = 0
 visibility_range_end = 60.0
 multimesh = ExtResource("106_qoor0")
 
-[node name="Трава11" type="MultiMeshInstance3D" parent="." unique_id=1004826430]
+[node name="Трава11" type="MultiMeshInstance3D" parent="." unique_id=895257781]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168, 28.674223, -216)
 cast_shadow = 0
 visibility_range_end = 60.0
 multimesh = ExtResource("107_i0pvf")
 
-[node name="Трава12" type="MultiMeshInstance3D" parent="." unique_id=756113127]
+[node name="Трава12" type="MultiMeshInstance3D" parent="." unique_id=1802392664]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 216, 28.224863, -168)
 cast_shadow = 0
 visibility_range_end = 60.0
 multimesh = ExtResource("108_oxdmy")
 
-[node name="Трава13" type="MultiMeshInstance3D" parent="." unique_id=267766284]
+[node name="Трава13" type="MultiMeshInstance3D" parent="." unique_id=1195366052]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 264, 24.110899, -24)
 cast_shadow = 0
 visibility_range_end = 60.0
 multimesh = ExtResource("109_l1evh")
 
-[node name="Трава14" type="MultiMeshInstance3D" parent="." unique_id=135308563]
+[node name="Трава14" type="MultiMeshInstance3D" parent="." unique_id=634255529]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 216, 23.594826, -24)
 cast_shadow = 0
 visibility_range_end = 60.0
 multimesh = ExtResource("110_ncqkh")
 
-[node name="Трава15" type="MultiMeshInstance3D" parent="." unique_id=1405039665]
+[node name="Трава15" type="MultiMeshInstance3D" parent="." unique_id=1681990276]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 264, 29.031858, -168)
 cast_shadow = 0
 visibility_range_end = 60.0
 multimesh = ExtResource("111_onaaa")
 
-[node name="СухаяТрава" type="MultiMeshInstance3D" parent="." unique_id=602357881]
+[node name="СухаяТрава" type="MultiMeshInstance3D" parent="." unique_id=219666042]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 216, 26.323633, -72)
 material_override = ExtResource("112_srxus")
 cast_shadow = 0
 visibility_range_end = 60.0
 multimesh = ExtResource("113_divce")
 
-[node name="СухаяТрава2" type="MultiMeshInstance3D" parent="." unique_id=372143687]
+[node name="СухаяТрава2" type="MultiMeshInstance3D" parent="." unique_id=1024357795]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 26.858828, -168)
 material_override = ExtResource("112_srxus")
 cast_shadow = 0
 visibility_range_end = 60.0
 multimesh = ExtResource("114_70lgc")
 
-[node name="СухаяТрава3" type="MultiMeshInstance3D" parent="." unique_id=1642166495]
+[node name="СухаяТрава3" type="MultiMeshInstance3D" parent="." unique_id=750075567]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 216, 26.796877, -120)
 material_override = ExtResource("112_srxus")
 cast_shadow = 0
 visibility_range_end = 60.0
 multimesh = ExtResource("115_rr0ye")
 
-[node name="СухаяТрава4" type="MultiMeshInstance3D" parent="." unique_id=1314538428]
+[node name="СухаяТрава4" type="MultiMeshInstance3D" parent="." unique_id=23680416]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 216, 29.19333, -216)
 material_override = ExtResource("112_srxus")
 cast_shadow = 0
 visibility_range_end = 60.0
 multimesh = ExtResource("116_wqfnw")
 
-[node name="СухаяТрава5" type="MultiMeshInstance3D" parent="." unique_id=1388975560]
+[node name="СухаяТрава5" type="MultiMeshInstance3D" parent="." unique_id=762595405]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72, 25.54875, -120)
 material_override = ExtResource("112_srxus")
 cast_shadow = 0
 visibility_range_end = 60.0
 multimesh = ExtResource("117_wuxe3")
 
-[node name="СухаяТрава6" type="MultiMeshInstance3D" parent="." unique_id=962786841]
+[node name="СухаяТрава6" type="MultiMeshInstance3D" parent="." unique_id=1756604605]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168, 29.098574, -216)
 material_override = ExtResource("112_srxus")
 cast_shadow = 0
 visibility_range_end = 60.0
 multimesh = ExtResource("118_ldtb6")
 
-[node name="СухаяТрава7" type="MultiMeshInstance3D" parent="." unique_id=199687199]
+[node name="СухаяТрава7" type="MultiMeshInstance3D" parent="." unique_id=565063434]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 29.151659, -216)
 material_override = ExtResource("112_srxus")
 cast_shadow = 0
 visibility_range_end = 60.0
 multimesh = ExtResource("119_srseu")
 
-[node name="СухаяТрава8" type="MultiMeshInstance3D" parent="." unique_id=61316191]
+[node name="СухаяТрава8" type="MultiMeshInstance3D" parent="." unique_id=2018085286]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168, 27.60295, -168)
 material_override = ExtResource("112_srxus")
 cast_shadow = 0
 visibility_range_end = 60.0
 multimesh = ExtResource("120_2aews")
 
-[node name="СухаяТрава9" type="MultiMeshInstance3D" parent="." unique_id=1689226832]
+[node name="СухаяТрава9" type="MultiMeshInstance3D" parent="." unique_id=226990550]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 216, 28.949766, -168)
 material_override = ExtResource("112_srxus")
 cast_shadow = 0
 visibility_range_end = 60.0
 multimesh = ExtResource("121_2v301")
 
-[node name="СухаяТрава10" type="MultiMeshInstance3D" parent="." unique_id=2116540715]
+[node name="СухаяТрава10" type="MultiMeshInstance3D" parent="." unique_id=125134792]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 264, 28.9717, -216)
 material_override = ExtResource("112_srxus")
 cast_shadow = 0
 visibility_range_end = 60.0
 multimesh = ExtResource("122_mgvqh")
 
-[node name="СухаяТрава11" type="MultiMeshInstance3D" parent="." unique_id=1699181099]
+[node name="СухаяТрава11" type="MultiMeshInstance3D" parent="." unique_id=1851928852]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 216, 23.574219, -24)
 material_override = ExtResource("112_srxus")
 cast_shadow = 0
 visibility_range_end = 60.0
 multimesh = ExtResource("123_ulo8g")
 
-[node name="СухаяТрава12" type="MultiMeshInstance3D" parent="." unique_id=1703630057]
+[node name="СухаяТрава12" type="MultiMeshInstance3D" parent="." unique_id=804842518]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 26.039122, -120)
 material_override = ExtResource("112_srxus")
 cast_shadow = 0
 visibility_range_end = 60.0
 multimesh = ExtResource("124_7w5st")
 
-[node name="СухаяТрава13" type="MultiMeshInstance3D" parent="." unique_id=884160811]
+[node name="СухаяТрава13" type="MultiMeshInstance3D" parent="." unique_id=1479203924]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168, 27.060295, -120)
 material_override = ExtResource("112_srxus")
 cast_shadow = 0
 visibility_range_end = 60.0
 multimesh = ExtResource("125_8nuin")
 
-[node name="СухаяТрава14" type="MultiMeshInstance3D" parent="." unique_id=550282828]
+[node name="СухаяТрава14" type="MultiMeshInstance3D" parent="." unique_id=39795382]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 264, 24.040718, -24)
 material_override = ExtResource("112_srxus")
 cast_shadow = 0
 visibility_range_end = 60.0
 multimesh = ExtResource("126_dcjdy")
 
-[node name="Деревья" type="Node3D" parent="." unique_id=1913180549]
+[node name="Деревья" type="Node3D" parent="." unique_id=450680094]
 
 [node name="tree_apricot" parent="Деревья" unique_id=46257934 instance=ExtResource("127_pg7h6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 129.342, 26.811808, -155.196)
@@ -2045,73 +2045,73 @@ transform = Transform3D(-0.32328954, 0, 0.9463001, 0, 1, 0, -0.9463001, 0, -0.32
 [node name="tree_walnut" parent="Деревья" unique_id=1195051214 instance=ExtResource("129_1fqdd")]
 transform = Transform3D(-0.5694968, 0, -0.44053766, 0, 0.72, 0, 0.44053766, 0, -0.5694968, 125.407, 26.395554, -149.961)
 
-[node name="tree_cherry2" parent="Деревья" unique_id=1014287825 instance=ExtResource("128_3dc3k")]
+[node name="tree_cherry2" parent="Деревья" unique_id=1393193880 instance=ExtResource("128_3dc3k")]
 transform = Transform3D(0.7512414, 0, -0.49561712, 0, 0.9, 0, 0.49561712, 0, 0.7512414, 153.092, 27.611444, -169.503)
 
-[node name="tree_walnut2" parent="Деревья" unique_id=1894352147 instance=ExtResource("129_1fqdd")]
+[node name="tree_walnut2" parent="Деревья" unique_id=1136938537 instance=ExtResource("129_1fqdd")]
 transform = Transform3D(0.21357094, 0, 0.82273173, 0, 0.85, 0, -0.82273173, 0, 0.21357094, 206.39, 28.747557, -168.45)
 
 [node name="tree_acacia" parent="Деревья" unique_id=168212179 instance=ExtResource("130_ty2sf")]
 transform = Transform3D(-0.8974549, 0, -0.067636006, 0, 0.9, 0, 0.067636006, 0, -0.8974549, 209.4, 28.86121, -174.9)
 
-[node name="tree_acacia2" parent="Деревья" unique_id=454878324 instance=ExtResource("130_ty2sf")]
+[node name="tree_acacia2" parent="Деревья" unique_id=1474850953 instance=ExtResource("130_ty2sf")]
 transform = Transform3D(0.37381598, 0, -0.87336224, 0, 0.95, 0, 0.87336224, 0, 0.37381598, 202.67, 28.2732, -150.56)
 
 [node name="tree_spruce" parent="Деревья" unique_id=898698792 instance=ExtResource("131_l1ppk")]
 transform = Transform3D(0.7056116, 0, 0.6360914, 0, 0.95, 0, -0.6360914, 0, 0.7056116, 202.46, 27.959225, -138.08)
 
-[node name="tree_spruce2" parent="Деревья" unique_id=2010808310 instance=ExtResource("131_l1ppk")]
+[node name="tree_spruce2" parent="Деревья" unique_id=1651251133 instance=ExtResource("131_l1ppk")]
 transform = Transform3D(-0.9174237, 0, 0.51071876, 0, 1.05, 0, -0.51071876, 0, -0.9174237, 221.88, 28.38416, -123.73)
 
-[node name="tree_spruce3" parent="Деревья" unique_id=1901606808 instance=ExtResource("131_l1ppk")]
+[node name="tree_spruce3" parent="Деревья" unique_id=554710088 instance=ExtResource("131_l1ppk")]
 transform = Transform3D(-0.16002783, 0, -0.8856585, 0, 0.9, 0, 0.8856585, 0, -0.16002783, 236.08, 29.038263, -154.62)
 
-[node name="tree_spruce4" parent="Деревья" unique_id=1460950499 instance=ExtResource("131_l1ppk")]
+[node name="tree_spruce4" parent="Деревья" unique_id=982373865 instance=ExtResource("131_l1ppk")]
 transform = Transform3D(0.9887046, 0, 0.1498772, 0, 1, 0, -0.1498772, 0, 0.9887046, 235.19, 28.944561, -142.66)
 
-[node name="tree_walnut3" parent="Деревья" unique_id=1353147162 instance=ExtResource("129_1fqdd")]
+[node name="tree_walnut3" parent="Деревья" unique_id=1671703910 instance=ExtResource("129_1fqdd")]
 transform = Transform3D(-0.4153197, 0, 0.7984419, 0, 0.9, 0, -0.7984419, 0, -0.4153197, 223.99, 28.88623, -147.64)
 
-[node name="tree_acacia3" parent="Деревья" unique_id=1030348272 instance=ExtResource("130_ty2sf")]
+[node name="tree_acacia3" parent="Деревья" unique_id=133000157 instance=ExtResource("130_ty2sf")]
 transform = Transform3D(-0.5867809, 0, -0.6149701, 0, 0.85, 0, 0.6149701, 0, -0.5867809, 218.66, 28.57297, -135.76)
 
-[node name="tree_acacia4" parent="Деревья" unique_id=1806246888 instance=ExtResource("130_ty2sf")]
+[node name="tree_acacia4" parent="Деревья" unique_id=2007521925 instance=ExtResource("130_ty2sf")]
 transform = Transform3D(0.9532109, 0, -0.4403282, 0, 1.05, 0, 0.4403282, 0, 0.9532109, 219.8, 27.426485, -101.54)
 
-[node name="tree_walnut4" parent="Деревья" unique_id=80632207 instance=ExtResource("129_1fqdd")]
+[node name="tree_walnut4" parent="Деревья" unique_id=208306850 instance=ExtResource("129_1fqdd")]
 transform = Transform3D(0.09301706, 0, 0.89518034, 0, 0.9, 0, -0.89518034, 0, 0.09301706, 225.93, 28.182692, -109.99)
 
-[node name="tree_acacia5" parent="Деревья" unique_id=1217901467 instance=ExtResource("130_ty2sf")]
+[node name="tree_acacia5" parent="Деревья" unique_id=2005520323 instance=ExtResource("130_ty2sf")]
 transform = Transform3D(-0.97464526, 0, -0.22375564, 0, 1, 0, 0.22375564, 0, -0.97464526, 223.08, 27.124619, -92.94)
 
-[node name="tree_spruce5" parent="Деревья" unique_id=1700333160 instance=ExtResource("131_l1ppk")]
+[node name="tree_spruce5" parent="Деревья" unique_id=857851032 instance=ExtResource("131_l1ppk")]
 transform = Transform3D(0.42146584, 0, -0.67997545, 0, 0.8, 0, 0.67997545, 0, 0.42146584, 209.8, 27.668165, -117.1)
 
-[node name="tree_acacia6" parent="Деревья" unique_id=1135297069 instance=ExtResource("130_ty2sf")]
+[node name="tree_acacia6" parent="Деревья" unique_id=978396797 instance=ExtResource("130_ty2sf")]
 transform = Transform3D(0.5706062, 0, 0.6959947, 0, 0.9, 0, -0.6959947, 0, 0.5706062, 240.03, 29.034922, -186.7)
 
-[node name="tree_acacia7" parent="Деревья" unique_id=1053515346 instance=ExtResource("130_ty2sf")]
+[node name="tree_acacia7" parent="Деревья" unique_id=839830581 instance=ExtResource("130_ty2sf")]
 transform = Transform3D(-0.7962529, 0, 0.29745805, 0, 0.85, 0, -0.29745805, 0, -0.7962529, 221.14, 29.025585, -181.54)
 
-[node name="tree_walnut5" parent="Деревья" unique_id=1709792304 instance=ExtResource("129_1fqdd")]
+[node name="tree_walnut5" parent="Деревья" unique_id=1508307345 instance=ExtResource("129_1fqdd")]
 transform = Transform3D(-0.01981928, 0, -0.69971937, 0, 0.7, 0, 0.69971937, 0, -0.01981928, 160.34, 27.954727, -175.72)
 
-[node name="tree_apricot2" parent="Деревья" unique_id=254097298 instance=ExtResource("127_pg7h6")]
+[node name="tree_apricot2" parent="Деревья" unique_id=1641315496 instance=ExtResource("127_pg7h6")]
 transform = Transform3D(0.8595663, 0, 0.2667317, 0, 0.9, 0, -0.2667317, 0, 0.8595663, 143.99, 27.411875, -169.5)
 
-[node name="tree_walnut6" parent="Деревья" unique_id=704750665 instance=ExtResource("129_1fqdd")]
+[node name="tree_walnut6" parent="Деревья" unique_id=964857925 instance=ExtResource("129_1fqdd")]
 transform = Transform3D(-0.47137615, 0, 0.646378, 0, 0.8, 0, -0.646378, 0, -0.47137615, 85.39, 27.301289, -192.71)
 
-[node name="tree_cherry3" parent="Деревья" unique_id=903755214 instance=ExtResource("128_3dc3k")]
+[node name="tree_cherry3" parent="Деревья" unique_id=382865369 instance=ExtResource("128_3dc3k")]
 transform = Transform3D(-0.5166878, 0, -0.73690814, 0, 0.9, 0, 0.73690814, 0, -0.5166878, 118.64, 27.56107, -187.02)
 
-[node name="tree_apricot3" parent="Деревья" unique_id=1872013892 instance=ExtResource("127_pg7h6")]
+[node name="tree_apricot3" parent="Деревья" unique_id=8692462 instance=ExtResource("127_pg7h6")]
 transform = Transform3D(0.8643764, 0, -0.25070566, 0, 0.9, 0, 0.25070566, 0, 0.8643764, 103.93, 25.422855, -125.71)
 
-[node name="tree_cherry4" parent="Деревья" unique_id=1927665761 instance=ExtResource("128_3dc3k")]
+[node name="tree_cherry4" parent="Деревья" unique_id=1028167011 instance=ExtResource("128_3dc3k")]
 transform = Transform3D(-0.0468878, 0, 0.9989002, 0, 1, 0, -0.9989002, 0, -0.0468878, 98.09, 24.560629, -103.58)
 
-[node name="tree_apricot4" parent="Деревья" unique_id=34852958 instance=ExtResource("127_pg7h6")]
+[node name="tree_apricot4" parent="Деревья" unique_id=1275744674 instance=ExtResource("127_pg7h6")]
 transform = Transform3D(-0.7905854, 0, -0.31220955, 0, 0.85, 0, 0.31220955, 0, -0.7905854, 177.44, 26.69001, -124.48)
 
 [node name="СиняяМашина" parent="." unique_id=1089792683 instance=ExtResource("132_qsbnk")]
