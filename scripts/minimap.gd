@@ -115,13 +115,12 @@ func _flat(at: Vector3) -> Vector2:
 
 
 func _update_sky() -> void:
-	var sky: ProceduralSkyMaterial = day.world.environment.sky.sky_material
 	var night := _night()
-	_sky_look.set_shader_parameter("top", sky.sky_top_color)
-	_sky_look.set_shader_parameter("horizon", sky.sky_horizon_color)
+	_sky_look.set_shader_parameter("top", day.sky_top_color)
+	_sky_look.set_shader_parameter("horizon", day.sky_horizon_color)
 	_sky_look.set_shader_parameter("night", night)
 	_dial_look.set_shader_parameter("night", night)
-	_dial_look.set_shader_parameter("tint", sky.sky_horizon_color)
+	_dial_look.set_shader_parameter("tint", day.sky_horizon_color)
 	# солнце идёт слева направо с 5 до 21, месяц с 21 до 5
 	var light := (day.hour - 5.0) / 16.0 if day.is_between(5.0, 21.0) else fposmod(day.hour - 21.0, 24.0) / 8.0
 	var room := _sky.size

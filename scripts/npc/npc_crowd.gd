@@ -42,6 +42,7 @@ var cars: Array[Vehicle] = []
 var bodies: Array[RID] = []
 var obstacles := PackedVector2Array()  # все, кого надо обходить: прохожие, игрок, стоящие машины
 var owners: Array[Node] = []
+var velocities := PackedVector2Array()  # кто куда идёт, чтобы обходить заранее
 var player_head := Vector3.INF
 
 var _player: Node3D
@@ -114,20 +115,21 @@ func _place_bus_stop(scene: Node) -> void:
 func _physics_process(delta: float) -> void:
 	obstacles.clear()
 	owners.clear()
+	velocities.clear()
 	player_head = Vector3.INF
 	if _player and _player.visible:  # в машине игрок спрятан
 		player_head = _player.global_position + Vector3.UP * 1.65
-		_add_obstacle(_player, _player.global_position)
+		_add_obstacle(_player, _player.global_position, _flat(_player.get("velocity")))
 	elif _transport and _transport.ridden() is Bike:  # на велосипеде героя видят и обходят, как пешего
 		var bike := _transport.ridden()
 		player_head = bike.global_position + Vector3.UP * 1.75
-		_add_obstacle(bike, bike.global_position)
+		_add_obstacle(bike, bike.global_position, _flat(bike.get("velocity")))
 	if _transport:
 		for bike in _transport.parked:
 			_add_obstacle(bike, bike.global_position)
 	for npc in people:
 		if npc.tier < 2:
-			_add_obstacle(npc, npc.global_position)
+			_add_obstacle(npc, npc.global_position, npc.velocity)
 	for car in cars:
 		if car.body.linear_velocity.length_squared() < 4.0:
 			# стоящую машину обходят как ряд точек вдоль кузова
@@ -144,7 +146,20 @@ func _physics_process(delta: float) -> void:
 			npc.set_tier(camera.global_position.distance_to(npc.global_position))
 
 
-func _add_obstacle(node: Node, at: Vector3) -> void:
+func _flat(velocity: Variant) -> Vector2:
+	return Vector2(velocity.x, velocity.z) if velocity is Vector3 else Vector2.ZERO
+
+
+## Занято ли место кем-то, кроме самого жителя.
+func is_taken(npc: Npc, at: Vector2, margin: float) -> bool:
+	for i in obstacles.size():
+		if owners[i] != npc and obstacles[i].distance_to(at) < margin:
+			return true
+	return false
+
+
+func _add_obstacle(node: Node, at: Vector3, velocity := Vector2.ZERO) -> void:
+	velocities.append(velocity)
 	obstacles.append(Vector2(at.x, at.z))
 	owners.append(node)
 

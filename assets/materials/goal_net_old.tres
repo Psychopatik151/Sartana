@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/goal_net_old.png" id="1"]
+
+[resource]
+albedo_texture = ExtResource("1")
+transparency = 1
+cull_mode = 2
+roughness = 0.6
+metallic_specular = 0.3
+uv1_scale = Vector3(2, 2, 2)
+albedo_color = Color(0.86, 0.83, 0.74, 1)
+backlight_enabled = true
+backlight = Color(0.75, 0.73, 0.66, 1)
+texture_filter = 5

@@ -1,4 +1,7 @@
 [gd_scene format=3]
+[ext_resource type="Script" path="res://scripts/school_market.gd" id="19_market"]
+[ext_resource type="Script" path="res://scripts/audio/school_bell.gd" id="18_bell"]
+[ext_resource type="Script" path="res://scripts/street_night.gd" id="17_night"]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/car_2103.tscn" id="7_car"]
@@ -13,10 +16,19 @@
 [ext_resource type="PackedScene" path="res://world/school_playground.tscn" id="8_playground"]
 [ext_resource type="PackedScene" path="res://world/school_road.tscn" id="10_road"]
 [ext_resource type="PackedScene" path="res://world/football_pitch.tscn" id="10_pitch"]
+[ext_resource type="PackedScene" path="res://world/stadium.tscn" id="14_stadium"]
 [ext_resource type="PackedScene" path="res://world/school_green.tscn" id="11_green"]
 [ext_resource type="Script" path="res://scripts/day_cycle.gd" id="12_day"]
 [ext_resource type="PackedScene" path="res://world/school_gate.tscn" id="13_gate"]
 [ext_resource type="PackedScene" path="res://world/school_toilet.tscn" id="12_toilet"]
+[ext_resource type="PackedScene" path="res://world/school_sport.tscn" id="14_sport"]
+[ext_resource type="PackedScene" path="res://world/stadium_strip.tscn" id="14_strip"]
+
+[ext_resource type="PackedScene" path="res://world/school_plaque.tscn" id="15_plaque"]
+[ext_resource type="PackedScene" path="res://world/open_lot.tscn" id="20_lot"]
+[ext_resource type="PackedScene" path="res://world/sparta.tscn" id="21_sparta"]
+[ext_resource type="PackedScene" path="res://world/school_lights.tscn" id="22_school_lights"]
+[ext_resource type="PackedScene" path="res://world/school_moped.tscn" id="16_moped"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.29, 0.5, 0.78, 1)
@@ -29,19 +41,45 @@ sky_material = SubResource("SkyMat")
 process_mode = 2
 radiance_size = 2
 
+[sub_resource type="Gradient" id="GradeCurve"]
+interpolation_mode = 2
+offsets = PackedFloat32Array(0, 0.25, 0.5, 0.75, 1)
+colors = PackedColorArray(0.008, 0.014, 0.022, 1, 0.236, 0.25, 0.264, 1, 0.503, 0.5, 0.49, 1, 0.765, 0.752, 0.715, 1, 1, 0.985, 0.945, 1)
+
+[sub_resource type="GradientTexture1D" id="Grade"]
+gradient = SubResource("GradeCurve")
+width = 1024
+use_hdr = true
+
 [sub_resource type="Environment" id="Env"]
 background_mode = 2
 sky = SubResource("Sky")
 ambient_light_source = 3
-ambient_light_energy = 0.9
-tonemap_mode = 2
-tonemap_exposure = 1.0
+ambient_light_energy = 0.5
+tonemap_mode = 4
+tonemap_exposure = 1.22
+tonemap_agx_contrast = 1.35
 ssao_enabled = true
-ssao_radius = 1.2
+ssao_radius = 1.0
+ssao_intensity = 2.0
+ssao_power = 1.5
+ssao_detail = 0.0
+ssao_light_affect = 0.1
+glow_enabled = true
+glow_intensity = 0.35
+glow_bloom = 0.0
+glow_blend_mode = 1
+glow_hdr_threshold = 1.3
 fog_enabled = true
 fog_light_color = Color(0.74, 0.81, 0.87, 1)
-fog_density = 0.0004
+fog_density = 0.0011
+fog_aerial_perspective = 0.3
+fog_sun_scatter = 0.12
 fog_sky_affect = 0.0
+adjustment_enabled = true
+adjustment_contrast = 1.06
+adjustment_saturation = 1.05
+adjustment_color_correction = SubResource("Grade")
 
 [sub_resource type="Terrain3DMaterial" id="TerrainMat"]
 world_background = 0
@@ -55,8 +93,16 @@ environment = SubResource("Env")
 [node name="Sun" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-46, -125, 0)
 light_color = Color(1, 0.96, 0.88, 1)
+light_angular_distance = 0.0
 shadow_enabled = true
-directional_shadow_max_distance = 150.0
+shadow_bias = 0.06
+shadow_normal_bias = 1.5
+shadow_blur = 1.2
+directional_shadow_mode = 1
+directional_shadow_split_1 = 0.2
+directional_shadow_blend_splits = false
+directional_shadow_fade_start = 0.85
+directional_shadow_max_distance = 120.0
 
 [node name="DayCycle" type="Node" parent="." node_paths=PackedStringArray("sun", "world")]
 script = ExtResource("12_day")
@@ -69,9 +115,15 @@ data_directory = "res://world/terrain"
 material = SubResource("TerrainMat")
 assets = ExtResource("3_assets")
 
+[node name="SchoolPlaque" parent="." instance=ExtResource("15_plaque")]
+position = Vector3(407.2, 14.266, 278.17)
+rotation = Vector3(0, -1.2501, 0)
+
 [node name="StreetKurkchi" parent="." instance=ExtResource("4_street")]
 
 [node name="SchoolPlayground" parent="." instance=ExtResource("8_playground")]
+
+[node name="SchoolSport" parent="." instance=ExtResource("14_sport")]
 
 [node name="SchoolRoad" parent="." instance=ExtResource("10_road")]
 
@@ -82,15 +134,21 @@ time = NodePath("../DayCycle")
 
 [node name="SchoolToilet" parent="." instance=ExtResource("12_toilet")]
 
+[node name="SchoolMoped" parent="." instance=ExtResource("16_moped")]
+
+[node name="StadiumStrip" parent="." instance=ExtResource("14_strip")]
+
 [node name="FootballPitch" parent="." instance=ExtResource("10_pitch")]
 
+[node name="Stadium" parent="." instance=ExtResource("14_stadium")]
+
 [node name="Player" parent="." node_paths=PackedStringArray("terrain") instance=ExtResource("5_player")]
-position = Vector3(352, 15, 296)
+position = Vector3(360.3, 14.8, 293.3)
 rotation = Vector3(0, -1.25, 0)
 terrain = NodePath("../Terrain3D")
 
 [node name="Car2103" parent="." node_paths=PackedStringArray("terrain", "player") instance=ExtResource("7_car")]
-position = Vector3(354, 13.9, 306.7)
+position = Vector3(359.5, 13.9, 304.9)
 rotation = Vector3(0, -2.806, 0)
 terrain = NodePath("../Terrain3D")
 player = NodePath("../Player")
@@ -122,3 +180,31 @@ offset_top = 20.0
 theme_override_constants/outline_size = 6
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 22
+
+[node name="StreetNight" type="Node" parent="."]
+script = ExtResource("17_night")
+
+[node name="SchoolBell" type="AudioStreamPlayer3D" parent="."]
+position = Vector3(384.7, 19.8, 285.1)
+unit_size = 27.0
+max_distance = 175.0
+max_db = -3.0
+volume_db = -3.0
+script = ExtResource("18_bell")
+
+[node name="SchoolMarket" type="Node3D" parent="."]
+position = Vector3(348, 13.5, 297)
+rotation = Vector3(0, -1.25, 0)
+script = ExtResource("19_market")
+
+[node name="OpenLot" parent="." node_paths=PackedStringArray("street") instance=ExtResource("20_lot")]
+street = NodePath("../StreetKurkchi")
+
+[node name="Sparta" parent="." node_paths=PackedStringArray("street") instance=ExtResource("21_sparta")]
+position = Vector3(324.75, 13.56, 375.63)
+rotation = Vector3(0, 0.2443, 0)
+street = NodePath("../StreetKurkchi")
+
+[node name="SchoolLights" parent="." instance=ExtResource("22_school_lights")]
+position = Vector3(407.2, 14.266, 278.17)
+rotation = Vector3(0, -1.2501, 0)

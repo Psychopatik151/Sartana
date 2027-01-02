@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Текстуры футбольной площадки у школы №8 -> assets/textures/{turf,turf_n,mesh_welded,goal_net}.png.
+"""Текстуры футбольной площадки у школы №8 -> assets/textures/{turf,turf_n,mesh_welded,goal_net,goal_net_old}.png.
 
 Запуск из корня проекта: python tools/models/make_pitch_textures.py   (нужны numpy pillow)
 Цвет газона и разметки задан в assets/materials/turf.tres, цвет сетки в самой текстуре.
@@ -59,3 +59,6 @@ def wires(name, alpha, rgb):
 wires("mesh_welded", np.maximum(near(U, 20, .0065), near(V, 5, .008)), (30, 54, 42))
 # Сетка ворот: ромбы 10 см, плитка 0,5 м
 wires("goal_net", np.maximum(near(U + V, 5, .014), near(U - V, 5, .014)), (232, 232, 226))
+# Старая толстая сетка больших ворот: нитки местами разлохмачены, плитка 0,5 м
+fray = .8 + .25 * np.sin(2 * np.pi * (3 * U + 2 * V)) * np.sin(2 * np.pi * (5 * V - U))
+wires("goal_net_old", np.maximum(near(U + V, 4, .03 * fray), near(U - V, 4, .03 * fray)), (226, 222, 205))

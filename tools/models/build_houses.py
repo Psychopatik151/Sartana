@@ -20,7 +20,7 @@ MUSEUM = 'w956564021'
 FAR_ORIGIN = (350.0, 250.0)
 PAL = dict(plaster_white='d9d6cc', plaster_cream='d8c9a3', plaster_yellow='d3b268', plaster_blue='9fb6c4',
     plaster_green='a9bd9b', plaster_pink='d3a899', brick_red='93503d', brick_white='c4beb0', plinth_grey='85827c',
-    concrete='9b9890', brick_cream='cfc1a3', slate='8b8c88', roof_metal_red='84392f', roof_metal_green='3f5f4a', roof_metal_brown='5b4034',
+    concrete='9b9890', brick_cream='cfc1a3', slate='8b8c88', museum_wall='8a6d45', museum_roof='4f1a1e', museum_metal='4f1a1e', museum_plinth='7d5348', sign_blue='1c5a94', paving='c9bfb5', roof_metal_red='84392f', roof_metal_green='3f5f4a', roof_metal_brown='5b4034',
     roof_bitumen='47464a', wood_dark='56402f', wood_light='a5835a', wood_green='4f7357', wood_blue='4c7796',
     paint_white='ecebe6', paint_blue='3f74a3', paint_green='48785a', metal_grey='8d9194', metal_dark='3a3d40',
     metal_blue='35597f', metal_green='39604a', metal_brown='5b4234', glass='26323a')
@@ -533,27 +533,49 @@ def outbuilding(s, m, c):
 
 
 def museum(s, m, c):
-    """Музей: 2 этажа, светлый кирпич, шиферная вальма и белые окна по фото; вход и вывеска условные."""
-    f, h1 = .6, 3.4; top = f + 2 * h1 + .1; wall = 'brick_cream'; tr = 'brick_cream'; e = s.street; u = e.L / 2; st = dict(kind='2', sill='metal_grey')
-    dw = 1.7; door(m, e, u, dw, f, 2.15, wall, 'wood_dark', transom=.45, double=True); steps(m, c, e, u, 3.6, f, 1.9)
-    canopy(m, e, u - 1.9, u + 1.9, f + 2.95, 1.9, .15, 'roof_metal_brown', .2, 'paint_white')
-    for q in (-1.6, 1.6): post(m, c, e, u + q, 1.65, f - .02, f + 2.63, 'paint_white', .22)
-    sb = 3.6; sh = f + 3.52   # вывеска между этажами, над козырьком
-    e.box(m, 'metal_dark', u - sb, u + sb, 0, .06, sh - .44, sh + .44, 'k'); frame(m, e, 'metal_grey', u - sb, u + sb, sh - .44, sh + .44, .075, .035, .015)
-    text(m, e, u, sh + .17, .07, 'Музей історії та етнографії', .36); text(m, e, u, sh - .2, .07, "греків Приазов'я", .36)
-    for g in s.es:
-        n = max(1, round((g.L - .8) / 2.75))
-        for i in range(n):
-            x = .4 + (g.L - .8) * (i + .5) / n
-            if g is not e or abs(x - u) > 2.3: window(m, g, x, 1.25, f + .85, 1.7, wall, st)
-            window(m, g, x, 1.25, f + h1 + 1.0, 1.55, wall, st)
-        g.box(m, tr, 0, g.L, 0, .05, f + h1 - .09, f + h1 + .06, 'klr') if g is not e else [g.box(m, tr, a, b, 0, .05, f + h1 - .09, f + h1 + .06, 'k') for a, b in ((0, u - sb), (u + sb, g.L))]
-        g.box(m, tr, 0, g.L, 0, .09, top - .28, top, 'klrt')
-    for i, g in enumerate(s.es):
-        q = s.es[i - 1]
-        if q.t[0] * g.t[1] - q.t[1] * g.t[0] > 0: g.box(m, tr, 0, .45, 0, .1, f, top, 'klt'); q.box(m, tr, q.L - .45, q.L + .1, 0, .1, f, top, 'kt')
-    roof = Roof(s.Q, .5, .4, top, 'hip', .18); plinth(m, s.Q, f); walls(m, s.es, wall, f, roof); roof.build(m, 'slate', 'paint_white', 'paint_white')
-    body_col(c, s.Q, top); return e.P(u, 3.4, 0)
+    """Музей по фото с воздуха: слева один этаж с козырьком над входом, справа два под вальмой со слуховым окном.
+    Контур из OSM. Цвета со слов жителя: тёмно-бордовая крыша, тёмно-песочные пошарпанные стены. Сзади и надпись условно."""
+    f = .36; base = .72; wall = 'museum_wall'; rm = 'museum_roof'; Y = -6.26; W = -.39; st = dict(kind='lite', n=3, sill='paint_white'); st2 = dict(st, n=2)
+    A = [(-12.25, Y), (W, Y), (W, 1.77), (-12.25, 1.77)]; B = [(W, Y), (12.25, Y), (12.25, 6.26), (5.49, 6.26), (5.49, 3.66), (W, 3.66)]
+    ea, eb = ([E(q[i], q[(i + 1) % len(q)]) for i in range(len(q))] for q in (A, B)); hide = ea.pop(1); ta, tb = 4.35, 6.55
+    ra, rb = Roof(A, .3, .15, ta, 'mono', .12), Roof(B, .45, .45, tb, 'hip', .16)
+    # вход: крыльцо, решётки по бокам, козырёк
+    e = ea[0]; u = 5.1; dw = 1.15; door(m, e, u, dw, f, 2.1, wall, 'wood_dark', transom=.3); steps(m, c, e, u, 2.1, f, 1.25)
+    canopy(m, e, u - 1.1, u + 1.1, f + 2.95, 1.4, .4, rm, .08, 'paint_white')
+    for q in (-1, 1):
+        x = u + q * .98
+        post(m, c, e, x, 1.2, f - .02, f + 2.52, 'metal_dark', .06)
+        for h in (f + .1, f + .95, f + 2.3): e.box(m, 'metal_dark', x - .015, x + .015, .0, 1.2, h, h + .03, 'k')
+        for i in range(1, 9): e.box(m, 'metal_dark', x - .01, x + .01, .13 * i, .13 * i + .02, f - .02, f + 2.32, 'kb')
+        e.box(c, 'c', x - .03, x + .03, 0, 1.2, f, f + 1.1, '')
+    for x in (3.0, 9.6): window(m, e, x, 1.7, 1.5, 1.5, wall, st)
+    for x in (2.2, 6.0, 9.6): window(m, ea[1], x, 1.4, 1.5, 1.5, wall, st2)
+    e = eb[0]
+    for x in (3.0, 6.6, 10.2): window(m, e, x, 1.7, 4.5, 1.4, wall, st)
+    for x in (3.3, 10.3): window(m, e, x, 1.7, 1.4, 1.5, wall, st)
+    for x in (3.0, 7.2): window(m, eb[1], x, 1.2, 1.4, 1.5, wall, st2)
+    for g, xs in ((eb[2], (3.4,)), (eb[4], (3.0,))):
+        for x in xs: window(m, g, x, 1.7, 4.5, 1.4, wall, st); window(m, g, x, 1.7, 1.4, 1.5, wall, st)
+    e.box(m, 'sign_blue', .45, 2.15, 0, .04, 2.95, 4.15, 'k')
+    for i, t in enumerate(('МУЗЕЙ', 'історії та', 'етнографії', "греків Приазов'я")): text(m, e, 1.3, 3.9 - .23 * i - .04 * (i > 0), .045, t, .3 if i == 0 else .17)
+    e.box(m, 'concrete', 8.55, 9.25, .25, .8, -.3, .5, 'b'); e.box(c, 'c', 8.55, 9.25, .25, .8, -.3, .5, '')   # вазон у стены
+    for g in ea + eb:   # цоколь, у двери с разрывом
+        cut = [(0, 5.1 - dw / 2), (5.1 + dw / 2, g.L)] if g is ea[0] else [(-.05, g.L + .05)] if g is eb[1] else [(0, g.L)]
+        for a, b in cut: g.box(m, 'museum_plinth', a, b, 0, .05, -1, base, 'kb')
+    walls(m, ea, wall, f, ra); walls(m, eb, wall, f, rb)
+    for x, t in ((.1, tb), (12.45, tb)): e.box(m, 'metal_grey', x, x + .1, .03, .13, .15, t - .1, 'kb')   # водосточные трубы
+    ra.build(m, 'museum_metal', 'paint_white', 'paint_white'); rb.build(m, rm, 'paint_white', 'paint_white')
+    # слуховое окно на правом скате: фронтон смотрит на восток
+    x1, y0 = 10.6, -1.0; h = rb.at((x1, y0)); k = rb.at((x1 - 1, y0)) - h; d = 1.0; r = .75; x0 = x1 - r / k
+    m.face('wood_dark', [(x1, y0 - d, h - .02), (x1, y0 + d, h - .02), (x1, y0, h + r)], [(-d, 0), (d, 0), (0, r)])
+    o = .15; L = [(x1 + o, y0 - d, h + .02), (x1 + o, y0, h + r + .02), (x0, y0, h + r + .02)]; R = [(x1 + o, y0 + d, h + .02), L[2], L[1]]
+    for q in (L, R): m.face(rm, q, [(p[0], p[1] * 1.2) for p in q]); m.face(rm, q[::-1], [(p[0], p[1] * 1.2) for p in q[::-1]])
+    # плитка вдоль фасада до клумб, по уклону улицы
+    g = lambda x, z, d=0: (x, -z, -.0025 * x + (.05 if z < 7 else .03) + d); q = [(-12.2, 8.72), (12.2, 8.72), (12.2, 6.26), (-12.2, 6.26)]
+    for t, n in ((m, 'paving'), (c, 'c')):
+        t.face(n, [g(*p) for p in q], q); t.face(n, [g(*q[0], -.6), g(*q[1], -.6), g(*q[1]), g(*q[0])], [(q[0][0], -.6), (q[1][0], -.6), (q[1][0], 0), (q[0][0], 0)])
+        for i, j in ((1, 2), (3, 0)): t.face(n, [g(*q[i], -.6), g(*q[j], -.6), g(*q[j]), g(*q[i])], [(q[i][1], -.6), (q[j][1], -.6), (q[j][1], 0), (q[i][1], 0)])
+    body_col(c, A, ta); body_col(c, B, tb); return 0, -9.66, 0   # сюда подходит дорожка от тротуара
 
 
 def public(s, m, c):

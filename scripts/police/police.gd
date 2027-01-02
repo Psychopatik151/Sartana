@@ -42,7 +42,8 @@ const HEAD_START := 1.5  # с форы у беглеца
 const DRIVE_LIMIT := 150.0  # с, застрявшая в пути машина уезжает
 const LEAVE_LIMIT := 90.0
 const HIDE_DISTANCE := 130.0  # м, дальше машину можно убрать
-const SAY_TIME := 4.0
+const TURN_TIME := 0.6  # с, за сколько герой поворачивается к полицейскому
+const TURN_SIDE := 0.35  # рад, камера чуть сбоку, чтобы герой не закрывал собеседника
 const DOORS: Array[Vector3] = [Vector3(1.35, 0.0, 0.3), Vector3(-1.35, 0.0, 0.3)]  # слева водитель
 
 var state := State.QUIET
@@ -67,6 +68,8 @@ var _held: Node3D  # кого держит разговор: герой, маш�
 var _choices: Array[StringName] = []
 var _lawful := false  # уболтать не вышло или догнали: взятку больше не берут
 var _ran := false
+var _turn_from := Vector3.ZERO
+var _turn_done := 0.0
 
 @onready var _panel: PolicePanel = $Panel
 
@@ -127,7 +130,7 @@ func _physics_process(delta: float) -> void:
 		State.SEARCH:
 			_search()
 		State.TALK:
-			_talk()
+			_talk(delta)
 		State.CHASE:
 			_chase()
 		State.LEAVE:
@@ -251,13 +254,15 @@ func _start_talk() -> void:
 	state = State.TALK
 	_held = _hero()
 	_held.set("active", false)
+	_turn_from = -get_viewport().get_camera_3d().global_basis.z
+	_turn_done = 0.0
 	set_process_input(true)
 	get_tree().call_group(&"fists", &"stop_fight")
 	_officers[0].stand(true)
 	if _ran:
 		_ask("Набегался? Теперь только по закону.")
 	else:
-		_ask("Добрый день, патрульная полиция. На вас тут пол-улицы жалуется. Что делать будем?")
+		_ask("Здравствуйте, патрульная полиция. На вас тут пол-улицы жалуется. Что делать будем?")
 
 
 func _ask(line: String) -> void:
@@ -321,13 +326,19 @@ func _choose(choice: StringName) -> void:
 			_timer = chase_time
 
 
-func _talk() -> void:
+func _talk(delta: float) -> void:
 	if not is_instance_valid(_held):
 		_leave(&"gone")
 		return
 	_held.set("active", false)  # телефон или полёт могли вернуть управление
 	_officers[0].watch(_eyes(_held))
 	_officers[1].watch(_eyes(_held))
+	if _held == player and _turn_done < 1.0:
+		_turn_done = minf(_turn_done + delta / TURN_TIME, 1.0)
+		var to := (_officers[0].global_position - player.global_position).rotated(Vector3.UP, TURN_SIDE)
+		var from := atan2(_turn_from.x, _turn_from.z)
+		var angle := lerp_angle(from, atan2(to.x, to.z), smoothstep(0.0, 1.0, _turn_done))
+		player.look_along(Vector3(sin(angle), 0.0, cos(angle)))
 
 
 func _part(line: String, outcome: StringName) -> void:
