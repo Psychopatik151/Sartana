@@ -80,6 +80,21 @@ static func read() -> Dictionary:
 	return {}
 
 
+## Место для записи: высота считается от рельефа. Если рельеф потом поправят, никто не окажется под землёй.
+static func lower(at: Transform3D, terrain: Terrain3D) -> Transform3D:
+	return at.translated(Vector3.DOWN * _ground(at.origin, terrain))
+
+
+## Обратно: место из сохранения на нынешнем рельефе.
+static func lift(at: Transform3D, terrain: Terrain3D) -> Transform3D:
+	return at.translated(Vector3.UP * _ground(at.origin, terrain))
+
+
+static func _ground(at: Vector3, terrain: Terrain3D) -> float:
+	var height := terrain.data.get_height(at) if terrain else 0.0
+	return 0.0 if is_nan(height) else height
+
+
 ## Строка для меню: день, время и деньги героя.
 func _about() -> String:
 	var day := get_tree().get_first_node_in_group(&"day_cycle") as DayCycle

@@ -140,11 +140,12 @@ func save_key() -> String:
 
 
 func save_state() -> Dictionary:
-	return {"place": global_position, "look": _pivot.rotation, "facing": _model.rotation.y, "zoom": _zoom}
+	return {"place": SaveGame.lower(global_transform, terrain), "look": _pivot.rotation, "facing": _model.rotation.y, "zoom": _zoom}
 
 
 func load_state(state: Dictionary) -> void:
-	global_position = state.get("place", global_position)
+	if state.has("place"):
+		global_position = SaveGame.lift(state.place, terrain).origin + Vector3.UP * 0.05
 	_previous_position = global_position
 	velocity = Vector3.ZERO
 	_pivot.rotation = state.get("look", _pivot.rotation)

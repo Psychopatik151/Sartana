@@ -86,11 +86,11 @@ func save_state() -> Dictionary:
 	for car in _cars:
 		if car.pilot:
 			continue  # житель ездит сам, его место хранить незачем
-		cars[String(car.name)] = {"place": car.global_transform, "available": car.available}
+		cars[String(car.name)] = {"place": SaveGame.lower(car.global_transform, terrain), "available": car.available}
 	var bikes := {}
 	for bike in _bikes:
 		if bike.own or bike.occupied or bike.global_position.distance_to(bike.home.origin) > 1.0:
-			bikes[String(bike.name)] = bike.global_transform
+			bikes[String(bike.name)] = SaveGame.lower(bike.global_transform, terrain)
 	var now := ridden()
 	return {"cars": cars, "bikes": bikes, "ridden": String(now.name) if now else ""}
 
@@ -102,11 +102,12 @@ func load_state(state: Dictionary) -> void:
 		if not car.pilot and cars.has(String(car.name)):
 			var saved: Dictionary = cars[String(car.name)]
 			car.available = saved.get("available", car.available)
-			car.restore(saved.get("place", car.global_transform), was_ridden == String(car.name))
+			car.restore(SaveGame.lift(saved.place, terrain) if saved.has("place") else car.global_transform,
+					was_ridden == String(car.name))
 	var bikes: Dictionary = state.get("bikes", {})
 	for bike in _bikes:
 		if bikes.has(String(bike.name)):
-			bike.put(bikes[String(bike.name)])
+			bike.put(SaveGame.lift(bikes[String(bike.name)], terrain))
 		if was_ridden == String(bike.name):
 			bike.mount()
 
