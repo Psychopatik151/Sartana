@@ -20,6 +20,7 @@ text = "Здрасьте!
 [node name="Turquoise" instance=ExtResource("1")]
 height = 1.42
 dialogue = SubResource("dialogue")
+temper = 2
 walk_stride = 1.41
 head_scale = 1.10
 hit_speed = inf
