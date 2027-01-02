@@ -4,7 +4,7 @@ extends AnimatableBody3D
 ## Если машина всё же сбила, падает, лежит и встаёт. Драка описана в NpcBrawl.
 ## Лицо смотрит по +Z. Всеми управляет NpcCrowd.
 
-enum State { WALK, BUSY, DODGE, CHAT, FIGHT, FLEE, FALL, LIE, RISE }
+enum State { WALK, BUSY, DODGE, CHAT, SHOCK, FIGHT, FLEE, FALL, LIE, RISE }
 ## Смелый даёт сдачи, робкий убегает. Детей и стариков герой не бьёт: дети убегают, старики ругаются.
 ## Спокойного драка не касается.
 enum Temper { BRAVE, TIMID, CHILD, ELDER, CALM }
@@ -210,6 +210,8 @@ func _physics_process(delta: float) -> void:
 			_chat(delta)
 		State.FIGHT, State.FLEE:
 			brawl.step(delta)
+		State.SHOCK:
+			_shock(delta)
 		State.FALL:
 			_fall(delta)
 		State.LIE:
@@ -552,8 +554,49 @@ func say(line: String, time: float) -> void:
 
 
 func hush() -> void:
-	if _bubble:
+	if _bubble and state != State.SHOCK:  # соседи по разговору не обрывают возмущение
 		_bubble.hide()
+
+
+# --- возмущение ---
+
+## Детей и школьников машина не сбивает, так они и отличаются от взрослых.
+func is_adult() -> bool:
+	return is_finite(hit_speed)
+
+
+func can_react() -> bool:
+	return tier == 0 and state <= State.BUSY
+
+
+## Видит ли точку at: она не за спиной и не за стеной.
+func sees(at: Vector3) -> bool:
+	if at == Vector3.INF:
+		return false
+	var eyes := global_position + Vector3.UP * height * 0.93
+	var to := at - eyes
+	var flat := Vector2(to.x, to.z)
+	if flat.length() > 3.0 and flat.normalized().dot(Vector2(sin(_facing), cos(_facing))) < -0.2:
+		return false
+	var ray := PhysicsRayQueryParameters3D.create(eyes, at, 1, crowd.bodies)
+	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+
+## Бросает дела, смотрит на героя и говорит ему line.
+func react(line: String, time: float) -> void:
+	_partner = null
+	state = State.SHOCK
+	_pace = 0.0
+	_timer = time
+	_play(_chat_clip())
+	_show_bubble(line)
+
+
+func _shock(delta: float) -> void:
+	_chat(delta)
+	if _timer <= 0.0:
+		_resume()
+		hush()
 
 
 # --- машины ---
@@ -591,8 +634,8 @@ func _start_dodge(miss: Vector2, ahead: Vector2, clear: float) -> void:
 		if not _is_open(away, need):
 			return
 	_partner = null
-	hush()
 	state = State.DODGE
+	hush()
 	_goal = Vector2(global_position.x, global_position.z) + away * need
 	_timer = 1.2
 	_play(walk_clip, 0.1)
@@ -616,9 +659,9 @@ func _dodge(delta: float) -> void:
 func _knock_down(motion: Vector2) -> void:
 	collision_layer = 0  # машина не врезается в человека, как в столб
 	_partner = null
-	hush()
 	_head.target = Vector3.INF
 	state = State.FALL
+	hush()
 	slide = motion.limit_length(9.0) * 0.55
 	_facing = atan2(-motion.x, -motion.y) if falls_back else atan2(motion.x, motion.y)
 	rotation.y = _facing
@@ -736,7 +779,10 @@ func head_bone() -> Skeleton3D:
 func _watch_player() -> void:
 	var target := Vector3.INF
 	var to := crowd.player_head - global_position
-	if crowd.player_head != Vector3.INF and Vector2(to.x, to.z).length() < 4.5:
+	var near := 4.5 if state != State.SHOCK else INF
+	if crowd.kids_look_away and not is_adult():
+		near = 0.0
+	if crowd.player_head != Vector3.INF and Vector2(to.x, to.z).length() < near:
 		target = crowd.player_head
 	elif _partner:
 		target = _partner.global_position + Vector3.UP * (1.15 if _partner.seated else _partner.height * 0.93)

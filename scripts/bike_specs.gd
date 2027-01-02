@@ -11,4 +11,5 @@ extends Resource
 @export var braking := 5.5  # м/с²
 @export_range(10.0, 70.0) var steer_angle := 52.0  # градусы на малой скорости
 @export var cornering := 5.0  # м/с² вбок в повороте, больше: поворачивает круче и сильнее наклоняется
+@export_range(0.0, 1.0) var wet_grip := 0.6  # сколько тормоза и поворота остаётся на мокрой дороге
 @export_range(0.0, 1.0) var rider_lean := 0.62  # рад, насколько седок наклонён к рулю

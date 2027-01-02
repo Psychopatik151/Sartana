@@ -9,7 +9,6 @@ const IMPACT := 4.0  # м/с, настолько скорость падает �
 const NOISE: Array[String] = ["Дорога", "Опора", "Щебень", "Газон", "Бордюр", "Дорожка", "Трава"]  # о землю не врезаются
 const LOUD := 100.0 / 3.6
 
-var _crowd: NpcCrowd
 var _states := {}  # Npc: что делал в прошлый раз
 var _bikes := {}  # Bike: лежал ли
 var _speeds := {}  # машина: скорость в прошлом шаге
@@ -20,20 +19,12 @@ var _upside := 0.0
 
 func _ready() -> void:
 	process_physics_priority = 1  # после прохожих: к этому времени они уже упали
-	_start.call_deferred()
-
-
-func _start() -> void:
-	for node in get_parent().get_parent().find_children("*", "NpcCrowd", true, false):
-		_crowd = node
 
 
 func _physics_process(delta: float) -> void:
-	if not _crowd:
-		return
-	for vehicle in _crowd.cars:
-		_watch_car(vehicle.body, delta)
-	for npc in _crowd.people:
+	for car in network.cars():
+		_watch_car(car, delta)
+	for npc in network.people():
 		var was: int = _states.get(npc, npc.state)
 		_states[npc] = npc.state
 		if npc.state == was:
@@ -60,11 +51,11 @@ func _report(kind: StringName, node: Node3D) -> void:
 func _nearest_car(place: Vector3) -> VehicleBody3D:
 	var found: VehicleBody3D
 	var best := 12.0
-	for vehicle in _crowd.cars:
-		var distance := vehicle.body.global_position.distance_to(place)
+	for car in network.cars():
+		var distance := car.global_position.distance_to(place)
 		if distance < best:
 			best = distance
-			found = vehicle.body
+			found = car
 	return found
 
 

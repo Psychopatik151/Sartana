@@ -39,7 +39,6 @@ var health := 100.0
 var downed := false
 var blocking := false
 
-var _crowd: NpcCrowd
 var _hud := FightHud.new()
 var _clock := 0.0
 var _free_at := 0.0  # когда можно бить снова
@@ -172,7 +171,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_here() or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if not is_here() or _player.frozen or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return  # первый щелчок только возвращает мышь
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_LEFT:
@@ -282,17 +281,15 @@ func _land_punch() -> void:
 
 
 func can_hit(npc: Npc) -> bool:
-	return npc.tier == 0 and npc.is_around() and npc.state < Npc.State.FALL and npc.temper != Npc.Temper.CALM
+	return npc.tier == 0 and npc.is_visible_in_tree() and npc.is_around() and npc.state < Npc.State.FALL and npc.temper != Npc.Temper.CALM
 
 
 ## Ближайший житель перед героем. Смотрит туда, куда камера, или туда, куда идёт герой.
 func _find_target() -> Npc:
-	if not _find_crowd():
-		return null
 	var ahead := _flat(_player.velocity) if _player.velocity.length() > 1.0 else _flat(-_camera.global_basis.z)
 	var best := INF
 	var found: Npc
-	for npc in _crowd.people:
+	for npc in _people():
 		if not can_hit(npc):
 			continue
 		var to := npc.global_position - _player.global_position
@@ -309,10 +306,12 @@ func _find_target() -> Npc:
 	return found
 
 
-func _find_crowd() -> bool:
-	if not is_instance_valid(_crowd):
-		_crowd = get_tree().get_first_node_in_group(&"crowd")
-	return _crowd != null
+## Жители всех групп: дневных и ночных.
+func _people() -> Array[Npc]:
+	var all: Array[Npc] = []
+	for crowd: NpcCrowd in get_tree().get_nodes_in_group(&"crowd"):
+		all.append_array(crowd.people)
+	return all
 
 
 func _refuse(npc: Npc) -> void:
@@ -392,7 +391,7 @@ func _report(kind: StringName, npc: Npc) -> void:
 func _scare_kids() -> void:
 	if not _target:
 		return
-	for npc in _crowd.people:
+	for npc in _people():
 		if npc.temper == Npc.Temper.CHILD and not npc.seated and npc.tier == 0 and npc.is_around() and npc.state <= Npc.State.BUSY \
 				and npc.global_position.distance_to(_player.global_position) < WITNESS * 0.7:
 			if not npc.brawl:
@@ -402,7 +401,7 @@ func _scare_kids() -> void:
 
 ## Кто-нибудь из взрослых рядом возмущается.
 func _call_witness(rival: Npc) -> void:
-	var near := _crowd.people.filter(func(npc: Npc) -> bool:
+	var near := _people().filter(func(npc: Npc) -> bool:
 		return npc != rival and npc.temper != Npc.Temper.CHILD and npc.tier == 0 and npc.state <= Npc.State.BUSY \
 				and npc.global_position.distance_to(_player.global_position) < WITNESS)
 	if not near.is_empty():
