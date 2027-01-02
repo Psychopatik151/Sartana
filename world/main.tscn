@@ -30,6 +30,8 @@
 [ext_resource type="PackedScene" path="res://world/school_lights.tscn" id="22_school_lights"]
 [ext_resource type="PackedScene" path="res://world/school_moped.tscn" id="16_moped"]
 
+[ext_resource type="PackedScene" path="res://scenes/phone.tscn" id="15_phone"]
+
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.29, 0.5, 0.78, 1)
 sky_horizon_color = Color(0.74, 0.81, 0.87, 1)
@@ -137,6 +139,8 @@ terrain = NodePath("../Terrain3D")
 [node name="NpcKurkchi" parent="." instance=ExtResource("8_npc")]
 
 [node name="TractorYard" parent="." instance=ExtResource("9_yard")]
+
+[node name="Phone" parent="." instance=ExtResource("15_phone")]
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
