@@ -12,7 +12,7 @@
 | Тон земли и травы у школы (`tools/street_tone.png`) | Снимки Sentinel-2 L2A за июль и август 2021 года, изменены: медиана четырёх дат | [Лицензия Copernicus Sentinel](https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice) |
 | Манекен и анимации (`assets/models/mannequin`) | [Universal Animation Library (Standard)](https://quaternius.itch.io/universal-animation-library), Quaternius | CC0 1.0 |
 | Музыка «Спарты» (`assets/audio/music`) | Сделана для этой игры скриптом `tools/audio/make_club_music.py`, чужих записей нет | |
-| Звуки (`assets/audio`) | 25 записей [Freesound](https://freesound.org) из набора [FSD50K](https://zenodo.org/records/4060432), изменены: вырезаны куски, убран шум, выровнена громкость, сделаны петли. Полный список в [audio_sources.csv](assets/audio/audio_sources.csv), авторы с обязательной подписью ниже | CC0 1.0 и CC BY 3.0 |
+| Звуки (`assets/audio`) | 31 запись [Freesound](https://freesound.org) из набора [FSD50K](https://zenodo.org/records/4060432), изменены: вырезаны куски, убран шум, выровнена громкость, сделаны петли. Полный список в [audio_sources.csv](assets/audio/audio_sources.csv), авторы с обязательной подписью ниже | CC0 1.0 и CC BY 3.0 |
 | Плагин Terrain3D 1.1.0 | Cory Petkovsek, Roope Palmroos и соавторы | MIT, текст в `addons/terrain_3d/LICENSE.txt` |
 
 Рельеф: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Организации, которые выпускают Copernicus DEM, не отвечают за использование этих данных.
@@ -33,5 +33,8 @@
 - [20170507_rooster.crowing.wav](https://freesound.org/s/392636/), dobroide
 - [Barking dog far away](https://freesound.org/s/433697/), dersuperanton
 - [20110503_clucking.01.wav](https://freesound.org/s/120583/), dobroide
+- [Rain_Pouring_03_LOOP.wav](https://freesound.org/s/18809/), Koops
+- [Rain-Heavy-Loopable.wav](https://freesound.org/s/334149/), svampen
+- [Thunder, Very Close, No Rain, B.wav](https://freesound.org/s/320049/), InspectorJ
 
 Эти подписи нужно показать и в самой игре, на экране «Авторы».

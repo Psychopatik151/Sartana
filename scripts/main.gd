@@ -22,6 +22,9 @@ var _labels := Node3D.new()
 var _transport: Transport = preload("res://world/transport.tscn").instantiate()
 var _minimap: Minimap = preload("res://scenes/minimap.tscn").instantiate()
 var _quality := GraphicsQuality.new()
+var _weather: Weather = preload("res://scenes/weather/weather.tscn").instantiate()
+var _lamps: VillageLamps = preload("res://world/village_lamps.tscn").instantiate()
+var _night_people: NightWalkers = preload("res://world/npc_night.tscn").instantiate()
 var _wallet: Wallet = preload("res://scenes/wallet.tscn").instantiate()
 
 @onready var _terrain: Terrain3D = $Terrain3D
@@ -42,6 +45,13 @@ func _ready() -> void:
 	add_child(_wallet)
 	_quality.day = _day
 	add_child(_quality)
+	_weather.day = _day
+	_weather.quality = _quality
+	add_child(_weather)
+	_lamps.terrain = _terrain
+	add_child(_lamps)
+	_night_people.day_crowd = $NpcKurkchi
+	add_child(_night_people)
 	DrawDistance.apply.call_deferred(self)  # после того, как все сцены расставят свои предметы
 	add_child(_labels)
 	for title: String in CONTROL_POINTS:

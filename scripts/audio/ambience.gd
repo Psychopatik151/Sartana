@@ -55,12 +55,14 @@ func _process(delta: float) -> void:
 	var day := 1.0
 	if time:
 		day = smoothstep(4.0, 5.5, time.hour) * (1.0 - smoothstep(20.5, 22.0, time.hour))
+	var weather := get_tree().get_first_node_in_group(&"weather") as Weather
+	var dry := 1.0 - weather.rain if weather else 1.0  # в ливень птицы и сверчки молчат
 	_time += delta
 	var gust := 0.55 + 0.45 * _noise.get_noise_1d(_time * 2.0)
 	var open := lerpf(1.0, 0.6, clampf(zone.x - zone.z, 0.0, 1.0))  # деревья шумят и внутри посёлка
 	_ease($Wind, wind_volume * gust * lerpf(1.3, open, near_ground), delta)
 	_ease($Hum, village_volume * zone.x * lerpf(0.3, 1.0, near_ground) * lerpf(0.3, 0.5, day), delta)
-	_ease($Crickets, birds_volume * lerpf(0.9, lerpf(0.5, 0.15, day), zone.x) * near_ground * lerpf(0.8, 0.5, day), delta)
+	_ease($Crickets, birds_volume * lerpf(0.9, lerpf(0.5, 0.15, day), zone.x) * near_ground * lerpf(0.8, 0.5, day) * dry, delta)
 	for i in VOICES.size():
 		_timers[i] -= delta
 		if _timers[i] > 0.0:
@@ -68,7 +70,7 @@ func _process(delta: float) -> void:
 		var voice: Dictionary = VOICES[i]
 		_timers[i] = randf_range(voice.pause[0], voice.pause[1])
 		var weight: float = voice.zones[0] * zone.x + voice.zones[1] * zone.y + voice.zones[2] * zone.z
-		if randf() < weight * near_ground * lerpf(voice.night, 1.0, day):
+		if randf() < weight * near_ground * dry * lerpf(voice.night, 1.0, day):
 			_call_out(voice, ear)
 
 

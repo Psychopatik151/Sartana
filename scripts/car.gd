@@ -52,6 +52,8 @@ var _inside := false
 var _zoom := 6.3
 var _cabin_look := Vector2.ZERO
 var _safe := Transform3D.IDENTITY
+var _grip := 1.0  # 1 сухая дорога, на мокрой меньше
+var _weather: Weather
 var _brake_light: StandardMaterial3D
 var _steering_rest := Basis.IDENTITY
 
@@ -89,6 +91,9 @@ func _ready() -> void:
 		_box = _box.merge(part) if _box.has_volume() else part
 	_smoke.assign([$SmokeL, $SmokeR])
 	_prepare_brake_light()
+	var lights := Headlights.new()
+	lights.setup(self, Vector3(0.0, 1.15, _box.end.z + 0.05))
+	add_child(lights)
 	_driver.visible = false
 	_driver.seat(load(player.get_node("Visual/Model").scene_file_path))
 	_hint.text = ""
@@ -163,6 +168,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _drive(gas: float, turn: float, handbrake: bool, speed: float, delta: float) -> void:
+	if not _weather:
+		_weather = get_tree().get_first_node_in_group(&"weather")
+	_grip = _weather.grip(specs.wet_grip) if _weather else 1.0
 	var braking := gas * speed < 0.0 and absf(speed) > 0.1
 	var force := 0.0
 	throttle = 0.0 if braking else absf(gas)
@@ -182,7 +190,7 @@ func _drive(gas: float, turn: float, handbrake: bool, speed: float, delta: float
 
 	var stop := 0.0
 	if braking or (is_zero_approx(gas) and absf(speed) < 1.0):  # на склоне без газа машина стоит
-		stop = specs.braking
+		stop = specs.braking * _grip
 	elif is_zero_approx(gas):
 		stop = ROLLING
 	var worst := 0.0
@@ -220,7 +228,7 @@ func _update_slide(gas: float, turn: float, handbrake: bool, speed: float, drift
 func _turn_wheels(turn: float, speed: float, drifting: float, delta: float) -> void:
 	var lock := deg_to_rad(specs.steer_angle)
 	var back := speed < 0.0  # задом рулят колёса, которые сзади по ходу: без запаса машину закрутит
-	var pull := specs.front_grip * GRAVITY * (0.4 if back else 1.0)
+	var pull := specs.front_grip * _grip * GRAVITY * (0.4 if back else 1.0)
 	var needed := atan(_wheelbase * pull / maxf(speed * speed, 1.0))
 	var limit := minf(lock, needed + (0.0 if back else deg_to_rad(specs.slip_angle)))
 	_steer = move_toward(_steer, clampf(drifting + turn * limit, -lock, lock), specs.steer_rate * delta)
@@ -249,7 +257,7 @@ func _tyre(wheel: VehicleWheel3D, rear: bool, force: float, stop: float, locked:
 	var grip := specs.front_grip
 	if rear:
 		grip = specs.rear_grip * lerpf(1.0, specs.drift_grip, _slide)
-	var most := share * GRAVITY * grip
+	var most := share * GRAVITY * grip * _grip
 
 	# вдоль: мотор или тормоз; тормоз не сильнее, чем нужно для остановки
 	var slope := Vector3.DOWN * GRAVITY * share

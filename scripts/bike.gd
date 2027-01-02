@@ -52,6 +52,7 @@ var _lean := 0.0
 var _crank := 0.0
 var _crank_before := 0.0
 var _safe := Transform3D.IDENTITY
+var _grip := 1.0  # 1 сухая дорога, на мокрой меньше
 var _rider: BikeRider
 var _camera: BikeCamera
 
@@ -233,6 +234,8 @@ func _physics_process(delta: float) -> void:
 			return
 		else:
 			gas = -1.0 if _speed > 0.0 else 0.0
+	var weather := get_tree().get_first_node_in_group(&"weather") as Weather
+	_grip = weather.grip(specs.wet_grip) if weather else 1.0
 	_pedal(gas, sprint, skid, delta)
 	_turn(turn, skid, delta)
 	_move(delta)
@@ -256,13 +259,13 @@ func _pedal(gas: float, sprint: bool, skid: bool, delta: float) -> void:
 		change += lerpf(minf(power / maxf(_speed, 1.0), specs.acceleration), specs.acceleration, spare * 0.5)
 	elif gas < 0.0:
 		if _speed > 0.2:
-			change -= specs.braking
+			change -= specs.braking * _grip
 		else:
 			change = (-1.2 - _speed) * 4.0  # пятится, отталкиваясь ногами
 	elif _speed < 0.0:
 		change = -_speed * 4.0  # назад сам не катится, герой держит ногой
 	if skid and _speed > 0.0:
-		change -= 4.0
+		change -= 4.0 * _grip
 	var hill := -GRAVITY * sin(_pitch) * specs.hill_effect if _speed >= 0.0 else 0.0
 	var before := _speed
 	_speed += (change + hill) * delta
@@ -276,7 +279,7 @@ func _pedal(gas: float, sprint: bool, skid: bool, delta: float) -> void:
 
 func _turn(turn: float, skid: bool, delta: float) -> void:
 	var lock := deg_to_rad(specs.steer_angle)
-	var limit := minf(lock, atan(WHEELBASE * specs.cornering / maxf(_speed * _speed, 0.5)))
+	var limit := minf(lock, atan(WHEELBASE * specs.cornering * _grip / maxf(_speed * _speed, 0.5)))
 	steer = move_toward(steer, turn * limit, lerpf(4.0, 1.2, clampf(absf(_speed) / 10.0, 0.0, 1.0)) * delta)
 	skidding = skid and _speed > 2.5 and _grounded
 	var spin := _speed * tan(steer) / WHEELBASE
@@ -289,7 +292,7 @@ func _turn(turn: float, skid: bool, delta: float) -> void:
 		var was := Vector2(_slip, _speed).rotated(yaw)
 		_speed = was.y
 		_slip = was.x
-	_slip *= exp(-(1.5 if skidding else 9.0) * delta)
+	_slip *= exp(-(1.5 * _grip if skidding else 9.0) * delta)
 	var lean := clampf(atan(_speed * spin / GRAVITY), -MAX_LEAN, MAX_LEAN)
 	var standing := 1.0 - clampf(absf(_speed) / 1.2, 0.0, 1.0)
 	foot_down = move_toward(foot_down, 1.0 if standing > 0.6 and not pedalling else 0.0, delta * 5.0)

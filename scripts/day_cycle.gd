@@ -41,7 +41,15 @@ const DAY_HAZE := 0.0011  # густота дымки днём: 100 м скры�
 const NIGHT_HAZE := 0.0004
 const NIGHT_SHADOWS := 0.6  # доля дальности теней под луной, дальше их не видно
 
+const STORM_TOP := Color(0.2, 0.225, 0.26)  # небо, затянутое тучами, днём
+const STORM_HORIZON := Color(0.42, 0.45, 0.48)
+const STORM_HAZE := 0.0042  # дождь скрывает даль
+const STORM_SUN := 0.12  # сколько солнца проходит сквозь тучи
+const FLASH_COLOR := Color(0.8, 0.87, 1.0)
+
 var days := 0  # сколько полуночей прошло с начала игры
+var overcast := 0.0  # 0 ясно, 1 грозовые тучи. Ставит weather.gd
+var flash := 0.0  # вспышка молнии, 1 самая яркая. Ставит weather.gd
 
 var sky_top_color := DAY_TOP
 var sky_horizon_color := DAY_HORIZON
@@ -74,6 +82,7 @@ uniform vec3 ground : source_color;
 uniform vec3 ivory : source_color;
 uniform float wind;
 uniform float glare = 1.0;
+uniform float storm = 0.0;
 void sky() {
 	vec3 d = EYEDIR;
 	vec3 sky_color = mix(horizon, zenith, pow(max(d.y,0.0),.48));
@@ -82,7 +91,7 @@ void sky() {
 		float billow = texture(clouds,p).r;
 		float detail = texture(clouds,p*3.5).r;
 		float field = billow*.82 + detail*.18;
-		float cover = smoothstep(.49,.65,field) * smoothstep(.015,.22,d.y);
+		float cover = smoothstep(mix(.49,.2,storm),mix(.65,.42,storm),field) * smoothstep(.015,.22,d.y);
 		float shade = smoothstep(.42,.66,texture(clouds,p+vec2(.01,.014)).r);
 		vec3 puff = mix(ivory, mix(ivory,zenith,.45),shade);
 		sky_color = mix(sky_color,puff,cover*.94);
@@ -102,9 +111,8 @@ void sky() {
 
 
 func _process(delta: float) -> void:
-	if day_minutes <= 0.0:
-		return
-	hour += delta * 24.0 / (day_minutes * 60.0)
+	if day_minutes > 0.0:
+		hour += delta * 24.0 / (day_minutes * 60.0)
 	while hour >= 24.0:
 		hour -= 24.0
 		days += 1
@@ -139,6 +147,11 @@ func hours_in(seconds: float) -> float:
 	return seconds * 24.0 / (day_minutes * 60.0) if day_minutes > 0.0 else seconds / 120.0
 
 
+## Насколько темно: 0 день, 1 ночь. По нему горят фонари за школой и фары.
+func darkness() -> float:
+	return smoothstep(20.5, 21.0, hour) if hour > 12.0 else 1.0 - smoothstep(5.5, 6.0, hour)
+
+
 ## Идёт ли сейчас время от часа from до часа to. Промежуток может переходить через полночь.
 func is_between(from: float, to: float) -> bool:
 	return hour >= from and hour < to if from <= to else hour >= from or hour < to
@@ -168,6 +181,10 @@ func _update_light() -> void:
 		height = -moon_angles.x
 		reach = NIGHT_SHADOWS
 		sun.rotation_degrees = Vector3(moon_angles.x, moon_angles.y, 0.0)
+	sun.light_energy *= lerpf(1.0, STORM_SUN, overcast)
+	if flash > 0.0:  # молния светит вместо солнца, отдельной лампы для неё нет
+		sun.light_color = sun.light_color.lerp(FLASH_COLOR, flash)
+		sun.light_energy += flash * 1.6
 	sun.directional_shadow_max_distance = shadow_distance * reach * lerpf(LOW_SHADOWS, 1.0, smoothstep(LOWEST, 42.0, height))
 
 
@@ -176,21 +193,25 @@ func _update_sky() -> void:
 	var day := smoothstep(-2.0, 14.0, height)
 	var night := smoothstep(0.0, -10.0, height)
 	var horizon := _mix(DAY_HORIZON, DUSK_HORIZON, NIGHT_HORIZON, day, night)
-	sky_top_color = _mix(DAY_TOP,DUSK_TOP,NIGHT_TOP,day,night)
+	# тучи днём серые, ночью почти чёрные
+	var gloom := lerpf(1.0, 0.13, night) * lerpf(0.6, 1.0, maxf(day, night))
+	horizon = horizon.lerp(STORM_HORIZON * gloom, overcast)
+	sky_top_color = _mix(DAY_TOP,DUSK_TOP,NIGHT_TOP,day,night).lerp(STORM_TOP * gloom, overcast)
 	sky_horizon_color = horizon
 	_sky.set_shader_parameter("zenith",sky_top_color)
 	_sky.set_shader_parameter("horizon",horizon)
 	_sky.set_shader_parameter("ground",_mix(DAY_GROUND,DAY_GROUND*.6,NIGHT_GROUND,day,night))
-	_sky.set_shader_parameter("ivory",_mix(Color("fff7e6"),Color("ffb28e"),Color("1b2339"),day,night))
+	_sky.set_shader_parameter("ivory",_mix(Color("fff7e6"),Color("ffb28e"),Color("1b2339"),day,night).lerp(STORM_HORIZON * gloom * 0.9, overcast))
+	_sky.set_shader_parameter("storm",overcast)
 	_sky.set_shader_parameter("wind",total_minutes()*.00136)
-	_sky.set_shader_parameter("glare",lerpf(DAY_GLARE,1.0,night))
-	_environment.fog_density = lerpf(DAY_HAZE, NIGHT_HAZE, night)
+	_sky.set_shader_parameter("glare",lerpf(lerpf(DAY_GLARE,1.0,night),1.0,overcast))
+	_environment.fog_density = lerpf(lerpf(DAY_HAZE, NIGHT_HAZE, night), STORM_HAZE, overcast)
 	_environment.fog_light_color = horizon
 	# днём половину рассеянного света задаёт голубой цвет, чтобы тени были холодными, а солнце тёплым.
 	# тёмное небо почти не светит, поэтому ночью остаётся только цвет
 	_environment.ambient_light_color = DAY_SHADE.lerp(NIGHT_LIGHT, night)
 	_environment.ambient_light_sky_contribution = 0.5 * (1.0 - night)
-	_environment.ambient_light_energy = lerpf(_day_ambient, night_ambient, night)
+	_environment.ambient_light_energy = lerpf(_day_ambient, night_ambient, night) * lerpf(1.0, 0.8, overcast)
 
 
 func _mix(by_day: Color, by_dusk: Color, by_night: Color, day: float, night: float) -> Color:
