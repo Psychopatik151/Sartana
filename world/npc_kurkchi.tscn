@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scripts/npc/npc_crowd.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/props/bench.glb" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/npc/sweeper.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/npc/cleaner_zina.tscn" id="zina"]
+[ext_resource type="PackedScene" path="res://scenes/npc/cleaner_luda.tscn" id="luda"]
 [ext_resource type="PackedScene" path="res://scenes/npc/olive.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/npc/wine.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/npc/black.tscn" id="6"]
@@ -50,10 +52,26 @@ point_count = 3
 [sub_resource type="Curve3D" id="sweep"]
 bake_interval = 0.5
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 358.745, 0, 281.09, 0, 0, 0, 0, 0, 0, 360.478, 0, 286.622, 0, 0, 0, 0, 0, 0, 362.685, 0, 293.107),
-"tilts": PackedFloat32Array(0, 0, 0)
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 358.7, 0, 281, 0, 0, 0, 0, 0, 0, 360.5, 0, 286.6, 0, 0, 0, 0, 0, 0, 362, 0, 292.6, 0, 0, 0, 0, 0, 0, 366, 0, 292.4, 0, 0, 0, 0, 0, 0, 374, 0, 289, 0, 0, 0, 0, 0, 0, 378, 0, 282, 0, 0, 0, 0, 0, 0, 378, 0, 272, 0, 0, 0, 0, 0, 0, 374, 0, 262, 0, 0, 0, 0, 0, 0, 373, 0, 252),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
 }
-point_count = 3
+point_count = 9
+
+[sub_resource type="Curve3D" id="sweep_north"]
+bake_interval = 0.5
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 400, 0, 238, 0, 0, 0, 0, 0, 0, 412, 0, 236, 0, 0, 0, 0, 0, 0, 424, 0, 232, 0, 0, 0, 0, 0, 0, 436, 0, 236, 0, 0, 0, 0, 0, 0, 438, 0, 246, 0, 0, 0, 0, 0, 0, 440, 0, 258, 0, 0, 0, 0, 0, 0, 440, 0, 270, 0, 0, 0, 0, 0, 0, 440, 0, 284),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 8
+
+[sub_resource type="Curve3D" id="sweep_south"]
+bake_interval = 0.5
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 380, 0, 299, 0, 0, 0, 0, 0, 0, 381, 0, 310, 0, 0, 0, 0, 0, 0, 384, 0, 318, 0, 0, 0, 0, 0, 0, 396, 0, 320, 0, 0, 0, 0, 0, 0, 410, 0, 318, 0, 0, 0, 0, 0, 0, 424, 0, 314, 0, 0, 0, 0, 0, 0, 436, 0, 308, 0, 0, 0, 0, 0, 0, 440, 0, 298),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 8
 
 [sub_resource type="Curve3D" id="stop"]
 bake_interval = 0.5
@@ -78,6 +96,12 @@ curve = SubResource("walk_near")
 [node name="УВорот" type="Path3D" parent="Пути"]
 curve = SubResource("sweep")
 
+[node name="ДворСевер" type="Path3D" parent="Пути"]
+curve = SubResource("sweep_north")
+
+[node name="ДворЮг" type="Path3D" parent="Пути"]
+curve = SubResource("sweep_south")
+
 [node name="НаОстановке" type="Path3D" parent="Пути"]
 position = Vector3(346.1, 14.6781, 253.2)
 curve = SubResource("stop")
@@ -93,6 +117,16 @@ rotation = Vector3(0, -1.2508, 0)
 [node name="Sweeper" parent="." node_paths=PackedStringArray("route") instance=ExtResource("3")]
 position = Vector3(359.5, 14.2282, 283)
 route = NodePath("../Пути/УВорот")
+
+[node name="CleanerZina" parent="." node_paths=PackedStringArray("route") instance=ExtResource("zina")]
+position = Vector3(424, 15.6, 232)
+route = NodePath("../Пути/ДворСевер")
+start = 0.35
+
+[node name="CleanerLuda" parent="." node_paths=PackedStringArray("route") instance=ExtResource("luda")]
+position = Vector3(384, 14, 318)
+route = NodePath("../Пути/ДворЮг")
+start = 0.2
 
 [node name="Wine" parent="." node_paths=PackedStringArray("route", "friend") instance=ExtResource("5")]
 position = Vector3(367, 13.2637, 318)
@@ -113,58 +147,72 @@ route = NodePath("../Пути/НаОстановке")
 [node name="Uncle" parent="." instance=ExtResource("uncle")]
 position = Vector3(373.0, 13.95, 303.0)
 rotation = Vector3(0, 2.099, 0)
+roams = 6.0
 
 [node name="Vest" parent="." instance=ExtResource("vest")]
 position = Vector3(374.2, 14.02, 302.3)
 rotation = Vector3(0, -1.043, 0)
+roams = 6.0
 
 [node name="Boss" parent="." instance=ExtResource("boss")]
 position = Vector3(372.9, 13.9767, 301.6)
 rotation = Vector3(0, 1.077, 0)
+roams = 6.0
 
 [node name="Blouse" parent="." instance=ExtResource("blouse")]
 position = Vector3(377.0, 14.3, 291.5)
 rotation = Vector3(0, 1.043, 0)
+roams = 5.0
 
 [node name="Grey" parent="." instance=ExtResource("grey")]
 position = Vector3(378.2, 14.3, 292.2)
 rotation = Vector3(0, -2.099, 0)
+roams = 5.0
 
 [node name="Beige" parent="." instance=ExtResource("beige")]
 position = Vector3(372, 14.3129, 285)
 rotation = Vector3(0, -2.404, 0)
+roams = 7.0
 
 [node name="Suit" parent="." instance=ExtResource("suit")]
 position = Vector3(383, 14.3, 296)
 rotation = Vector3(0, -1.250, 0)
+roams = 7.0
 
 [node name="Tank" parent="." instance=ExtResource("tank")]
 position = Vector3(487.66, 13.8, 312.24)
 rotation = Vector3(0, 1.527, 0)
+roams = 4.0
 
 [node name="Chubby" parent="." instance=ExtResource("chubby")]
 position = Vector3(489.02, 13.8, 312.3)
 rotation = Vector3(0, -1.615, 0)
+roams = 3.0
 
 [node name="Turquoise" parent="." instance=ExtResource("turquoise")]
 position = Vector3(386, 14.3, 241.5)
 rotation = Vector3(0, 1.176, 0)
+roams = 6.0
 
 [node name="Red" parent="." instance=ExtResource("red")]
 position = Vector3(387.2, 14.3, 242)
 rotation = Vector3(0, -1.966, 0)
+roams = 5.0
 
 [node name="Burgundy" parent="." instance=ExtResource("burgundy")]
 position = Vector3(385.2, 14.37, 245.5)
 rotation = Vector3(0, 2.622, 0)
+roams = 4.0
 
 [node name="Grandpa" parent="." instance=ExtResource("grandpa")]
 position = Vector3(371.0, 14.3191, 283.9)
 rotation = Vector3(0, 0.738, 0)
+roams = 7.0
 
 [node name="Strong" parent="." instance=ExtResource("strong")]
 position = Vector3(485.25, 13.8, 313.29)
 rotation = Vector3(0, 1.982, 0)
+roams = 4.0
 
 [node name="Dancer" parent="." instance=ExtResource("dancer")]
 position = Vector3(375.6, 14.3, 297.2)
@@ -173,6 +221,7 @@ rotation = Vector3(0, 1.138, 0)
 [node name="DancerGirl" parent="." instance=ExtResource("dancer_girl")]
 position = Vector3(376.9, 14.3, 297.8)
 rotation = Vector3(0, -2.003, 0)
+roams = 3.0
 
 [node name="Beard" parent="." node_paths=PackedStringArray("route") instance=ExtResource("beard")]
 position = Vector3(356, 14.3, 277)

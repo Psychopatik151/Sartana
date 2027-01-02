@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/needs/food_shop.gd" id="shop"]
 [ext_resource type="Script" path="res://scripts/needs/food.gd" id="food"]
 [ext_resource type="AudioStream" path="res://assets/audio/needs/stream.wav" id="stream"]
+[ext_resource type="Script" path="res://scripts/needs/hero_smoking.gd" id="smoking"]
 
 [sub_resource type="Resource" id="food_0"]
 script = ExtResource("food")
@@ -297,6 +298,11 @@ caught = "Ой! Я тут... цветы поливаю!
 Отвернитесь, пожалуйста!
 Всё-всё, уже заканчиваю!
 Это всё квас виноват!"
+smoked = "Кхе-кхе. Надо бросать.
+Ну и гадость. И зачем я её взял?
+Голова кружится. Вот тебе и удовольствие.
+Всё, последняя. Честно.
+Теперь и до угла не добегу."
 
 [node name="Phrase" type="Label" parent="Voice"]
 anchors_preset = 7
@@ -411,3 +417,6 @@ theme_override_styles/panel = SubResource("box")
 layout_mode = 2
 theme_override_constants/line_spacing = 8
 theme_override_font_sizes/font_size = 28
+
+[node name="Smoking" type="CanvasLayer" parent="."]
+script = ExtResource("smoking")

@@ -3,8 +3,6 @@ extends Resource
 ## Что говорит житель. Одна строка это одна реплика: первая приветствие, последняя прощание.
 ## Румейские слова пишутся в фигурных скобках с переводом: {Ти кансь?|Как дела?}
 
-const MIDDLE := 3  # сколько реплик между приветствием и прощанием за один разговор
-
 @export var title := ""  # как подписан в игре
 @export_multiline var text := ""
 
@@ -13,18 +11,24 @@ static var _pattern := RegEx.create_from_string("\\{([^|}]*)\\|([^}]*)\\}")
 var _next := 0
 
 
-## Реплики на один разговор. Следующий разговор продолжится с того же места.
-func take() -> PackedStringArray:
-	var all := split(text)
-	if all.size() <= MIDDLE + 2:
-		return all
-	var middle := all.slice(1, -1)
-	var out := PackedStringArray([all[0]])
-	for i in MIDDLE:
+## Приветствие.
+func first() -> String:
+	return split(text)[0]
+
+
+## Прощание.
+func last() -> String:
+	return split(text)[-1]
+
+
+## Следующие count реплик из середины, по кругу. В другой раз продолжит с того же места.
+func news(count: int) -> PackedStringArray:
+	var middle := split(text).slice(1, -1)
+	var out := PackedStringArray()
+	for i in mini(count, middle.size()):
 		out.append(middle[_next % middle.size()])
 		_next += 1
-	out.append(all[-1])
-	return out
+	return out if not out.is_empty() else PackedStringArray(["Да всё по-старому."])
 
 
 static func split(lines: String) -> PackedStringArray:

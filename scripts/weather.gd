@@ -78,6 +78,12 @@ func is_pouring() -> bool:
 	return rain > 0.25
 
 
+## Сколько игровых часов осталось до дождя, по этому жители угадывают погоду. INF, если он уже идёт или прошёл.
+func hours_to_rain() -> float:
+	var left := (_starts - day.total_minutes()) / 60.0
+	return left if left > 0.0 else INF
+
+
 ## Во сколько раз шины держат хуже, чем на сухом. wet: сцепление этой машины на мокром.
 func grip(wet: float) -> float:
 	return lerpf(1.0, wet, wetness)

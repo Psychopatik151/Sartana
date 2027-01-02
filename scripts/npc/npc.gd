@@ -25,6 +25,7 @@ enum Temper { BRAVE, TIMID, CHILD, ELDER, CALM }
 @export var side_limit := 0.9  # дальше от середины не отходит, м
 @export var stop_at_points := false  # занятие в каждой точке пути, а не через расстояние
 @export var walk_between := Vector2(25.0, 50.0)  # метров между остановками
+@export var roams := 0.0  # м, кто живёт без пути, иногда отходит не дальше этого от своего места
 @export_group("Занятия")
 @export var busy_time := Vector2(4.0, 9.0)  # секунд на одно занятие
 @export var busy_clips: Array[StringName] = [&"Stand"]
@@ -105,6 +106,11 @@ var _leaping := false
 var _shout_left := 0.0
 var _home := Vector2.ZERO  # место и поворот того, кто стоит без пути
 var _home_facing := 0.0
+var _post := Vector2.ZERO  # куда отошёл ненадолго, обычно это само место
+var _post_facing := 0.0
+var memory := {}  # что помнит о герое, заполняет NpcTalk
+var _meeting := false  # сосед не постоянный, а встречный
+var rested_from_talk := 0.0  # с, пока не хочет болтать с прохожими
 var _points := PackedFloat32Array()
 var _next_point := 0
 var _ray := PhysicsRayQueryParameters3D.new()
@@ -145,9 +151,7 @@ func setup() -> void:
 	set_process(tier < 2)
 	set_physics_process(tier < 2)
 	if route:
-		_length = route.curve.get_baked_length()
-		for i in route.curve.point_count:
-			_points.append(route.curve.get_closest_offset(route.curve.get_point_position(i)))
+		_measure_route()
 		_along = clampf(start, 0.0, 1.0) * _length
 		_way = -1.0 if backwards else 1.0
 		_next_point = _find_next_point()
@@ -165,10 +169,42 @@ func setup() -> void:
 			global_position.y = _ground
 		_home = Vector2(global_position.x, global_position.z)
 		_home_facing = _facing
+		_post = _home
+		_post_facing = _home_facing
 		_start_busy()
 	rotation = Vector3(0.0, _facing, 0.0)
 	_animation.advance(randf() * 2.0)
 	reset_physics_interpolation()
+
+
+func _measure_route() -> void:
+	_length = route.curve.get_baked_length()
+	_points.clear()
+	for i in route.curve.point_count:
+		_points.append(route.curve.get_closest_offset(route.curve.get_point_position(i)))
+
+
+## Новый путь. Идёт от его начала, place переносит туда сразу.
+func take_route(path: Path3D, place: bool) -> void:
+	route = path
+	_measure_route()
+	_way = 1.0
+	_along = 0.0
+	_next_point = _find_next_point()
+	if place:
+		var at := _on_route(0.0, _lane_side())
+		global_position = Vector3(at.x, route.to_global(route.curve.get_point_position(0)).y, at.y)
+		_probe(true)
+		global_position.y = _ground
+		var ahead := _tangent()
+		_facing = atan2(ahead.x, ahead.y)
+		rotation.y = _facing
+		reset_physics_interpolation()
+
+
+## Сколько метров осталось до конца пути.
+func route_left() -> float:
+	return _length - _along if _way > 0.0 else _along
 
 
 ## Чем дальше камера, тем меньше работы. Невидимые стоят.
@@ -206,6 +242,7 @@ func _physics_process(delta: float) -> void:
 	if school_away or not school_exit.is_empty(): return
 	_timer -= delta
 	_silent -= delta
+	rested_from_talk -= delta
 	if _shout_left > 0.0:
 		_shout_left -= delta
 		if _shout_left <= 0.0:
@@ -425,26 +462,50 @@ func _busy(delta: float) -> void:
 		state = State.WALK
 		_play(walk_clip)
 	else:
+		if roams > 0.0 and tier == 0 and randf() < 0.45:
+			_choose_post()
 		_start_busy()
+
+
+## Отходит на несколько шагов: к соседу поболтать, просто пройтись или обратно на своё место.
+func _choose_post() -> void:
+	var at := Vector2(global_position.x, global_position.z)
+	if at.distance_to(_post) > 0.15:
+		return
+	var goal := _home
+	if _post == _home:
+		goal = _home + Vector2.from_angle(randf() * TAU) * randf_range(1.5, roams)
+		var near := crowd.people.filter(func(npc: Npc) -> bool:
+			return npc != self and npc.tier == 0 and npc.is_adult() == is_adult() and npc.can_meet() \
+					and npc.global_position.distance_to(Vector3(_home.x, global_position.y, _home.y)) < roams)
+		if not near.is_empty() and randf() < 0.6:
+			var spot: Vector3 = (near.pick_random() as Npc).global_position
+			goal = Vector2(spot.x, spot.z)
+			goal += (at - goal).normalized() * 1.2
+	var way := goal - at
+	if way.length() < 0.5 or crowd.is_taken(self, goal, PERSONAL) or not _is_open(way.normalized(), way.length() + 0.3):
+		return
+	_post = goal
+	_post_facing = _home_facing if goal == _home else atan2(way.x, way.y)
 
 
 ## Кто стоит без пути, после разговора отворачивается обратно, а если отскочил от машины, возвращается.
 func _go_home(delta: float) -> bool:
 	var at := Vector2(global_position.x, global_position.z)
-	var to := _home - at
+	var to := _post - at
 	if to.length() < 0.1:
-		_turn(Vector2(sin(_home_facing), cos(_home_facing)), delta)
+		_turn(Vector2(sin(_post_facing), cos(_post_facing)), delta)
 		if _clip == walk_clip:
 			_start_busy()
 		return false
 	if _clip != walk_clip and _timer > 0.0:
 		return false
 	if _clip != walk_clip:
-		if crowd.is_taken(self, _home, PERSONAL * 0.8):  # место заняли, ждёт
+		if crowd.is_taken(self, _post, PERSONAL * 0.8):  # место заняли, ждёт
 			_start_busy()
 			return false
 		_play(walk_clip)
-	_walk_to(at, _home, speed, delta)
+	_walk_to(at, _post, speed, delta)
 	_blocked = _blocked + delta if _halt else 0.0
 	if _blocked > PATIENCE:
 		_blocked = 0.0
@@ -522,11 +583,46 @@ func _chat_clip() -> StringName:
 ## Свободен ли для болтовни с соседом. Игрок важнее.
 func can_chatter() -> bool:
 	var away := 0.0 if route or seated else _home.distance_to(Vector2(global_position.x, global_position.z))
-	return tier == 0 and state == State.BUSY and away < 0.15  # отскочивший от машины сначала вернётся
+	return tier == 0 and state == State.BUSY and away < 0.15 and not (_partner and _meeting)  # отскочивший от машины сначала вернётся
 
 
-## Говорит соседу, реплика видна над головой.
-func chatter(line: String, listener: Npc) -> void:
+## Может ли сейчас постоять и поговорить со встречным.
+func can_meet() -> bool:
+	return tier == 0 and is_around() and not _partner and rested_from_talk <= 0.0 \
+			and (state == State.WALK or (state == State.BUSY and _clip != walk_clip))
+
+
+## Идёт по улице или отошёл от своего места: сам может начать разговор.
+func is_strolling() -> bool:
+	return state == State.WALK or (not route and _post != _home)
+
+
+## Останавливается рядом с other. Разговор ведёт NpcSmallTalk.
+func meet(other: Npc) -> void:
+	_partner = other
+	_meeting = true
+	state = State.BUSY
+	_pace = 0.0
+	_timer = 20.0
+	_play(&"Sit" if seated else &"Stand")
+
+
+func is_with(other: Npc) -> bool:
+	return state == State.BUSY and _partner == other and tier == 0
+
+
+## Договорил с соседом и возвращается к своим делам.
+func part(pause := 0.0) -> void:
+	hush()
+	_partner = null
+	_meeting = false
+	rested_from_talk = pause
+	if state == State.BUSY:
+		_timer = randf_range(0.3, 2.0)
+
+
+## Говорит соседу, реплика видна над головой. aloud = false: игрок далеко, видны только жесты.
+func chatter(line: String, listener: Npc, aloud := true) -> void:
 	_partner = listener
 	listener._partner = self
 	_timer = 20.0
@@ -537,7 +633,8 @@ func chatter(line: String, listener: Npc) -> void:
 	if pose == &"":
 		pose = &"Sit" if listener.seated else &"Stand"
 	listener._play(pose)
-	_show_bubble(line)
+	if aloud:
+		_show_bubble(line)
 
 
 func _show_bubble(line: String) -> void:
@@ -930,6 +1027,8 @@ func set_away(away: bool) -> void:
 		set_tier(1000.0)
 		return
 	if not route:
+		_post = _home
+		_post_facing = _home_facing
 		global_position = Vector3(_home.x, global_position.y, _home.y)
 		_facing = _home_facing
 		rotation.y = _facing

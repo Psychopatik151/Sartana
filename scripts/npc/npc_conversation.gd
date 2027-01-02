@@ -36,6 +36,8 @@ func _physics_process(delta: float) -> void:
 	second.hush()
 	if _next >= _lines.size():
 		_next = 0
+		first.part()  # договорили, можно пройтись
+		second.part()
 		_left = randf_range(pause.x, pause.y)
 		return
 	var line := _lines[_next]

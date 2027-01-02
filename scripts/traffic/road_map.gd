@@ -115,6 +115,11 @@ func avoid(at: Vector3) -> void:
 		_closed[id] = Time.get_ticks_msec() + int(RETRY_CLOSED * 1000.0)
 
 
+## Есть ли здесь проезжая часть. Край неровный, с точностью до клетки в 2 м.
+func is_road(at: Vector2) -> bool:
+	return _cells.has(_cell(at))
+
+
 ## Высота дороги или земли в этом месте. Под колёсами дороги чуть выше рельефа.
 func height(at: Vector3, exclude: Array[RID] = []) -> float:
 	var land := terrain.data.get_height(at)

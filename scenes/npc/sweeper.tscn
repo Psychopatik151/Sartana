@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/npc/sweeper.glb" id="2"]
 [ext_resource type="Script" path="res://scripts/npc/npc_dialogue.gd" id="dialogue"]
+[ext_resource type="Script" path="res://scripts/npc/npc_cleaner.gd" id="cleaner"]
 
 [sub_resource type="StandardMaterial3D" id="wood"]
 albedo_color = Color(0.56, 0.42, 0.27, 1)
@@ -44,11 +45,14 @@ script = ExtResource("dialogue")
 title = "Баба Мария"
 text = "{Калімера|Доброе утро}, сынок!
 Мету, мету, а они опять семечки плюют.
+Двор большой, а нас трое. Зина там командует, Люда там вздыхает, а я мету.
+Форму новую дали, голубую. Как стюардесса, только с метлой.
 Оф, мана! Спина моя, спина.
 Под ноги смотри, я тут только что подмела!
 {Ола кала кі панда кала!|Пусть всегда будет хорошо!}"
 
 [node name="Sweeper" node_paths=PackedStringArray("carried") instance=ExtResource("1")]
+script = ExtResource("cleaner")
 dialogue = SubResource("dialogue")
 temper = 3
 height = 1.58
@@ -56,12 +60,27 @@ female = true
 speed = 0.7
 walk_stride = 0.87
 lane = 0.0
-side_limit = 0.5
+side_limit = 0.9
 stop_at_points = true
-busy_time = Vector2(14, 26)
+busy_time = Vector2(9, 18)
 busy_clips = Array[StringName]([&"Sweep"])
 walk_clip = &"Walk_Old"
+patience = 4
+chase_speed = 1.7
 carried = NodePath("Visual/Model/Rig/Skeleton3D/Hand/Broom")
+scold = "Куда по подметённому? Обойди, сынок!
+Не топчи, я спину гну!
+Ногами-то шаркай потише, пыль поднял!
+Оф, мана! Опять натоптал!"
+scold_wheels = "Ишь, раскатался! Тут дети ходят!
+Слезай сейчас же, двор тебе не дорога!"
+scold_smoke = "Брось эту гадость, пока мать не видит!
+Окурок кинешь, сам языком слизывать будешь!"
+scold_people = "Опять семечки. Чтоб вам этими семечками...
+И откуда столько пыли берётся?
+Сорок лет мету, а чище не становится."
+threat = "Ну всё! Сейчас метлой по мягкому месту!
+Где моя метла? А, вот она. Ну, держись!"
 
 [node name="Model" parent="Visual" index="0" instance=ExtResource("2")]
 

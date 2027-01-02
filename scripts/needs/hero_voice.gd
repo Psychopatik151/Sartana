@@ -12,6 +12,7 @@ extends CanvasLayer
 @export_multiline var no_toilet := ""  # нажали P, а не хочется
 @export_multiline var relief := ""  # сходил
 @export_multiline var caught := ""  # кто-то увидел
+@export_multiline var smoked := ""  # докурил
 
 const PAUSE := 5.0  # с тишины между фразами, которые герой говорит сам
 

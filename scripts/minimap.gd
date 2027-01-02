@@ -13,6 +13,8 @@ const LOOK_AHEAD := 0.3  # на сколько радиуса герой сдв�
 const SKY_STEP := 0.5  # с, как часто меняется небо под часами
 const GOLD := Color("edcc85")
 const DARK := Color(0.07, 0.08, 0.1)
+const MARK_COLOR := Color("ff6a5a")
+const MARK_REACHED := 15.0  # м
 ## Какой значок у места из CONTROL_POINTS. Места без значка на мини-карте не видны.
 const SIGNS := {
 	"Свято-Георгиевский храм": "храм",
@@ -27,6 +29,7 @@ var terrain: Terrain3D  # рельеф, часы, героя и места да�
 var day: DayCycle
 var places := {}  # название и место, x и z
 
+var _mark := Vector2.INF  # место, про которое герой спросил дорогу
 var _hero: Node3D
 var _flying := false
 var _reach := 0.0
@@ -46,6 +49,28 @@ var _plates := {}
 @onready var _sky_look: ShaderMaterial = _sky.material
 @onready var _time: Label = $Root/Sky/Time
 @onready var _weekday: Label = $Root/Sky/Weekday
+
+
+func _enter_tree() -> void:
+	add_to_group(&"minimap")
+
+
+## Куда жители могут показать дорогу: название и место.
+func destinations() -> Dictionary:
+	var out := places.duplicate()
+	out.erase("Въездной знак")
+	var club := get_tree().current_scene.find_child("Sparta", false, false) as Node3D
+	if club:
+		out["Клуб «Спарта»"] = _flat(club.global_position)
+	var needs := get_tree().get_first_node_in_group(&"needs") as HeroNeeds
+	if needs:
+		out["Магазин «Продукти»"] = _flat(needs.shop.global_position)
+	return out
+
+
+## Ставит флажок. Он виден и у края карты и пропадает, когда герой дошёл.
+func set_mark(place: Vector2) -> void:
+	_mark = place
 
 
 func _ready() -> void:
@@ -164,9 +189,23 @@ func _draw_signs() -> void:
 			var at := _on_dial(_flat(car.global_position))
 			if at.length() < radius * 0.88:
 				_draw_car(middle + at, _turn(_flat(car.global_basis.z)))
+	_draw_mark(middle, radius)
 	_draw_compass(middle, radius)
 	_draw_hero(middle + _on_dial(_flat(_hero.get_global_transform_interpolated().origin)))
 	_signs.draw_set_transform(Vector2.ZERO)
+
+
+func _draw_mark(middle: Vector2, radius: float) -> void:
+	if not _mark.is_finite():
+		return
+	if _flat(_hero.global_position).distance_to(_mark) < MARK_REACHED and not _flying:
+		_mark = Vector2.INF
+		return
+	_signs.draw_set_transform(middle + _on_dial(_mark).limit_length(radius * 0.84))
+	_signs.draw_circle(Vector2.ZERO, 12.0, DARK, true, -1.0, true)
+	_signs.draw_arc(Vector2.ZERO, 12.0, 0.0, TAU, 32, MARK_COLOR, 1.5, true)
+	_signs.draw_line(Vector2(-3.0, 7.0), Vector2(-3.0, -7.0), Color.WHITE, 1.8, true)
+	_signs.draw_colored_polygon(PackedVector2Array([Vector2(-2, -7), Vector2(6, -3.5), Vector2(-2, 0)]), MARK_COLOR)
 
 
 func _draw_compass(middle: Vector2, radius: float) -> void:

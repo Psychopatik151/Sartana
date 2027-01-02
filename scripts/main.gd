@@ -12,7 +12,7 @@ const CONTROL_POINTS := {
 	"Въездной знак": Vector2(-1951, 664),
 }
 const LABEL_HEIGHT := 25.0
-const PLAYER_HELP := "WASD бег, Shift быстрее, Ctrl шагом, пробел прыжок, колесо камера, P в туалет\nЛевая кнопка мыши удар, правая блок, Q перекат\nE сесть в машину, на велосипед или мопед, F говорить с жителями, T телефон, F2 полёт над картой, Esc меню"
+const PLAYER_HELP := "WASD бег, Shift быстрее, Ctrl шагом, пробел прыжок, колесо камера, P в туалет\nЛевая кнопка мыши удар, правая блок, Q перекат\nE сесть в машину, на велосипед или мопед, F говорить с жителями, X закурить, T телефон, F2 полёт над картой, Esc меню"
 const CAR_HELP := "WASD ехать, пробел ручник, V вид из салона, L фары, R поставить на колёса, держать R починить\nРадио: Q и Z станция, C другая песня, [ ] громкость\nE выйти, F2 полёт над картой, Esc меню"
 const BIKE_HELP := "WASD ехать, Shift быстрее, пробел задний тормоз и занос\nE сойти, F2 полёт над картой, Esc меню"
 const MOPED_HELP := "WASD ехать, пробел задний тормоз и занос, L фара\nE сойти, F2 полёт над картой, Esc меню"
@@ -30,6 +30,7 @@ var _minimap: Minimap = preload("res://scenes/minimap.tscn").instantiate()
 var _weather: Weather = preload("res://scenes/weather/weather.tscn").instantiate()
 var _lamps: VillageLamps = preload("res://world/village_lamps.tscn").instantiate()
 var _night_people: NightWalkers = preload("res://world/npc_night.tscn").instantiate()
+var _street_people: StreetWalkers = preload("res://world/npc_street.tscn").instantiate()
 var _police: Police = preload("res://scenes/police/police.tscn").instantiate()
 var _wallet: Wallet = preload("res://scenes/wallet.tscn").instantiate()
 var _needs: HeroNeeds = preload("res://scenes/needs.tscn").instantiate()
@@ -69,6 +70,9 @@ func _ready() -> void:
 	_night_people.day_crowd = $NpcKurkchi
 	add_child(_night_people)
 	move_child(_night_people, 0)  # телефон берёт последнюю толпу на карте, это не должны быть ночные прохожие
+	_street_people.roads = _roads
+	add_child(_street_people)
+	move_child(_street_people, 0)
 	_police.terrain = _terrain
 	_police.player = _player
 	_police.transport = _transport

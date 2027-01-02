@@ -45,9 +45,27 @@ def wine(s):  # бордовая олимпийка со светлой груд
     s.trousers('weave', (.11, .12, .15), cuff=.082, knee=.088, loose=.014, trims=[(side(-.012, .012), (.36, .075, .10), .003)]); s.shoes(.085, (.70, .70, .69), (.80, .80, .79), (.12, .12, .12), .14)
 
 
+SMOCK = (.38, .58, .76)  # голубой халат школьных техничек
+
+
+def smock(s, low=.42, sleeve=.50, loose=.014):
+    """рабочий халат: белый кант на рукавах, накладные карманы, пояс"""
+    dark = tuple(c * .78 for c in SMOCK)
+    s.top('weave', 1.03, sleeve, SMOCK, sr=.062, loose=loose, neck=(.085, .12), vneck=.05, collar=POLO | {'mat': 'weave'}, buttons=(1.33, 1.1, (.9, .9, .88)),
+        trims=[(cuff(sleeve - .018), WHITE, .003), (lambda v, n: [.036 - np.abs(v[:, 0] - .09), .036 - np.abs(v[:, 1] - 1.25), n[:, 2]], dark, .004)])
+    s.skirt('weave', 1.085, low, SMOCK, flare=.045, folds=5); s.belt(1.075, dark, off=.032)
+
+
 def sweeper(s):
-    s.kerchief(); s.top('dress_blue', 1.03, .40, sr=.058, loose=.012, neck=(.085, .12), vneck=.02, collar=TEE, buttons=(1.36, 1.1, (.9, .9, .88)))
-    s.skirt('dress_blue', 1.085, .36, flare=.045); s.belt(1.075, (.20, .27, .43)); s.shoes(.075, (.12, .12, .13), (.07, .07, .07), (.50, .42, .36), .30)
+    s.kerchief(); smock(s, .38, .44); s.shoes(.075, (.12, .12, .13), (.07, .07, .07), (.50, .42, .36), .30)
+
+
+def cleaner_zina(s):  # крупная, короткая рыжая стрижка
+    s.long_hair(1.535, 1.55, h=.020, fringe=104); smock(s, .45, .40); s.shoes(.055, (.60, .12, .16), (.80, .78, .74), (.55, .44, .36), .30)
+
+
+def cleaner_luda(s):  # худая, помоложе, тёмные волосы до плеч
+    s.long_hair(1.40, 1.47, fringe=102); smock(s, .50, .47, .011); s.shoes(.060, (.80, .80, .79), (.85, .85, .84), (.55, .40, .32), .30)
 
 
 def uncle(s):  # пузатый, усы с проседью, рубашка в клетку навыпуск
@@ -259,6 +277,10 @@ PEOPLE = {
         body={CF: 1, FY + 'averageweight': .6, FY + 'minweight': .4, 'eyes/#-eye-scale-incr': .4, 'head/head-oval': .5}),
     'sweeper': dict(dress=sweeper, narrow=.036, skin=(.78, .58, .47), lips=(.66, .40, .36), hair=(.62, .60, .58), brow=(.50, .45, .41), brow_a=.5, old=1, rosy=.6, covered=COVER, legs_skin=(.27, .45), arm_skin=.37,
         body={M + 'caucasian-female-old': 1, FO + 'averageweight': .65, FO + 'maxweight': .35, 'nose/nose-scale-horiz-incr': .3}),
+    'cleaner_zina': WOMAN | dict(dress=cleaner_zina, skin=(.80, .57, .47), lips=(.74, .22, .24), hair=(.40, .15, .07), brow=(.20, .10, .06), old=.45, rosy=.9, arm_skin=.37, legs_skin=(.27, .52),
+        body={CF: .6, M + 'caucasian-female-old': .4, FY + 'maxweight': 1, 'head/head-round': .6, 'neck/neck-double-incr': .7, 'head/head-fat-incr': .7, 'cheek/#-cheek-volume-incr': .7, 'nose/nose-scale-horiz-incr': .3}),
+    'cleaner_luda': WOMAN | dict(dress=cleaner_luda, skin=(.79, .59, .48), lips=(.68, .38, .36), hair=(.13, .09, .07), brow=(.11, .08, .07), old=.15, arm_skin=.44, legs_skin=(.27, .57),
+        body={CF: 1, FY + 'averageweight': .4, FY + 'minweight': .6, 'nose/nose-hump-incr': .5, 'head/head-oval': .6}),
     'police': MAN | dict(dress=police, bald=-.012, covered=CAP, skin=(.77, .55, .44), lips=(.62, .40, .35), hair=(.20, .17, .15), brow=(.17, .14, .12), old=.45, rosy=.7, stubble=.2, arm_skin=.39, smile=.15,
         body={CO: .45, C: .55, MO + 'maxweight': .6, MY + 'maxweight': .4, BELLY: .5, 'head/head-square': .5, 'nose/nose-scale-horiz-incr': .4, 'neck/neck-double-incr': .6, 'head/head-fat-incr': .5, 'cheek/#-cheek-volume-incr': .4}),
     'police_young': MAN | dict(dress=police_young, bald=-.018, covered=CAP, skin=(.80, .60, .49), lips=(.68, .44, .39), hair=(.34, .25, .17), brow=(.28, .20, .14), rosy=.5, stubble=.3, arm_skin=.39, smile=.1,

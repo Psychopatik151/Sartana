@@ -4,11 +4,13 @@ extends CanvasLayer
 
 const WIDTH := 1000.0
 const MARGIN := 22.0
+const MOST := 9  # вопросов, по цифре на каждый
 
 var _box := PanelContainer.new()
 var _name := Label.new()
 var _phrase := Label.new()
 var _translation := Label.new()
+var _options := GridContainer.new()  # о чём можно спросить, с номерами
 var _hint := Label.new()
 var _prompt := Label.new()
 
@@ -32,9 +34,16 @@ func _init() -> void:
 	_add_label(rows, _name, 24, Color(1.0, 0.8, 0.4))
 	_add_label(rows, _phrase, 34, Color.WHITE)
 	_add_label(rows, _translation, 26, Color(0.72, 0.8, 0.88))
+	_options.columns = 2
+	_options.add_theme_constant_override("h_separation", 20)
+	rows.add_child(_options)
+	for i in MOST:
+		_add_label(_options, Label.new(), 24, Color(0.9, 0.93, 0.97))
 	_add_label(rows, _hint, 20, Color(0.62, 0.64, 0.68))
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	for label: Label in rows.get_children():
+	for label: Label in _options.get_children():
+		label.custom_minimum_size.x = WIDTH * 0.5 - MARGIN - 10.0
+	for label: Label in [_name, _phrase, _translation, _hint]:
 		label.custom_minimum_size.x = WIDTH - 2.0 * MARGIN  # иначе первая реплика переносится по буквам
 	_add_label(self, _prompt, 28, Color.WHITE)
 	_prompt.add_theme_constant_override("outline_size", 8)
@@ -57,14 +66,20 @@ func show_prompt(title: String) -> void:
 	_prompt.show()
 
 
-func show_line(title: String, line: String, last: bool) -> void:
+func show_line(title: String, line: String, options := PackedStringArray(), hint := "") -> void:
 	var parts := NpcDialogue.phrase(line)
 	_prompt.hide()
 	_name.text = title
 	_phrase.text = parts[0]
 	_translation.text = parts[1]
 	_translation.visible = not parts[1].is_empty()
-	_hint.text = "F  закончить" if last else "F  дальше"
+	for i in MOST:
+		var label: Label = _options.get_child(i)
+		label.visible = i < options.size()
+		if label.visible:
+			label.text = "%d   %s" % [i + 1, options[i]]
+	_options.visible = not options.is_empty()
+	_hint.text = hint
 	_box.show()
 	_box.reset_size()
 

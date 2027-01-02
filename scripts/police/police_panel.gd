@@ -37,7 +37,7 @@ func _init() -> void:
 
 ## Вопрос с вариантами, номер варианта это цифра на клавиатуре.
 func ask(title: String, line: String, choices: PackedStringArray) -> void:
-	show_line(title, line, false)
+	show_line(title, line)
 	_hint.hide()
 	_say_left = 0.0
 	for i in _rows.size():

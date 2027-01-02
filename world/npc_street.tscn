@@ -1,0 +1,154 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/street_walkers.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/npc/npc_dialogue.gd" id="dialogue"]
+[ext_resource type="PackedScene" path="res://scenes/npc/vest.tscn" id="vest"]
+[ext_resource type="PackedScene" path="res://scenes/npc/beige.tscn" id="beige"]
+[ext_resource type="PackedScene" path="res://scenes/npc/burgundy.tscn" id="burgundy"]
+[ext_resource type="PackedScene" path="res://scenes/npc/blouse.tscn" id="blouse"]
+[ext_resource type="PackedScene" path="res://scenes/npc/shirt.tscn" id="shirt"]
+[ext_resource type="PackedScene" path="res://scenes/npc/wine.tscn" id="wine"]
+[ext_resource type="PackedScene" path="res://scenes/npc/grandpa.tscn" id="grandpa"]
+[ext_resource type="PackedScene" path="res://scenes/npc/polo.tscn" id="polo"]
+
+[sub_resource type="Resource" id="Gena_talk"]
+script = ExtResource("dialogue")
+title = "Дядя Гена"
+text = "Здорово! Не видал, кум мой тут не проходил?
+Насос опять не качает, вот иду смотреть. Инструмент в кармане.
+Жара такая, что гвозди сами гнутся.
+Ну, бывай, а то кум заждался."
+
+[sub_resource type="Resource" id="SergeyP_talk"]
+script = ExtResource("dialogue")
+title = "Сергей Палыч"
+text = "Добрый день. Прогуливаюсь, врач велел.
+Шесть тысяч шагов уже. Осталось дойти обратно.
+Абрикосы в этом году мелкие, зато сладкие.
+Всего доброго. Не спешите никуда, оно того не стоит."
+
+[sub_resource type="Resource" id="Valya_talk"]
+script = ExtResource("dialogue")
+title = "Тётя Валя"
+text = "Ой, здравствуй! Ты чей, не узнаю?
+От сестры иду, сумка тяжёлая, а разговор ещё тяжелее.
+У соседей собака всю ночь пела. Я уже слова выучила.
+{Вуй, како!|Ой, беда!} Я же утюг... Нет, выключила.
+Ну, иди с богом."
+
+[sub_resource type="Resource" id="Oksana_talk"]
+script = ExtResource("dialogue")
+title = "Оксана"
+text = "Привет! Бегу, но минутка есть.
+Сегодня три стрижки и одна химия. А она такая: «сделайте, как у Кристины».
+Ты мимо парикмахерской не проходил, там очередь?
+Всё, полетела!"
+
+[sub_resource type="Resource" id="Leha_talk"]
+script = ExtResource("dialogue")
+title = "Лёха"
+text = "О, здорова! Ключа на семнадцать нет случайно?
+Мопед заглох, представляешь, прямо у магазина.
+Отец говорит: продай. А как я его продам, он же не едет!
+Давай, увидимся!"
+
+[sub_resource type="Resource" id="Vadik_talk"]
+script = ExtResource("dialogue")
+title = "Вадик"
+text = "Здорова. Машину помыть не надо?
+Вчера «Волгу» мыл. Чёрную. Красота, а не машина.
+{Ти кансь?|Как дела?} Это меня бабка научила спрашивать у клиентов.
+Давай, удачи."
+
+[sub_resource type="Resource" id="Mitya_talk"]
+script = ExtResource("dialogue")
+title = "Дед Митя"
+text = "Здравствуй, внучек. Не мой внук, но всё равно внучек.
+Иду вот в магазин. К обеду дойду, к ужину вернусь.
+{Галя-галя.|Потихоньку.} Тише едешь, дольше едешь.
+А ты не сутулься! Молодой, а спина как у меня.
+{Хаірлидьку т’ страта сас ас ен!|Счастливой дороги!}"
+
+[sub_resource type="Resource" id="Tolik_talk"]
+script = ExtResource("dialogue")
+title = "Толик"
+text = "Привет, привет.
+Хожу, музыку слушаю. Телефон сел, теперь сам пою.
+Говорят, дорогу перекопают. Ну наконец-то, а то скучно ехать.
+Бывай!"
+
+[node name="NpcStreet" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Gena" parent="." instance=ExtResource("vest")]
+height = 1.72
+dialogue = SubResource("Gena_talk")
+speed = 1.2
+lane = 0.0
+stop_at_points = false
+walk_between = Vector2(45, 110)
+busy_time = Vector2(3, 8)
+
+[node name="SergeyP" parent="." instance=ExtResource("beige")]
+height = 1.76
+dialogue = SubResource("SergeyP_talk")
+speed = 1.1
+lane = 0.0
+stop_at_points = false
+walk_between = Vector2(45, 110)
+busy_time = Vector2(3, 8)
+
+[node name="Valya" parent="." instance=ExtResource("burgundy")]
+height = 1.64
+dialogue = SubResource("Valya_talk")
+speed = 1.15
+lane = 0.0
+stop_at_points = false
+walk_between = Vector2(45, 110)
+busy_time = Vector2(3, 8)
+
+[node name="Oksana" parent="." instance=ExtResource("blouse")]
+height = 1.69
+dialogue = SubResource("Oksana_talk")
+speed = 1.45
+lane = 0.0
+stop_at_points = false
+walk_between = Vector2(45, 110)
+busy_time = Vector2(3, 8)
+
+[node name="Leha" parent="." instance=ExtResource("shirt")]
+height = 1.81
+dialogue = SubResource("Leha_talk")
+speed = 1.4
+lane = 0.0
+stop_at_points = false
+walk_between = Vector2(45, 110)
+busy_time = Vector2(3, 8)
+
+[node name="Vadik" parent="." instance=ExtResource("wine")]
+height = 1.75
+dialogue = SubResource("Vadik_talk")
+speed = 1.35
+lane = 0.0
+stop_at_points = false
+walk_between = Vector2(45, 110)
+busy_time = Vector2(3, 8)
+
+[node name="Mitya" parent="." instance=ExtResource("grandpa")]
+height = 1.73
+dialogue = SubResource("Mitya_talk")
+speed = 0.95
+lane = 0.0
+stop_at_points = false
+walk_between = Vector2(45, 110)
+busy_time = Vector2(3, 8)
+
+[node name="Tolik" parent="." instance=ExtResource("polo")]
+height = 1.77
+dialogue = SubResource("Tolik_talk")
+speed = 1.3
+lane = 0.0
+stop_at_points = false
+walk_between = Vector2(45, 110)
+busy_time = Vector2(3, 8)
+busy_clips = Array[StringName]([&"Phone", &"Stand"])

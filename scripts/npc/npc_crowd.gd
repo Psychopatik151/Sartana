@@ -54,7 +54,9 @@ var _transport: Transport
 var _tier_left := 0.0
 var _panel := NpcTalkPanel.new()
 var _near: Npc  # с кем можно заговорить
+var _near_score := INF
 var _speaker: Npc  # с кем игрок говорит сейчас
+var _talk: NpcTalk
 var _lines := PackedStringArray()
 var _line := 0
 var _thud: AudioStreamPlayer3D
@@ -89,6 +91,9 @@ func _start() -> void:
 	for npc in people:
 		npc.crowd = self
 		npc.setup()
+	var chats := NpcSmallTalk.new()
+	chats.crowd = self
+	add_child(chats)
 
 
 func _on_node_added(node: Node) -> void:
@@ -135,9 +140,10 @@ func _physics_process(delta: float) -> void:
 	if _transport:
 		for bike in _transport.parked:
 			_add_obstacle(bike, bike.global_position)
-	for npc in people:
-		if npc.tier < 2:
-			_add_obstacle(npc, npc.global_position, npc.velocity)
+	for crowd: NpcCrowd in get_tree().get_nodes_in_group(&"crowd"):  # гости «Спарты» и прохожие обходят и друг друга
+		for npc in crowd.people:
+			if npc.tier < 2:
+				_add_obstacle(npc, npc.global_position, npc.velocity)
 	for car in cars:
 		if car.body.linear_velocity.length_squared() < 4.0:
 			# стоящую машину обходят как ряд точек вдоль кузова
@@ -208,38 +214,84 @@ func is_talking() -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F):
+	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
-	if _speaker:
-		_line += 1
-		if _line >= _lines.size():
-			_stop_talk()
+	var key := (event as InputEventKey).physical_keycode
+	var number := key - KEY_1 if key >= KEY_1 and key <= KEY_9 else key - KEY_KP_1
+	if key == KEY_F:
+		if _speaker:
+			_next_line()
+		elif _near:
+			_start_talk(_near)
 		else:
-			_show_line()
-	elif _near:
-		_speaker = _near
-		_lines = _speaker.dialogue.take()
-		_line = 0
-		if _lines.is_empty():
-			_speaker = null
 			return
-		_speaker.start_chat()
-		_show_line()
+	elif _speaker and number >= 0 and number <= 8:
+		if _line == _lines.size() - 1 and number < _talk.options().size():
+			_lines = _talk.choose(number)
+			_line = 0
+			_show_line()
 	else:
 		return
 	get_viewport().set_input_as_handled()
 
 
+func _start_talk(npc: Npc) -> void:
+	_speaker = npc
+	_talk = NpcTalk.new(npc, self)
+	_lines = _talk.greeting()
+	_line = 0
+	npc.start_chat()
+	_show_line()
+
+
+## F листает ответ, а когда выбраны вопросы, прощается или возвращает к ним со страницы внутри.
+func _next_line() -> void:
+	if _line < _lines.size() - 1:
+		_line += 1
+	elif _talk.options().is_empty():
+		_stop_talk()
+		return
+	elif _talk.is_inside():
+		_talk.back()
+	else:
+		_lines = _talk.farewell()
+		_line = 0
+	_show_line()
+
+
 func _show_line() -> void:
-	_panel.show_line(_speaker.dialogue.title, _lines[_line], _line == _lines.size() - 1)
+	var last := _line == _lines.size() - 1
+	var options := _talk.options() if last else PackedStringArray()
+	var hint := "F  дальше"
+	if last:
+		hint = "F  закончить" if options.is_empty() else "цифра  спросить     F  " + ("назад" if _talk.is_inside() else "попрощаться")
+	_panel.show_line(_speaker.dialogue.title, _lines[_line], options, hint)
 
 
 func _stop_talk() -> void:
 	var was := _speaker
 	_speaker = null
+	_talk = null
 	_near = null
 	_panel.clear()
 	was.end_chat()
+
+
+# --- время и погода для разговоров ---
+
+func weather() -> Weather:
+	return get_tree().get_first_node_in_group(&"weather") as Weather
+
+
+func hour() -> float:
+	var day := get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
+	return day.hour if day else 12.0
+
+
+## Игровые минуты с начала игры.
+func minutes() -> float:
+	var day := get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
+	return day.total_minutes() if day else 0.0
 
 
 ## Игрок ушёл, сел в машину или житель отскочил: разговор кончился. Иначе ищет, с кем заговорить.
@@ -265,6 +317,11 @@ func _update_talk() -> void:
 			if score < best:
 				best = score
 				found = npc
+	_near_score = best
+	# рядом люди из другой толпы: заговорит только один, тот, кто ближе
+	for other: NpcCrowd in get_tree().get_nodes_in_group(&"crowd"):
+		if other != self and (other._speaker or (other._near and other._near_score < best)):
+			found = null
 	if found == _near:
 		return
 	_near = found
