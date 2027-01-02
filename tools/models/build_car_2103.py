@@ -20,6 +20,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 
 from car_plate import draw_plate
+from fix_wheel_caps import fix
 
 OUT = Path("assets/models/car_2103/car_2103.glb")
 PLATE = Path("assets/textures/car_plate.png")
@@ -235,3 +236,4 @@ add_plate("PlateFront", (2339 - MIDDLE_Y) * K + .008, (1174 - GROUND_Z) * K, Tru
 add_plate("PlateRear", (-2080 - MIDDLE_Y) * K - .012, (1400 - GROUND_Z) * K, False, .1)
 OUT.parent.mkdir(parents=True, exist_ok=True)
 bpy.ops.export_scene.gltf(filepath=str(OUT), export_yup=True, export_apply=False, export_materials="EXPORT")
+fix(OUT)

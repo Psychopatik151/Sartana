@@ -30,3 +30,5 @@ extends Resource
 @export var shift_rpm := 5300.0
 @export var gears: PackedFloat32Array = [3.24, 1.98, 1.29, 1.0]
 @export var final_drive := 4.1
+@export_group("Тюнинг")
+@export_file("*.glb") var tuning_parts := ""  # детали по этому кузову, пусто: только краска, диски и начинка
