@@ -28,3 +28,7 @@ enabled=PackedStringArray("res://addons/auto_update/plugin.cfg", "res://addons/s
 
 3d/physics_engine="Jolt Physics"
 common/physics_interpolation=true
+
+[rendering]
+
+reflections/reflection_atlas/reflection_count=2

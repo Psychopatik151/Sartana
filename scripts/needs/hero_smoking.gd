@@ -36,7 +36,7 @@ func _ready() -> void:
 	_note.add_theme_constant_override("outline_size", 7)
 	_note.add_theme_color_override("font_outline_color", Color.BLACK)
 	_note.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	_note.offset_top = 110.0
+	_note.offset_top = 170.0
 	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_note.hide()
