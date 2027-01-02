@@ -12,7 +12,7 @@ const CONTROL_POINTS := {
 }
 const LABEL_HEIGHT := 25.0
 const PLAYER_HELP := "WASD бег, Shift быстрее, Ctrl шагом, пробел прыжок, колесо камера\nE сесть в машину или на велосипед, F говорить с жителями, T телефон, F2 полёт над картой, Esc отпустить мышь"
-const CAR_HELP := "WASD ехать, пробел ручник, V вид из салона, R поставить на колёса\nE выйти, F2 полёт над картой, Esc отпустить мышь"
+const CAR_HELP := "WASD ехать, пробел ручник, V вид из салона, R поставить на колёса\nРадио: Q и Z станция, C другая песня, [ ] громкость\nE выйти, F2 полёт над картой, Esc отпустить мышь"
 const BIKE_HELP := "WASD ехать, Shift быстрее, пробел задний тормоз и занос\nE сойти, F2 полёт над картой, Esc отпустить мышь"
 const FLY_HELP := "WASD движение, Q/E ниже и выше, Shift быстрее\nF2 вернуться на землю, Esc отпустить мышь"
 
@@ -27,6 +27,7 @@ var _transport: Transport = preload("res://world/transport.tscn").instantiate()
 var _minimap: Minimap = preload("res://scenes/minimap.tscn").instantiate()
 var _police: Police = preload("res://scenes/police/police.tscn").instantiate()
 var _wallet: Wallet = preload("res://scenes/wallet.tscn").instantiate()
+var _body: BodyShape = preload("res://scenes/body_shape.tscn").instantiate()
 
 @onready var _terrain: Terrain3D = $Terrain3D
 @onready var _player: Player = $Player
@@ -50,6 +51,9 @@ func _ready() -> void:
 	_police.transport = _transport
 	_police.day = _day
 	add_child(_police)
+	_body.player = _player
+	_body.transport = _transport
+	add_child(_body)
 	add_child(_labels)
 	for title: String in CONTROL_POINTS:
 		var point: Vector2 = CONTROL_POINTS[title]
