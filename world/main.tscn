@@ -35,6 +35,8 @@
 
 [ext_resource type="PackedScene" path="res://scenes/phone.tscn" id="15_phone"]
 
+[ext_resource type="PackedScene" path="res://world/mihalych_garage.tscn" id="30_mihalych"]
+
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.29, 0.5, 0.78, 1)
 sky_horizon_color = Color(0.74, 0.81, 0.87, 1)
@@ -189,5 +191,11 @@ street = NodePath("../StreetKurkchi")
 [node name="SchoolLights" parent="." instance=ExtResource("22_school_lights")]
 position = Vector3(407.2, 14.266, 278.17)
 rotation = Vector3(0, -1.2501, 0)
+
+[node name="MihalychGarage" parent="." node_paths=PackedStringArray("terrain", "street") instance=ExtResource("30_mihalych")]
+position = Vector3(280, 14.8, 404.5)
+rotation = Vector3(0, 0.21, 0)
+terrain = NodePath("../Terrain3D")
+street = NodePath("../StreetKurkchi")
 
 [node name="Memorial" parent="." instance=ExtResource("23_memorial")]
