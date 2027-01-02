@@ -3,7 +3,6 @@ extends Node3D
 const CAR := preload("res://assets/models/car_2103/car_2103.glb")
 const PAINT := preload("res://assets/materials/car_paint.tres")
 const REGION := preload("res://world/terrain/terrain3d_00_00.res")
-const ROAD := preload("res://assets/materials/asphalt_worn.tres")
 const WALL := preload("res://assets/materials/brick_red.tres")
 const ROOF := preload("res://assets/materials/slate_plain.tres")
 const BASE := preload("res://assets/materials/concrete_old.tres")
@@ -168,8 +167,8 @@ void fragment() {
 }
 """
 	mat.shader = shader
-	mat.set_shader_parameter("road",ROAD.albedo_texture)
-	mat.set_shader_parameter("road_n",ROAD.normal_texture)
+	mat.set_shader_parameter("road",preload("res://assets/textures/asphalt_worn.png"))
+	mat.set_shader_parameter("road_n",preload("res://assets/textures/asphalt_n.png"))
 	mat.set_shader_parameter("breaks",preload("res://assets/textures/track_cracks.png"))
 	mat.set_shader_parameter("gravel",preload("res://assets/textures/gravel_stones.png"))
 	mat.set_shader_parameter("gravel_n",preload("res://assets/textures/gravel_stones_n.png"))

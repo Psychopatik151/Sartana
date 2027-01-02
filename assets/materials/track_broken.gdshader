@@ -55,6 +55,8 @@ void fragment() {
 	vec3 rough_top = mix(texture(grain_normal, UV * 0.7).xyz, vec3(0.5, 0.5, 1.0), line * 0.6);
 	NORMAL_MAP = mix(rough_top, texture(stones_normal, UV * 0.6).xyz, hole);
 	NORMAL_MAP_DEPTH = 1.3;
-	ROUGHNESS = 0.96;
-	SPECULAR = 0.2;
+	// чистый накатанный асфальт чуть блестит против солнца, пыль и ямы нет
+	float clean = (1.0 - hole) * (1.0 - clamp(dusty * 2.0, 0.0, 1.0)) * smoothstep(0.95, 0.6, broad.b);
+	ROUGHNESS = mix(0.96, 0.62, clean);
+	SPECULAR = mix(0.2, 0.45, clean);
 }
