@@ -13,7 +13,7 @@ const CONTROL_POINTS := {
 }
 const LABEL_HEIGHT := 25.0
 const PLAYER_HELP := "WASD бег, Shift быстрее, Ctrl шагом, пробел прыжок, колесо камера, P в туалет\nЛевая кнопка мыши удар, правая блок, Q перекат\nE сесть в машину, на велосипед или мопед, F говорить с жителями, T телефон, F2 полёт над картой, Esc меню"
-const CAR_HELP := "WASD ехать, пробел ручник, V вид из салона, R поставить на колёса\nРадио: Q и Z станция, C другая песня, [ ] громкость\nE выйти, F2 полёт над картой, Esc меню"
+const CAR_HELP := "WASD ехать, пробел ручник, V вид из салона, L фары, R поставить на колёса, держать R починить\nРадио: Q и Z станция, C другая песня, [ ] громкость\nE выйти, F2 полёт над картой, Esc меню"
 const BIKE_HELP := "WASD ехать, Shift быстрее, пробел задний тормоз и занос\nE сойти, F2 полёт над картой, Esc меню"
 const MOPED_HELP := "WASD ехать, пробел задний тормоз и занос, L фара\nE сойти, F2 полёт над картой, Esc меню"
 const FLY_HELP := "WASD движение, Q/E ниже и выше, Shift быстрее\nF2 вернуться на землю, Esc меню"
@@ -57,6 +57,9 @@ func _ready() -> void:
 		_minimap.places["Михалыч"] = Vector2(garage.global_position.x, garage.global_position.z)
 	add_child(_minimap)
 	add_child(_wallet)
+	var gates := Breakables.new()
+	gates.name = "Breakables"
+	add_child(gates)
 	_needs.player = _player
 	add_child(_needs)
 	_weather.day = _day

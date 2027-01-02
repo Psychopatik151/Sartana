@@ -16,6 +16,7 @@ text = "Привет! {Калімера!|Доброе утро!}
 
 [node name="Blouse" instance=ExtResource("1")]
 height = 1.7
+female = true
 dialogue = SubResource("dialogue")
 walk_stride = 1.41
 

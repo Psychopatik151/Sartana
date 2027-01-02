@@ -85,6 +85,8 @@ func _leave(go: Callable) -> void:
 
 func _on_saved(ok: bool) -> void:
 	_saved.text = "Игра сохранена" if ok else "Не получилось сохранить игру"
+	if _menu.visible:
+		return  # на паузе об этом пишет само меню
 	if _note:
 		_note.kill()
 	_saved.modulate.a = 1.0

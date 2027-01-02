@@ -131,6 +131,25 @@ def wheel_of(number, low, high, center):
     return None
 
 
+def panel_of(material, low, high):
+    """Что отваливается при ударе: капот, багажник, бамперы. Границы куска в метрах: нос по +Z, верх по +Y."""
+    wide = high[0] - low[0]
+    if material == "car_paint" and wide > 1.2 and low[1] > .69:
+        if low[2] > .85:
+            return "Hood"
+        if high[2] < -1.5:
+            return "Trunk"
+    if material == "car_chrome" and low[2] < -2.15 and low[1] > .71 and high[1] < .8 and abs(low[0]) < .68:
+        return "Trunk"  # надпись на крышке
+    bar = material == "car_chrome" and wide > .7  # половина самой балки, она загибается за угол
+    if material in ("car_chrome", "car_black", "car_metal") and low[1] > .25 and high[1] < .505:
+        if low[2] > (1.55 if bar else 1.66):
+            return "BumperFront"
+        if high[2] < (-1.8 if bar else -2.0):
+            return "BumperRear"
+    return None
+
+
 def to_game(points):
     """Миллиметры исходника в метры. В Blender нос по -Y, после экспорта в glTF это +Z."""
     return (points - (MIDDLE_X, MIDDLE_Y, GROUND_Z)) * (-K, -K, K)
@@ -153,6 +172,9 @@ for number, verts, normals, tris, island in read_source(sys.argv[1]):
         node = "SteeringWheel" if number in STEERING else wheel_of(number, low, high, center) or "Body"
         if material == "car_glass":
             node = "Glass"
+        if node == "Body":
+            box = to_game(points)[:, [0, 2, 1]] * (1, 1, -1)
+            node = panel_of(material, box.min(0), box.max(0)) or node
         pieces = [(material, part)]
         if material == "rear_lamp":  # снаружи поворотник, внутри белый фонарь заднего хода
             outer = np.abs(verts[part].mean(1)[:, 0] - MIDDLE_X) > 565
@@ -185,6 +207,10 @@ def build(node, parts):
     if node.startswith("Wheel"):
         tire = np.vstack([v for v, _, _ in parts["car_tire"]])
         frame = Matrix.Translation(Vector(((tire.min(0) + tire.max(0)) / 2).tolist()))
+    elif node in ("Hood", "Trunk"):  # начало координат на петлях: у стекла
+        sheet = max((v for v, _, _ in parts["car_paint"]), key=len)
+        hinge = sheet[:, 1].max() if node == "Hood" else sheet[:, 1].min()
+        frame = Matrix.Translation(Vector((0, float(hinge), float(sheet[:, 2].max()))))
     elif node == "SteeringWheel":
         rim = max((v for v, _, _ in parts["car_black"]), key=lambda v: np.ptp(v[:, 0]))
         middle = (rim.min(0) + rim.max(0)) / 2

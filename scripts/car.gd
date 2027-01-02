@@ -1,7 +1,7 @@
 class_name Car
 extends VehicleBody3D
 ## Машина, в которую можно сесть: E сесть и выйти, W газ, S тормоз и задний ход, A/D руль,
-## пробел ручник, V вид из салона, R поставить на колёса. Нос смотрит по +Z.
+## пробел ручник, V вид из салона, L фары, R поставить на колёса, держать R починить. Нос смотрит по +Z.
 ##
 ## Подвеску считает VehicleBody3D, а сцепление шин эта программа: так машина поворачивает
 ## на любой скорости и управляемо идёт боком. Числа каждой модели лежат в specs.
@@ -29,6 +29,8 @@ const SLIDING_GRIP := 0.85  # доля сцепления у шины, кото�
 const ROLLING := 0.25  # м/с², накат без газа
 const STICK_SPEED := 3.0  # м/с, медленнее шины просто держат машину на месте
 const DRIFT_SPEED := 4.0  # м/с, медленнее заноса нет
+const KERB_GIVE := 0.5  # какую долю удара о бордюр кузов получает сразу, остальное съедают шина и пружина
+const REPAIR_HOLD := 1.5  # с, сколько держать R, чтобы починить машину
 
 var transport: Transport  # решает, что герою ближе: машина или велосипед; без него машина работает сама
 var occupied := false
@@ -40,6 +42,9 @@ var rpm := 0.0
 var throttle := 0.0
 var skid := 0.0  # 0 шины держат, 1 полный занос
 
+var damage: CarDamage  # вмятины, стёкла, мотор
+var lights: CarLights
+
 var _steer := 0.0
 var _slide := 0.0  # 0 задние шины держат, 1 сорваны ручником
 var _course := 0.0  # куда едет машина
@@ -48,6 +53,9 @@ var _gear := 0
 var _box: AABB  # габариты кузова
 var _wheelbase := 2.4
 var _wheels: Array[VehicleWheel3D] = []
+var _contacts: Array[Vector3] = []  # где колёса касались земли на прошлом шаге
+var _shake := 0.0
+var _repairing := 0.0
 var _smoke: Array[GPUParticles3D] = []
 var _still := 0.0
 var _look_idle := 10.0
@@ -87,13 +95,22 @@ func _ready() -> void:
 		wheel.transform = Transform3D.IDENTITY
 		var place: VehicleWheel3D = get_node(title)
 		place.wheel_friction_slip = 0.0  # сцепление считает _tyre
+		place.suspension_stiffness = specs.spring
+		place.damping_compression = specs.damping * 0.7
+		place.damping_relaxation = specs.damping
 		_wheels.append(place)
+		_contacts.append(Vector3.INF)
 	_wheelbase = _wheels[0].position.z - _wheels[2].position.z
 	for shape: CollisionShape3D in find_children("*", "CollisionShape3D", false):
 		var part := shape.transform * shape.shape.get_debug_mesh().get_aabb()
 		_box = _box.merge(part) if _box.has_volume() else part
 	_smoke.assign([$SmokeL, $SmokeR])
 	_prepare_brake_light()
+	damage = preload("res://scenes/car_damage.tscn").instantiate()
+	add_child(damage)
+	lights = preload("res://scenes/car_lights.tscn").instantiate()
+	add_child(lights)
+	add_child(preload("res://scenes/car_exhaust.tscn").instantiate())
 	_repaint()
 	var lights := Headlights.new()
 	lights.setup(self, Vector3(0.0, 1.15, _box.end.z + 0.05))
@@ -214,7 +231,7 @@ func _drive(gas: float, turn: float, handbrake: bool, speed: float, delta: float
 	var force := 0.0
 	throttle = 0.0 if braking else absf(gas)
 	if not braking:
-		force = gas * minf(specs.drive_force, specs.power / maxf(absf(speed), 1.0))
+		force = gas * minf(specs.drive_force, specs.power / maxf(absf(speed), 1.0)) * damage.power()
 		if gas < 0.0:
 			force *= clampf((1.0 - absf(speed) * 3.6 / specs.reverse_speed) * 4.0, 0.0, 1.0)
 	var top := specs.max_speed / 3.6
@@ -234,6 +251,7 @@ func _drive(gas: float, turn: float, handbrake: bool, speed: float, delta: float
 		stop = ROLLING
 	var worst := 0.0
 	for i in _wheels.size():
+		_climb(i)
 		var rear := i > 1
 		var share := (specs.rear_drive if rear else 1.0 - specs.rear_drive) * 0.5
 		var locked := handbrake and rear
@@ -244,7 +262,7 @@ func _drive(gas: float, turn: float, handbrake: bool, speed: float, delta: float
 	_balance(turn, drifting, delta)
 	skid = move_toward(skid, worst, delta * 6.0)
 	_update_rpm(speed, delta)
-	_brake_light.emission_energy_multiplier = 2.5 if is_running() and (braking or handbrake) else 0.0
+	_brake_light.emission_energy_multiplier = 2.5 if is_running() and (braking or handbrake) else (0.7 if lights.mode > 0 else 0.0)
 
 
 ## Ручник срывает заднюю ось. Дальше занос держится, пока нажаты газ и поворот.
@@ -266,7 +284,7 @@ func _update_slide(gas: float, turn: float, handbrake: bool, speed: float, drift
 ## Нажатая клавиша добавляет угол, при котором шины держат лучше всего, и не больше.
 func _turn_wheels(turn: float, speed: float, drifting: float, delta: float) -> void:
 	var lock := deg_to_rad(specs.steer_angle)
-	_steer = move_toward(_steer, clampf(drifting + turn * steer_limit(speed), -lock, lock), specs.steer_rate * delta)
+	_steer = move_toward(_steer, clampf(drifting + turn * steer_limit(speed) + damage.pull, -lock, lock), specs.steer_rate * delta)
 	steering = _steer
 	_steering_wheel.basis = _steering_rest * Basis(Vector3.UP, _steer * STEERING_RATIO)
 	_driver.turn = _steer * STEERING_RATIO
@@ -317,6 +335,54 @@ func _tyre(wheel: VehicleWheel3D, rear: bool, force: float, stop: float, locked:
 	apply_force(ahead * push + left * hold, center + arm - global_position)
 	var fast := smoothstep(2.0, 6.0, velocity.length())
 	return fast * maxf(smoothstep(1.3, 3.5, slip) * (1.0 if rear else 0.5), 1.0 if locked else 0.0)
+
+
+## Наезд на бордюр или лежачего полицейского. Колесо упирается в край и получает толчок назад и вверх:
+## шагом машина переваливается, на скорости её бьёт и подбрасывает.
+func _climb(i: int) -> void:
+	var wheel := _wheels[i]
+	var before := _contacts[i]
+	if not wheel.is_in_contact():
+		_contacts[i] = Vector3.INF
+		return
+	var now := wheel.get_contact_point()
+	_contacts[i] = now
+	var step := now - before
+	if before == Vector3.INF or step.length() > 1.5:
+		return
+	var rise := step.dot(global_basis.y)
+	var along := step - global_basis.y * rise
+	var run := along.length()
+	var speed := linear_velocity.slide(global_basis.y).length()
+	if rise < 0.015 or speed < 0.4 or rise < run * 0.1:
+		return
+	var ahead := along / run if run > 0.01 else linear_velocity.slide(global_basis.y).normalized()
+	# у отвесного края колесо касается его боком, у пологого горба ход вверх виден по самому подъёму
+	var lean := rise / sqrt(rise * rise + run * run)
+	var low := before + global_basis.y * rise * 0.5
+	var ray := PhysicsRayQueryParameters3D.create(low - ahead * 0.05, low + ahead * (run + 0.1), 1, [get_rid()])
+	var edge := get_world_3d().direct_space_state.intersect_ray(ray)
+	if not edge.is_empty() and absf(edge.normal.dot(global_basis.y)) < 0.4:
+		var part := clampf(1.0 - rise / wheel.wheel_radius, 0.0, 1.0)
+		lean = sqrt(1.0 - part * part)
+	var share := mass / _wheels.size()
+	var back := share * speed * lean * KERB_GIVE
+	# заехать наверх не бесплатно: на подъём уходит скорость
+	var toll := minf(share * GRAVITY * rise / speed, share * speed * 0.9)
+	var push := -ahead * (back * lean * 0.5 + toll) + global_basis.y * back * sqrt(1.0 - lean * lean) * lerpf(0.9, 0.25, lean)
+	apply_impulse(push, now + global_basis.y * 0.2 - global_position)
+	var jolt := speed * lean * 0.5
+	if jolt > 0.5:
+		shake(jolt * 0.05)
+		damage.thump(now, jolt)
+	if jolt > 6.0:  # на такой скорости гнутся диски и рычаги
+		damage.health = maxf(damage.health - 0.03, 0.0)
+		damage.pull = clampf(damage.pull + randf_range(-0.012, 0.012), -0.035, 0.035)
+
+
+## Трясёт камеру, force 1 это очень сильный удар.
+func shake(force: float) -> void:
+	_shake = clampf(maxf(_shake, force), 0.0, 1.0)
 
 
 ## Помогает держать угол. В заносе клавиша поворота разворачивает машину боком, отпущенная
@@ -384,6 +450,11 @@ func _process(delta: float) -> void:
 	_arm.spring_length = lerpf(_arm.spring_length, _zoom, 1.0 - exp(-10.0 * delta))
 	var wide := FOV + FOV_SPEED * minf(linear_velocity.length() / 40.0, 1.0)
 	_chase.fov = lerpf(_chase.fov, wide, 1.0 - exp(-3.0 * delta))
+	_shake = move_toward(_shake, 0.0, delta * 1.8)
+	var camera := _cabin if _inside else _chase
+	camera.h_offset = randf_range(-0.12, 0.12) * _shake * _shake
+	camera.v_offset = randf_range(-0.12, 0.12) * _shake * _shake
+	_update_repair(delta)
 	_look_idle += delta
 	if _look_idle > LOOK_RETURN and absf(forward_speed()) > 2.0:
 		var ahead := linear_velocity  # в заносе видно, куда машина едет, а не куда смотрит нос
@@ -391,6 +462,14 @@ func _process(delta: float) -> void:
 		_rig.rotation.y = lerp_angle(_rig.rotation.y, atan2(-ahead.x, -ahead.z), ease_out)
 		_rig.rotation.x = lerpf(_rig.rotation.x, -0.22, ease_out)
 	_cabin.rotation = Vector3(_cabin_look.y, PI + _cabin_look.x, 0.0)
+
+
+## Пока в посёлке нет автомеханика, разбитую машину чинит долгое нажатие R.
+func _update_repair(delta: float) -> void:
+	_repairing = _repairing + delta if Input.is_physical_key_pressed(KEY_R) else 0.0
+	if _repairing > REPAIR_HOLD:
+		_repairing = -INF  # один раз за нажатие
+		damage.repair()
 
 
 func _can_enter() -> bool:
@@ -410,6 +489,7 @@ func _enter() -> void:
 	freeze = false
 	sleeping = false
 	_still = 0.0
+	damage.prepare()
 	player.set_riding(true)
 	terrain.collision_target = self
 	_driver.visible = true

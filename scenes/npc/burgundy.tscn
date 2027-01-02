@@ -17,6 +17,7 @@ text = "Добрый день!
 
 [node name="Burgundy" instance=ExtResource("1")]
 height = 1.66
+female = true
 dialogue = SubResource("dialogue")
 walk_stride = 1.41
 
