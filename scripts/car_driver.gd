@@ -8,6 +8,7 @@ extends Node3D
 @export var rim_radius := 0.215
 @export var palm := 0.075  # от запястья до середины ладони
 
+const ANIMATIONS := "res://assets/models/mannequin/mannequin.glb"  # отсюда поза водителя
 const MAX_HAND_TURN := 0.9  # дальше руль проскальзывает в ладонях
 
 var turn := 0.0  # поворот руля, рад
@@ -17,11 +18,21 @@ var _skeleton: Skeleton3D
 var _wheel_rest := Transform3D.IDENTITY
 
 
-## Сажает за руль копию модели игрока.
+## Сажает за руль копию модели героя или жителя. Скелет у них один, но у жителей нет своих анимаций.
 func seat(model_scene: PackedScene) -> void:
-	add_child(model_scene.instantiate())
+	var model := model_scene.instantiate()
+	add_child(model)
 	_skeleton = find_children("*", "Skeleton3D", true, false)[0]
-	var animation: AnimationPlayer = find_children("*", "AnimationPlayer", true, false)[0]
+	var players := find_children("*", "AnimationPlayer", true, false)
+	if players.is_empty():
+		var borrowed: Node = load(ANIMATIONS).instantiate()
+		var source: AnimationPlayer = borrowed.find_children("*", "AnimationPlayer", true, false)[0]
+		var copy := AnimationPlayer.new()
+		model.add_child(copy)
+		copy.add_animation_library(&"", source.get_animation_library(&""))
+		players.append(copy)
+		borrowed.free()
+	var animation: AnimationPlayer = players[0]
 	animation.play("Driving")
 	animation.advance(0.0)
 	animation.pause()
