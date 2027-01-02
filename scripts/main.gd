@@ -11,7 +11,7 @@ const CONTROL_POINTS := {
 	"Въездной знак": Vector2(-1951, 664),
 }
 const LABEL_HEIGHT := 25.0
-const PLAYER_HELP := "WASD бег, Shift быстрее, Ctrl шагом, пробел прыжок, колесо камера\nE сесть в машину, на велосипед или мопед, F говорить с жителями, T телефон, F2 полёт над картой, Esc отпустить мышь"
+const PLAYER_HELP := "WASD бег, Shift быстрее, Ctrl шагом, пробел прыжок, колесо камера, P в туалет\nE сесть в машину, на велосипед или мопед, F говорить с жителями, T телефон, F2 полёт над картой, Esc отпустить мышь"
 const CAR_HELP := "WASD ехать, пробел ручник, V вид из салона, R поставить на колёса\nРадио: Q и Z станция, C другая песня, [ ] громкость\nE выйти, F2 полёт над картой, Esc отпустить мышь"
 const BIKE_HELP := "WASD ехать, Shift быстрее, пробел задний тормоз и занос\nE сойти, F2 полёт над картой, Esc отпустить мышь"
 const MOPED_HELP := "WASD ехать, пробел задний тормоз и занос, L фара\nE сойти, F2 полёт над картой, Esc отпустить мышь"
@@ -31,6 +31,7 @@ var _lamps: VillageLamps = preload("res://world/village_lamps.tscn").instantiate
 var _night_people: NightWalkers = preload("res://world/npc_night.tscn").instantiate()
 var _police: Police = preload("res://scenes/police/police.tscn").instantiate()
 var _wallet: Wallet = preload("res://scenes/wallet.tscn").instantiate()
+var _needs: HeroNeeds = preload("res://scenes/needs.tscn").instantiate()
 var _body: BodyShape = preload("res://scenes/body_shape.tscn").instantiate()
 
 @onready var _terrain: Terrain3D = $Terrain3D
@@ -50,6 +51,8 @@ func _ready() -> void:
 	_minimap.places = CONTROL_POINTS
 	add_child(_minimap)
 	add_child(_wallet)
+	_needs.player = _player
+	add_child(_needs)
 	_weather.day = _day
 	add_child(_weather)
 	_lamps.terrain = _terrain
