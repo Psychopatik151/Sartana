@@ -1,0 +1,1 @@
+Рельеф из tools/relief уже наложен на карту. Файл удаляет tools/import_terrain.gd.

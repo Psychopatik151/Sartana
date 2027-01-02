@@ -11,7 +11,7 @@ size = Vector3(2.2260246, 1.85, 0.1)
 size = Vector3(2.2260246, 1.85, 0.1)
 
 [node name="SchoolGate" type="Node3D" unique_id=1855706251 node_paths=PackedStringArray("left", "right")]
-transform = Transform3D(0.966252, 0, 0.25759858, 0, 1, 0, -0.25759858, 0, 0.966252, 424.1914, 14.534558, 216.741)
+transform = Transform3D(0.966252, 0, 0.25759858, 0, 1, 0, -0.25759858, 0, 0.966252, 424.1914, 15.6175, 216.741)
 script = ExtResource("1_lc7pk")
 left = NodePath("СтворкаЛевая")
 right = NodePath("СтворкаПравая")

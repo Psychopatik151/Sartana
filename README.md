@@ -49,6 +49,7 @@
 | `world/boot.tscn` | первая сцена: проверяет файлы и открывает карту |
 | `world/main.tscn` | карта посёлка |
 | `world/terrain/` | рельеф, 64 куска по 512 × 512 м |
+| `world/water.tscn` | поверхность Кальмиуса и прудов |
 | `world/street_kurkchi.tscn` | улица у школы: дома, заборы, деревья, столбы |
 | `world/tractor_yard.tscn` | двор за школой: тракторы МТЗ-80, бетонный забор и ворота. Часть забора за футбольным полем заменяет старая постройка (`SHED`). Забор со стороны школы слит в куски, его линия, упоры и большое дерево у забора заданы в `tools/build_tractor_yard.gd`. Створки можно повернуть в редакторе |
 | `world/school_playground.tscn` | турники, детская площадка и скамейки у школы |
@@ -183,7 +184,7 @@ body.train(2, "Штанга")  # мышц станет больше на 2 из 
 
 Новая машина: сцена со скриптом `scripts/car.gd`, как у ВАЗ-2103, и свой файл `CarSpecs` в `assets/cars`. Мощность, скорость, привод, сцепление и занос у каждой свои.
 
-За пределами квартала у школы дороги нарисованы на земле: ехать по ним можно, но домов, заборов и бордюров там нет. Река тоже нарисована, машина едет по ней как по земле.
+За пределами квартала у школы дороги нарисованы на земле: ехать по ним можно, но домов, заборов и бордюров там нет. Кальмиус неглубокий, машина может проехать по дну.
 
 Модель собрана из работы [assg709](https://sketchfab.com/3d-models/0afaec0b8352486b836e921c77381859). Чтобы пересобрать, скачайте её в формате glTF (.glb) и выполните `python tools/models/build_car_2103.py raw_data/vaz2103.glb` (нужны `numpy scipy pillow bpy`).
 
@@ -292,21 +293,43 @@ get_tree().call_group(&"social", &"report", &"crash", place, node)              
 - Громкость в салоне и снаружи: `cabin_db` и `street_db` в `scenes/audio/car_radio.tscn`. Общая: вкладка **Аудио**, шина «Радио».
 - Скачать песни заново: `python tools/audio/build_radio.py`, пересобрать свои: `python tools/audio/make_radio_songs.py`.
 
-## Известные ограничения рельефа
+## Рельеф
 
-- Исходные данные имеют шаг 30 м. В высоту входят крыши и деревья, поэтому местами есть ложные бугры.
-- Русло Кальмиуса и балки ещё не врезаны. Вода пока только нарисована на земле.
-- Ширина дорог условная.
+Земля повторяет настоящую Сартану: от 1 м у Кальмиуса до 70 м на северо-западе, без увеличения высоты.
+
+- **Настоящее:** холмы, балки, долина Кальмиуса и уклоны улиц. Высоты взяты из Copernicus DEM, шаг 30 м. Вторая открытая модель высот после вычета общего сдвига 1,5 м расходится с ними в среднем на 0,6 м. Места реки, прудов, ручьёв и дорог взяты из OpenStreetMap.
+- **Расчёт:** крыши и деревья, которые попали в данные, убраны, поэтому под домами высота приблизительная.
+- **Придумано:** всё мельче 30 м. Это кочки, ямы, промоины, канавы у дорог, волны на асфальте, уступы у домов, глубина реки (до 1,3 м) и ручьёв. Мостов пока нет, дорога идёт через реку по насыпи.
+
+Школа, стадион, площадки, магазин, пустырь и «Спарта» стоят на прежней высоте, ровные места перечислены в `FLAT` в `tools/relief/build_relief.py`. Там же в начале сила бугров, волн и канав.
+
+Вода лежит в `world/water.tscn`, цвет и рябь меняются в `assets/materials/water.tres`. Она без столкновений: герой и машина идут по дну.
+
+Новые предметы ставьте по высоте земли: `terrain.data.get_height(место)` в игре или `height_map` из `world/terrain` в скриптах сборки.
 
 ## Как собрать рельеф заново
 
-Обычно это не нужно. Команда перезаписывает `world/terrain`, и ручные правки рельефа пропадут.
+Обычно это не нужно. Команды перезаписывают `world/terrain`, и ручные правки рельефа пропадут. Накладывать мелкий рельеф дважды нельзя, скрипт это проверяет.
 
 1. Положите в папку `raw_data` файл `dem.tif` ([Copernicus DEM, лист N47 E037](https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N47_00_E037_00_DEM/Copernicus_DSM_COG_10_N47_00_E037_00_DEM.tif)).
-2. Скачайте слои Overture Maps. Повторите команду для `land`, `water`, `segment` и `building`:
-   `overturemaps download --bbox=37.62,47.13,37.76,47.23 -f geoparquet --type=land_use -o raw_data/land_use.parquet`
-3. Выполните `python tools/build_maps.py`.
-4. Выполните `godot --headless --script res://tools/import_terrain.gd`.
+2. Проще всего вернуть из Git папку `world`, модели `assets/models/roads` и `assets/models/houses/background.glb` и `tools/street_layout.json` такими, какими они были до первого появления `tools/relief/applied.txt`, и удалить этот файл. Всё, что построено позже, потом пересоберите его скриптами.
+3. Выполните по порядку:
+
+```
+pip install numpy scipy pillow rasterio
+godot --headless --script res://tools/relief/scan_objects.gd
+godot --headless --script res://tools/relief/dump_terrain.gd
+python tools/relief/build_relief.py
+python tools/relief/apply_scenes.py
+godot --headless --script res://tools/relief/apply_terrain.gd
+godot --script res://tools/relief/apply_terrain.gd -- copies     # без --headless, иначе трава и заборы пропадут
+godot --script res://tools/build_memorial.gd     # братская могила берёт высоты с новой земли
+godot --headless --import
+```
+
+Если нужна совсем новая раскраска земли, сначала скачайте слои Overture Maps. Повторите команду для `land`, `water`, `segment` и `building`:
+`overturemaps download --bbox=37.62,47.13,37.76,47.23 -f geoparquet --type=land_use -o raw_data/land_use.parquet`
+Потом выполните `python tools/build_maps.py` и `godot --headless --script res://tools/import_terrain.gd`, пересоберите улицу и только после этого накладывайте рельеф.
 
 ## Улица у школы: что настоящее, а что условное
 

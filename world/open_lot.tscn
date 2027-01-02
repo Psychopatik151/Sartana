@@ -127,7 +127,7 @@ transform = Transform3D(0.96983653, 0, 0.24375618, 0, 1, 0, -0.24375618, 0, 0.96
 shape = SubResource("BoxShape3D_tg1y4")
 
 [node name="Форма13" type="CollisionShape3D" parent="Опоры" unique_id=1193726424]
-transform = Transform3D(0.92103255, -0.0106337005, 0.38934046, 0.019994667, 0.9996001, -0.019998666, -0.38897207, 0.026204154, 0.9208768, 267.95746, 18.346294, 348.60483)
+transform = Transform3D(0.92103255, -0.0106337005, 0.38934046, 0.019994667, 0.9996001, -0.019998666, -0.38897207, 0.026204154, 0.9208768, 267.95746, 18.5641, 348.60483)
 shape = SubResource("CylinderShape3D_1fpv1")
 
 [node name="Форма14" type="CollisionShape3D" parent="Опоры" unique_id=1863728626]
