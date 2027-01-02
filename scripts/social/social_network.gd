@@ -50,7 +50,7 @@ var _quiet := {}  # вид: когда о таком снова можно пи�
 var _counts := {}  # вид: сколько раз за сегодня
 var _counted_day := 0
 var _loaded := false  # лента пришла из сохранения
-var _later: Array[Dictionary] = []  # комментарии, которые ещё не написаны: at, post, author, text
+var _later: Array[Dictionary] = []  # комментарии, которые ещё не написаны: at, post, comment
 
 
 func _ready() -> void:
@@ -500,11 +500,11 @@ func _discuss(post: SocialPost, kind: String, facts: Dictionary, count: int, at_
 		var lines: Array = SocialPhrases.COMMENTS[kind if randf() < 0.75 else "any"]
 		var words := facts.duplicate()
 		words["род"] = facts.get("род", post.get_meta(&"gender", "м"))
-		var comment := {"at": at, "post": post, "author": person[0], "text": _writer.write(lines, person[1], words)}
+		var comment := {"author": person[0], "text": _writer.write(lines, person[1], words)}
 		if at_once:
 			post.comments.append(comment)
 		else:
-			_later.append(comment)
+			_later.append({"at": at, "post": post, "comment": comment})
 
 
 ## Лайки капают, комментарии приходят не сразу.
@@ -515,9 +515,9 @@ func _grow() -> void:
 			post.likes += randi_range(1, ceili(post.fame * 2.0))
 			changed.emit(post)
 	var now := Time.get_ticks_msec() / 1000.0
-	for comment: Dictionary in _later.filter(func(item: Dictionary) -> bool: return item.at <= now):
-		_later.erase(comment)
-		var post: SocialPost = comment.post
+	for item: Dictionary in _later.filter(func(row: Dictionary) -> bool: return row.at <= now):
+		_later.erase(item)
+		var post: SocialPost = item.post
 		if post in posts:
-			post.comments.append(comment)
+			post.comments.append(item.comment)
 			changed.emit(post)
