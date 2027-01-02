@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="MopedSpecs" format=3]
+
+[ext_resource type="Script" path="res://scripts/moped_specs.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/audio/moped/two_stroke_idle.wav" id="idle"]
+[ext_resource type="AudioStream" path="res://assets/audio/moped/two_stroke_mid.wav" id="mid"]
+[ext_resource type="AudioStream" path="res://assets/audio/moped/two_stroke_high.wav" id="high"]
+[ext_resource type="AudioStream" path="res://assets/audio/moped/two_stroke_start.wav" id="start"]
+[ext_resource type="AudioStream" path="res://assets/audio/moped/two_stroke_stop.wav" id="stop"]
+
+[resource]
+script = ExtResource("1")
+title = "Дельта"
+hint = "«Дельту»"
+cruise_speed = 50.0
+max_speed = 62.0
+acceleration = 2.0
+thrust = 0.8
+braking = 4.5
+steer_angle = 42.0
+cornering = 5.8
+rider_lean = 0.36
+gears = 3
+idle_rpm = 1800.0
+top_rpm = 5600.0
+smoke = 1.0
+loops = Array[AudioStream]([ExtResource("idle"), ExtResource("mid"), ExtResource("high")])
+loop_rpm = PackedFloat32Array(2080, 4700, 6450)
+start_sound = ExtResource("start")
+stop_sound = ExtResource("stop")

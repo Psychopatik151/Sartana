@@ -51,7 +51,12 @@ const FIGHT_LIBRARY := "res://assets/models/npc/fight_anims.res"
 const MODEL_HEIGHT := 1.768  # рост моделей до масштаба
 const RADIUS := 0.28
 const PERSONAL := 0.75  # м между серединами тел при обходе
-const LOOK_AHEAD := 3.0
+const LOOK_AHEAD := 5.0  # м, кого дальше, того ещё не замечает
+const HORIZON := 2.4  # с, на столько вперёд прикидывает, где окажутся люди
+const THINK_TIME := 0.15  # как часто выбирает, куда идти, с
+const WAYS: Array[float] = [0.0, 0.3, -0.3, 0.6, -0.6, 0.95, -0.95, 1.4, -1.4, 1.8, -1.8]  # повороты от прямого пути, рад
+const PLAYER_GAP := 0.68  # м, ближе к игроку сам не подходит: вместе их тела 0,58
+const STEP_OUT := 0.7  # м, насколько ради обхода выходит за side_limit
 const SLOW_STEP := 0.15  # как часто вдали двигается скелет, с
 const DODGE_SPEED := 3.2
 const DODGE_TIME := 1.3  # за столько секунд до наезда отскакивает
@@ -69,11 +74,16 @@ var tier := 0  # 0 рядом, 1 вдали, 2 не видно
 var _length := 0.0
 var _along := 0.0
 var _way := 1.0
-var _side := 0.0
 var _to_stop := 0.0
 var _timer := 0.0
 var _blocked := 0.0
 var _pace := 0.0
+var velocity := Vector2.ZERO  # как идёт на самом деле, по ней его обходят другие
+var _heading := 0.0  # на сколько свернул с прямого пути, обходя кого-то
+var _halt := false  # пройти негде, пережидает
+var _crowded := false  # рядом кто-то есть
+var _plan_left := 0.0
+var _squeeze := 0.0  # столько секунд не замечает других жителей, чтобы толпа не стояла в калитке
 var _facing := 0.0
 var _ground := 0.0
 var _probed := Vector2.INF
@@ -129,10 +139,9 @@ func setup() -> void:
 			_points.append(route.curve.get_closest_offset(route.curve.get_point_position(i)))
 		_along = clampf(start, 0.0, 1.0) * _length
 		_way = -1.0 if backwards else 1.0
-		_side = _lane_side()
 		_next_point = _find_next_point()
 		_to_stop = randf_range(walk_between.x, walk_between.y) * randf()
-		var at := _on_route(_along, _side)
+		var at := _on_route(_along, _lane_side())
 		global_position = Vector3(at.x, global_position.y, at.y)
 		_probe(true)
 		global_position.y = _ground
@@ -153,7 +162,7 @@ func setup() -> void:
 
 ## Чем дальше камера, тем меньше работы. Невидимые стоят.
 func set_tier(distance: float) -> void:
-	var value := 0 if distance < 60.0 else (1 if distance < 150.0 else 2)
+	var value := 2 if school_away else 0 if distance < 60.0 else (1 if distance < 150.0 else 2)
 	var shadows := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if distance < 45.0 \
 			else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if (_meshes[0] as GeometryInstance3D).cast_shadow != shadows:
@@ -183,11 +192,13 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if school_away or not school_exit.is_empty(): return
 	_timer -= delta
 	if _shout_left > 0.0:
 		_shout_left -= delta
 		if _shout_left <= 0.0:
 			hush()
+	var from := global_position
 	match state:
 		State.WALK:
 			_walk(delta)
@@ -212,6 +223,7 @@ func _physics_process(delta: float) -> void:
 				collision_layer = 1
 				if not (brawl and brawl.go_on(true)):
 					_resume()
+	velocity = Vector2(global_position.x - from.x, global_position.z - from.z) / delta
 	if state < State.FALL:
 		_watch_cars()
 		_watch_player()
@@ -221,32 +233,128 @@ func _physics_process(delta: float) -> void:
 
 func _walk(delta: float) -> void:
 	var at := Vector2(global_position.x, global_position.z)
-	var side := _choose_side(at)
-	var wanted := speed
-	if is_inf(side):
-		wanted = 0.0
-		_blocked += delta
-		if _blocked > PATIENCE:  # не пропускают: разворачивается
-			_turn_back()
-			_blocked = 0.0
-	else:
-		_blocked = maxf(_blocked - delta, 0.0)
-		_side = move_toward(_side, side, 0.9 * delta)
-	_pace = move_toward(_pace, wanted, 3.0 * delta)
 	# точка впереди по пути: к ней идёт и после того, как отскочил в сторону
-	var target := _on_route(clampf(_along + _way * 0.6, 0.0, _length), _side)
+	# обходя кого-то, смотрит дальше, иначе точка окажется прямо под тем, кого обходит
+	var far := 2.5 if _crowded and not stop_at_points else 0.9
+	var target := _on_route(clampf(_along + _way * far, 0.0, _length), _lane_side())
+	var ahead := _tangent()
+	var next := _walk_to(at, target, speed, delta)
+	var gone := (next - at).dot(ahead)
+	_along = clampf(_along + _way * gone, 0.0, _length)
+	_to_stop -= gone
+	# не пропускают: разворачивается
+	_blocked = _blocked + delta if gone < speed * delta * 0.25 else maxf(_blocked - delta, 0.0)
+	if _blocked > PATIENCE:
+		_blocked = 0.0
+		_turn_back()
+	_look_for_stop(next)
+
+
+## Шаг к цели в обход людей и машин. Возвращает, куда пришёл.
+func _walk_to(at: Vector2, target: Vector2, fast: float, delta: float) -> Vector2:
 	var to := target - at
-	var gap := to.length()
-	if gap > 0.02:
-		at += to / gap * minf(_pace * delta, gap)
-		if _pace > 0.05:
-			_turn(to, delta)
-	if gap < 0.9:
-		_along = clampf(_along + _way * _pace * delta, 0.0, _length)
-		_to_stop -= _pace * delta
-	_move_to(at, delta)
+	_squeeze -= delta
+	_plan_left -= delta
+	if _plan_left <= 0.0:
+		_plan_left = THINK_TIME
+		_think(at, to, fast)
+	_pace = move_toward(_pace, 0.0 if _halt else fast, (6.0 if _halt else 3.0) * delta)
+	var step := to.limit_length(_pace * delta).rotated(_heading)
+	var next := at + step
+	if _crowded:
+		next = _keep_off(at, next)
+	if step.length() > 0.05 * delta:
+		_turn(step, delta)
+	_move_to(next, delta)
 	_animate_walk()
-	_look_for_stop(at)
+	return next
+
+
+## Выбирает, куда свернуть. Сравнивает несколько направлений: сколько лишнего идти и не столкнётся ли
+## по дороге с кем-нибудь, если тот пойдёт как идёт. Если все хуже, чем постоять, стоит.
+func _think(at: Vector2, to: Vector2, fast: float) -> void:
+	var spots := PackedVector2Array()
+	var moves := PackedVector2Array()
+	var space := PackedFloat32Array()
+	for i in crowd.obstacles.size():
+		var who := crowd.owners[i]
+		if who == self or (_squeeze > 0.0 and who is Npc):
+			continue
+		var spot := crowd.obstacles[i] - at
+		var distance := spot.length()
+		if distance > LOOK_AHEAD:
+			continue
+		spots.append(spot)
+		moves.append(crowd.velocities[i])
+		# кто уже вплотную, от того хватит просто не приближаться
+		space.append(minf(PERSONAL if who is Npc else PERSONAL + 0.1, distance * 0.97))
+	_crowded = not spots.is_empty()
+	if not _crowded:
+		_heading = 0.0
+		_halt = false
+		return
+	var ahead := to.normalized()
+	var reach := to.length() if not route or not school_exit.is_empty() else INF
+	var best := 1.1 + _danger(Vector2.ZERO, spots, moves, space, INF)  # цена постоять
+	var heading := 0.0
+	_halt = true
+	for turn in WAYS:
+		var way := ahead.rotated(turn)
+		var price := absf(turn) * 0.5 + absf(turn - _heading) * 0.15 + (0.03 if turn < 0.0 else 0.0)
+		price += _danger(way * fast, spots, moves, space, reach)
+		if price >= best:
+			continue
+		if turn != 0.0 and not _can_step(at, way):
+			continue
+		best = price
+		heading = turn
+		_halt = false
+	if not _halt:
+		_heading = heading
+
+
+## Насколько тесно будет, если идти с такой скоростью: 0 свободно, больше 1 столкнётся.
+func _danger(walk: Vector2, spots: PackedVector2Array, moves: PackedVector2Array,
+		space: PackedFloat32Array, reach: float) -> float:
+	var worst := 0.0
+	var fast := walk.length()
+	var horizon := HORIZON if fast == 0.0 else minf(HORIZON, reach / fast)
+	for i in spots.size():
+		var closing := walk - moves[i]
+		var square := closing.length_squared()
+		var when := clampf(spots[i].dot(closing) / square, 0.0, horizon) if square > 0.0001 else 0.0
+		if when == 0.0:
+			continue  # расходятся
+		var gap := (spots[i] - closing * when).length()
+		if gap < space[i]:
+			worst = maxf(worst, (0.5 + 2.0 * (1.0 - gap / space[i])) * (1.0 - 0.6 * when / HORIZON))
+	return worst
+
+
+## Можно ли свернуть: не уходит далеко от своего пути и не упирается в забор.
+func _can_step(at: Vector2, way: Vector2) -> bool:
+	if route and school_exit.is_empty():
+		var centre := _on_route(_along, 0.0)
+		var ahead := _tangent()
+		var across := Vector2(-ahead.y, ahead.x)
+		var now := absf((at - centre).dot(across))
+		var then := absf((at + way * 0.6 - centre).dot(across))
+		if then > side_limit + STEP_OUT and then > now:
+			return false
+	return _is_open(way, 0.6)
+
+
+## Последняя проверка перед шагом: к игроку вплотную не подходит, а скользит мимо, поэтому не толкает.
+func _keep_off(at: Vector2, next: Vector2) -> Vector2:
+	if crowd.player_head == Vector3.INF:
+		return next
+	var player := Vector2(crowd.player_head.x, crowd.player_head.z)
+	if next.distance_to(player) >= PLAYER_GAP:
+		return next
+	var away := (at - player).normalized()
+	var step := next - at
+	step -= away * minf(step.dot(away), 0.0)
+	return at + step
 
 
 func _look_for_stop(at: Vector2) -> void:
@@ -317,52 +425,17 @@ func _go_home(delta: float) -> bool:
 		return false
 	if _clip != walk_clip and _timer > 0.0:
 		return false
-	for i in crowd.obstacles.size():
-		if crowd.owners[i] != self and crowd.obstacles[i].distance_to(at + to.limit_length(0.6)) < PERSONAL * 0.8:
+	if _clip != walk_clip:
+		if crowd.is_taken(self, _home, PERSONAL * 0.8):  # место заняли, ждёт
 			_start_busy()
 			return false
-	if _clip != walk_clip:
 		_play(walk_clip)
-	_pace = move_toward(_pace, speed, 3.0 * delta)
-	_turn(to, delta)
-	_move_to(at + to.limit_length(_pace * delta), delta)
-	_animate_walk()
+	_walk_to(at, _home, speed, delta)
+	_blocked = _blocked + delta if _halt else 0.0
+	if _blocked > PATIENCE:
+		_blocked = 0.0
+		_start_busy()
 	return true
-
-
-## Боковое смещение, при котором впереди никого нет. INF, если не обойти.
-func _choose_side(at: Vector2) -> float:
-	var ahead := _tangent()
-	var right := Vector2(-ahead.y, ahead.x) * _way  # вправо от направления пути, а не движения
-	var centre := _on_route(_along, 0.0)
-	var wanted := _lane_side()
-	var near := INF
-	var from := 0.0
-	for i in crowd.obstacles.size():
-		if crowd.owners[i] == self:
-			continue
-		var spot := crowd.obstacles[i]
-		var along := (spot - at).dot(ahead)
-		if along < -0.2 or along > LOOK_AHEAD:
-			continue
-		var side := (spot - centre).dot(right)
-		if absf(side - wanted) < PERSONAL and along < near:
-			near = along
-			from = side
-	if is_inf(near):
-		return wanted
-	var a := from + PERSONAL
-	var b := from - PERSONAL
-	var best := a if absf(a - _side) < absf(b - _side) else b
-	if absf(best) > side_limit:
-		best = a + b - best
-	if absf(best) > side_limit:
-		return INF if near < 1.1 else wanted
-	# вплотную сначала отходит вбок и не толкает
-	if near < 0.7 and absf(from - _side) < PERSONAL * 0.8:
-		_side = move_toward(_side, best, 0.02)
-		return INF
-	return best
 
 
 func _turn_back() -> void:
@@ -403,7 +476,7 @@ func _on_route(offset: float, side: float) -> Vector2:
 # --- разговор ---
 
 func can_talk() -> bool:
-	return dialogue != null and tier == 0 and state <= State.BUSY
+	return school_exit.is_empty() and not school_away and dialogue != null and tier == 0 and state <= State.BUSY
 
 
 ## Останавливается и поворачивается к игроку. Разговор ведёт NpcCrowd.
@@ -459,6 +532,7 @@ func _show_bubble(line: String) -> void:
 		_bubble = Label3D.new()
 		_bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		_bubble.font_size = 64
+		_bubble.layers = 2  # на снимках телефона реплик не видно
 		_bubble.outline_size = 18
 		_bubble.pixel_size = 0.0019
 		_bubble.width = 900.0
@@ -529,7 +603,7 @@ func _dodge(delta: float) -> void:
 	var to := _goal - at
 	_pace = DODGE_SPEED
 	if to.length() > 0.05:
-		at += to.limit_length(DODGE_SPEED * delta)
+		at = _keep_off(at, at + to.limit_length(DODGE_SPEED * delta))
 		_turn(to, delta * 3.0)
 		_animate_walk()
 	elif _clip != &"Stand":
@@ -564,6 +638,9 @@ func _fall(delta: float) -> void:
 
 func _resume() -> void:
 	_pace = 0.0
+	_blocked = 0.0
+	_plan_left = 0.0
+	_heading = 0.0
 	if route:
 		_along = route.curve.get_closest_offset(route.to_local(global_position))
 		_next_point = _find_next_point()
@@ -582,6 +659,11 @@ func _is_open(way: Vector2, distance: float) -> bool:
 
 
 # --- драка: этим пользуется NpcBrawl ---
+
+## Здесь ли житель: не ушёл и не уходит со двора.
+func is_around() -> bool:
+	return not school_away and school_exit.is_empty()
+
 
 func leave_company() -> void:
 	hush()
@@ -710,3 +792,86 @@ func _play(clip: StringName, blend := 0.35) -> void:
 
 func _clip_length(clip: StringName) -> float:
 	return _animation.get_animation(clip).length if _animation.has_animation(clip) else 1.0
+
+## Убирает жителя с карты или возвращает на его место. Так гости «Спарты» появляются только вечером.
+func set_away(away: bool) -> void:
+	if away == school_away:
+		return
+	school_away = away
+	collision_layer = 0 if away else 1
+	if away:
+		hush()
+		_partner = null
+		if brawl:
+			brawl.drop()
+		set_tier(1000.0)
+		return
+	if not route:
+		global_position = Vector3(_home.x, global_position.y, _home.y)
+		_facing = _home_facing
+		rotation.y = _facing
+	_resume()
+	set_tier(0.0)
+	reset_physics_interpolation()
+
+
+# Уход из школьного двора. Движение по пути обновляется и вдали от камеры.
+var school_away := false
+var school_exit := PackedVector2Array()
+var _day_place: Transform3D
+var _day_layer := 1
+
+func school_schedule(open: bool, leaving: bool, delta: float) -> void:
+	if school_away:
+		if open and not leaving:
+			school_away = false
+			global_transform = _day_place
+			_facing = rotation.y
+			_ground = global_position.y
+			collision_layer = _day_layer
+			_resume()
+			reset_physics_interpolation()
+			set_tier(0.0)
+		return
+	if school_exit.is_empty():
+		if not leaving and open: return
+		if state >= State.FIGHT and open: return  # сначала додерётся, встанет и вернётся
+		if brawl: brawl.drop()
+		_day_place = global_transform
+		_day_layer = collision_layer if collision_layer else 1
+		hush()
+		_partner = null
+		state = State.WALK
+		_play(walk_clip)
+		var p := global_position
+		var lane_offset := (get_index() % 3 - 1) * 0.35
+		if p.x > 425.0:
+			if p.z > 270:
+				school_exit.append_array(PackedVector2Array([Vector2(449,307),Vector2(441,271),Vector2(429,234)]))
+			school_exit.append_array(PackedVector2Array([Vector2(427,224),Vector2(424,216),Vector2(422,208)]))
+		elif p.z < 255:
+			school_exit.append_array(PackedVector2Array([Vector2(401,240),Vector2(422,234),Vector2(427,225),Vector2(424,216),Vector2(422,208)]))
+		elif route:
+			school_exit.append(Vector2(356,273))
+		else:
+			school_exit.append_array(PackedVector2Array([Vector2(368,292.4),Vector2(365.75,292.4),Vector2(363.77,292.22),Vector2(361,293.14),Vector2(355,273)]))
+		for k in school_exit.size():
+			school_exit[k] += Vector2(lane_offset,lane_offset)
+	if open:
+		var at := Vector2(global_position.x,global_position.z)
+		var next := _walk_to(at, school_exit[0], maxf(speed,1.35), delta)
+		velocity = (next - at) / delta
+		at = next
+		_blocked = _blocked + delta if _halt else maxf(_blocked - delta,0.0)
+		if _blocked > 2.0:  # жители застряли друг за другом: проходят, игрока всё равно обходят
+			_blocked = 0.0
+			_squeeze = 2.5
+		var left := at.distance_to(school_exit[0])
+		if left < 0.12 or (left < 1.2 and crowd.is_taken(self,school_exit[0],PERSONAL)): school_exit.remove_at(0)
+	if not open or school_exit.is_empty():
+		school_exit.clear()
+		school_away = true
+		collision_layer = 0
+		set_tier(1000.0)
+		hide()
+

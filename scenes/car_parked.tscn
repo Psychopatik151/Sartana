@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/parked_car.gd" id="1_0c6xr"]
+[ext_resource type="ArrayMesh" path="res://assets/models/car_2103/car_parked.res" id="2_il2oo"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qrqi6"]
+size = Vector3(1.6, 0.72, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_y67ej"]
+size = Vector3(1.35, 0.5, 2.1)
+
+[node name="CarParked" type="StaticBody3D" unique_id=1089792683]
+script = ExtResource("1_0c6xr")
+
+[node name="Кузов" type="MeshInstance3D" parent="." unique_id=624035563]
+mesh = ExtResource("2_il2oo")
+
+[node name="Форма" type="CollisionShape3D" parent="." unique_id=476083258]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.58, -0.2)
+shape = SubResource("BoxShape3D_qrqi6")
+
+[node name="Форма2" type="CollisionShape3D" parent="." unique_id=902007935]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -0.43)
+shape = SubResource("BoxShape3D_y67ej")

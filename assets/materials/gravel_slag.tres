@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/gravel_slag.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/gravel_stones.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/gravel_stones_n.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/asphalt_worn.png" id="4"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/stones = ExtResource("2")
+shader_parameter/stones_normal = ExtResource("3")
+shader_parameter/broad = ExtResource("4")
+shader_parameter/slag_tint = Color(0.42, 0.41, 0.42, 1)
+shader_parameter/rust_tint = Color(0.43, 0.355, 0.32, 1)
+shader_parameter/dust_tint = Color(0.34, 0.32, 0.31, 1)
+shader_parameter/dust = 0.5

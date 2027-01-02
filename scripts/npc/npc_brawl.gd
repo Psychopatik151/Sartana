@@ -115,6 +115,16 @@ func go_on(after_fall: bool) -> bool:
 	return true
 
 
+## Житель уходит с карты посреди драки: всё забыто, сидевший снова сидит.
+func drop() -> void:
+	mode = Mode.NONE
+	health = HEALTH
+	_trail.clear()
+	if _seat != Vector3.INF:
+		_npc.sit_down(_seat, _seat_facing)
+		_seat = Vector3.INF
+
+
 func step(delta: float) -> void:
 	_left -= delta
 	_drop_crumb()

@@ -282,7 +282,7 @@ func _land_punch() -> void:
 
 
 func can_hit(npc: Npc) -> bool:
-	return npc.tier == 0 and npc.state < Npc.State.FALL and npc.temper != Npc.Temper.CALM
+	return npc.tier == 0 and npc.is_around() and npc.state < Npc.State.FALL and npc.temper != Npc.Temper.CALM
 
 
 ## Ближайший житель перед героем. Смотрит туда, куда камера, или туда, куда идёт герой.
@@ -329,7 +329,11 @@ func _roll() -> void:
 		return
 	var way := _player.wanted_direction()
 	if way == Vector3.ZERO:
-		way = -_facing()
+		# без клавиш назад, а если там кто-то стоит, вбок
+		for angle: float in [PI, PI * 0.5, -PI * 0.5, PI * 0.25, -PI * 0.25]:
+			way = _facing().rotated(Vector3.UP, angle)
+			if not _player.test_move(_player.global_transform, way * 1.2):
+				break
 	_hit_at = INF
 	_roll_until = _clock + ROLL_TIME
 	_free_at = _clock + ROLL_LOCK
@@ -389,7 +393,7 @@ func _scare_kids() -> void:
 	if not _target:
 		return
 	for npc in _crowd.people:
-		if npc.temper == Npc.Temper.CHILD and not npc.seated and npc.tier == 0 and npc.state <= Npc.State.BUSY \
+		if npc.temper == Npc.Temper.CHILD and not npc.seated and npc.tier == 0 and npc.is_around() and npc.state <= Npc.State.BUSY \
 				and npc.global_position.distance_to(_player.global_position) < WITNESS * 0.7:
 			if not npc.brawl:
 				npc.brawl = NpcBrawl.new(npc, self)

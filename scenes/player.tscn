@@ -118,6 +118,7 @@ shape = SubResource("capsule")
 
 [node name="Model" parent="Visual" instance=ExtResource("2")]
 transform = Transform3D(0.984, 0, 0, 0, 0.984, 0, 0, 0, 0.984, 0, 0, 0)
+free_arms = true
 
 [node name="CameraPivot" type="Node3D" parent="Visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)

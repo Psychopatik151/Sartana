@@ -28,6 +28,8 @@ SOURCES = {  # номер записи на Freesound: (автор, назван
     "173062": ("Zabuhailo", "startCarMoskwich412.wav", BY),
     "387675": ("Jagadamba", "Car engine stopping", BY),
     "387983": ("DCPoke", "Car Door Open and Close 01.wav", CC0),
+    "420356": ("Eponn", "Crash.wav", CC0),
+    "352207": ("InspectorJ", "Crunching, Wooden Fence, A.wav", BY),
     "71739": ("audible-edge", "Chrysler LHS tire squeal 04 (04-25-2009).wav", BY),
     "273113": ("sturmankin", "paving_10c_startassneakers_run.wav", CC0),
     "278925": ("sturmankin", "soil_11c_sneakers_run.wav", CC0),
@@ -45,7 +47,13 @@ SOURCES = {  # номер записи на Freesound: (автор, назван
     "391313": ("cabled_mess", "Rooster Crowing_27112016 [Processed]", CC0),
     "433697": ("dersuperanton", "Barking dog far away", BY),
     "120583": ("dobroide", "20110503_clucking.01.wav", BY),
+    "378347": ("13FPanska_Mikova_Adela", "13FMikovaA_simson volnoběh.wav", CC0),
+    "378349": ("13FPanska_Mikova_Adela", "13FMikovaA_simson motor.wav", CC0),
+    "97159": ("loljames", "CPI Scooter Fast Start and acceleration.wav", BY),
+    "321073": ("elliotlp", "Bubble Engine Starting", CC0),
+    "107228": ("lonemonk", "Triumph start and idle.wav", BY),
 }
+TEST = {"107228"}  # эти записи лежат в проверочной части набора
 rng = np.random.default_rng(2103)
 used = {}
 
@@ -55,7 +63,7 @@ def clip(number, start=0.0, end=None):
     if not path.exists():
         RAW.mkdir(parents=True, exist_ok=True)
         (RAW.parent / ".gdignore").touch()  # чтобы Godot не импортировал исходники
-        urllib.request.urlretrieve(CLIPS % number, path)
+        urllib.request.urlretrieve((CLIPS.replace("/dev/", "/eval/") if number in TEST else CLIPS) % number, path)
     rate, data = wavfile.read(path)
     assert rate == SR and data.ndim == 1
     return data[int(start * SR):None if end is None else int(end * SR)] / 32768.0
@@ -203,6 +211,9 @@ save("car/door_open", level(fade(clip("387983", .36, 1.3), .01, .25), -20), ["38
 save("car/door_close", level(fade(clip("387983", 2.72, 3.25), .01, .2), -17), ["387983"])
 
 # Шины
+bang, planks = clip("420356", 0, 1.3), clip("352207", .45, .95) * .5  # удар в забор: железо и доски
+bang[int(.03 * SR):][:len(planks)] += planks
+save("car/crash", level(fade(bang, .002, .5), -15), ["420356", "352207"])
 save("car/skid", level(loop(band(clip("71739", 3.5, 13.5), 480), 1.0), -17), ["71739"])
 gravel = band(clip("401346"), 150)
 save("car/gravel_roll", level(texture([gravel], 6, .18, 14), -20), ["401346"])
@@ -240,6 +251,21 @@ for name, number, start, end, low, high, rms in [
     voice *= 10 ** (rms / 20) / voice.std()
     assert abs(voice).max() < 0.97, name
     save(f"voices/{name}", voice, [number], True)
+
+
+def steady(x, seconds=0.25):
+    """Убирает плавное затихание: в записи мотор удаляется."""
+    return x / np.sqrt(uniform_filter1d(x ** 2, int(seconds * SR)))
+
+
+# Мопеды. Двухтактный мотор даёт вспышку на каждый оборот: обороты = частота * 60
+save("moped/two_stroke_idle", level(loop(band(clip("378347", .1, 4.4), 60, 9000), .25, True), -20), ["378347"])
+save("moped/two_stroke_mid", level(loop(steady(band(clip("378349", 1.15, 2.2), 60, 9000)), .15, True), -19), ["378349"])
+save("moped/two_stroke_high", level(loop(steady(band(clip("97159", 4.3, 6.4), 60, 10000)), .2, True), -19), ["97159"])
+save("moped/two_stroke_start", level(fade(clip("321073", .15, 1.7), .01, .5), -19), ["321073"])
+save("moped/two_stroke_stop", level(fade(band(clip("378349", 4.6, 6.1), 60), .03, .5), -22), ["378349"])
+save("moped/boxer_idle", level(loop(band(clip("107228", 6, 12), 28), .3, True), -18), ["107228"])
+save("moped/boxer_start", level(fade(clip("107228", .35, 2.8), .01, .9), -18), ["107228"])
 
 with open(OUT / "audio_sources.csv", "w", newline="", encoding="utf-8") as out:
     table = csv.writer(out, lineterminator="\n")

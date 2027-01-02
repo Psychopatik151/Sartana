@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RadioStation" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/radio_station.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/audio/radio/jingle_garazh.ogg" id="2"]
+
+[resource]
+script = ExtResource("1")
+title = "Душевный гараж"
+wave = "101,7 FM"
+slogan = "Музыка для тех, кто лежит под машиной"
+color = Color(1, 0.72, 0.4, 1)
+jingle = ExtResource("2")
+songs = PackedStringArray("reality_show.ogg | Chervona | Reality Show", "ochi_chyornie.ogg | Chervona | Ochi Chyornie", "na_obochine.ogg | ВОЛАНД | На обочине", "vecher.ogg | Александр Гусев | Вечер")
+lines = PackedStringArray("«Душевный гараж». Ключ на тринадцать и немного грусти.", "Передаём привет Петровичу из третьего бокса. Петрович, вылезай, жена звонила в эфир.", "Реклама. Шиномонтаж «Круглые сутки»: колёса круглые, работаем до шести.", "Совет эфира: если после сборки остались лишние болты, значит, раньше машина была тяжелее.", "Для Толика от мужиков: «Верни домкрат». Песня тоже грустная.", "Реклама. Продам «копейку», один хозяин, остальные четыре не считаются.", "Стук справа спереди? Сделайте радио громче. Не благодарите.", "Сейчас будет песня про любовь. К карбюратору, но всё равно про любовь.")
