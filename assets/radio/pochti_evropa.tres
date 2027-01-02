@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RadioStation" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/radio_station.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/audio/radio/jingle_pochti_evropa.ogg" id="2"]
+
+[resource]
+script = ExtResource("1")
+title = "Почти Европа"
+wave = "106,9 FM"
+slogan = "До Европы далеко, а музыка уже тут!"
+color = Color(0.55, 0.85, 1, 1)
+jingle = ExtResource("2")
+songs = PackedStringArray("alive.ogg | Mise | Alive (Doing It Right)", "this_is_love.ogg | Telepathic Teddy Bear | This Is Love", "summer_is_gone.ogg | Mike B. Fort | The Summer Is Gone", "i_need_you.ogg | Jey Row | I Need You", "disco_high.ogg | UltraCat | Disco High")
+lines = PackedStringArray("Вы слушаете «Почти Европу». Почти все хиты, почти без рекламы.", "Погода: плюс тридцать два. В тени тоже плюс тридцать два, но не так обидно.", "Розыгрыш! Десятый дозвонившийся выиграет разговор с нашим редактором. Девять предыдущих просили его не звать.", "Реклама. Евроремонт от дяди Коли: потолок в два уровня, даже если вы просили пол.", "Утреннее шоу «Кто спит» выходит в полдень, потому что ведущий тоже спит.", "Для Светы от Славика: «Света, верни зарядку». Романтика, друзья!", "Пробок в посёлке нет. Есть корова у остановки, объезжайте слева.", "Новый трек с берегов Средиземного моря! Ну или Азовского, нам не уточнили.")
