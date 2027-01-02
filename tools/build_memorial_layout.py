@@ -82,9 +82,11 @@ dirt = area((640, 502), (700, 483), (800, 452), (880, 440), (938, 443), (972, 46
 slab = unary_union([plate(1.15, 3.7, -1.85, -.95), plate(3.6, 8.1, -1.85, 2.15), plate(-1.95, 1.95, -1.95, 1.95), plate(2.2, 3.7, 1.95, 2.95)])
 tile = plate(2.05, 4.35, -4.9, -1.85).intersection(ISLAND.buffer(-.13))
 pedestal = plate(-1.2, 1.2, -1.2, 1.2)
-bed = ISLAND.buffer(-.14).difference(unary_union([slab, tile])).buffer(-.02).buffer(.02)
+# вторая клумба вдоль обочины, где на фото 2019 года росли тополя
+verge = LineString([P(497, 314), P(486, 318), P(428, 356), P(384, 372), P(345, 404), P(338, 409)]).buffer(.95).difference(asphalt.buffer(.45)).buffer(-.2).buffer(.2)
+bed = ISLAND.buffer(-.14).difference(unary_union([slab, tile])).buffer(-.02).buffer(.02).union(verge.buffer(-.05))
 inner_kerbs = [LineString([at(1.95, -.9), at(3.6, -.9), at(3.6, 1.95), at(2.0, 1.95)]), LineString([at(3.7, 2.2), at(8.15, 2.2), at(8.15, -1.9), at(4.4, -1.9)])]
-kerbs = [LineString(ISLAND.exterior.coords), *inner_kerbs,
+kerbs = [LineString(ISLAND.exterior.coords), LineString(verge.simplify(.08).exterior.coords), *inner_kerbs,
          line((400, 386), (560, 303), (660, 269), (765, 233), (822, 193), (836, 172), (846, 128), (838, 92)),
          line((540, 507), (700, 481), (800, 450), (880, 438), (940, 441), (975, 463), (1000, 508)),
          line((398, 525), (262, 547))]
@@ -106,6 +108,45 @@ for u, v, size in ((5.2, -2.9, 1.25), (6.6, -3.0, 1.35), (8.6, -2.6, 1.3), (9.6,
                    (1.1, -2.9, 1.1), (-.3, -2.7, 1.2), (-1.7, -2.6, 1.0), (7.6, -3.4, 1.0), (11.3, -1.5, 1.0), (2.8, .3, .8), (2.7, 1.3, .7), (5.0, -3.8, .9), (-5.6, 2.0, 1.0), (1.0, -3.9, .9), (11.0, 2.9, .9)):
     grow(u, v, size)
 roses = [[*at(u, v), s] for u, v, s in ((-2.9, -1.3, .5), (2.9, 3.35, .48), (-2.6, 3.6, .55), (-5.4, 1.2, .5), (1.3, 3.9, .42), (6.9, 3.7, .45))]
+# клумба: вдоль бордюра цветы рядами, внутри пятнами, юкка и розы возвышаются над ними
+yucca = [y for y in yucca if ISLAND.exterior.distance(Point(y[0], y[1])) > 1.25]
+roses = []
+flowers = {k: [] for k in ("petunia_white", "petunia_pink", "petunia_violet", "marigold", "marigold_yellow", "salvia", "rose")}
+taken = []
+
+
+def plant(kind, x, z, size, gap):
+    q = Point(x, z)
+    if any(math.hypot(x - y[0], z - y[1]) < .5 * y[3] + .1 for y in yucca) or keep.distance(q) < .12 or any(math.hypot(x - a, z - b) < gap for a, b in taken):
+        return
+    taken.append((x, z))
+    flowers[kind].append([round(x, 3), round(z, 3), round(rnd.uniform(0, 6.28), 2), round(size * rnd.uniform(.9, 1.12), 2)])
+
+
+def row(ring, kinds, step, size, run=1):
+    """Ряд цветов вдоль линии, сорта чередуются по run кустиков."""
+    n = int(ring.length / step)
+    for i in range(n):
+        q = ring.interpolate((i + .5) * ring.length / n)
+        plant(kinds[i // run % len(kinds)], q.x, q.y, size, step * .7)
+
+
+for zone in (ISLAND, verge):
+    for d, kinds, step, run in ((.36, ("petunia_white", "petunia_pink"), .34, 4), (.7, ("marigold",), .36, 1), (1.05, ("salvia",), .38, 1)):
+        inner = zone.buffer(-d)
+        for part in getattr(inner, "geoms", [inner]):
+            if not part.is_empty:
+                row(part.exterior, kinds, step, 1.0, run)
+row(plate(3.5, 8.25, -2.0, 2.3).buffer(.12).exterior, ("petunia_violet",), .36, 1.0)
+row(Point(CENTRE).buffer(2.75).exterior, ("rose",), .85, 1.0)
+row(Point(CENTRE).buffer(2.25).exterior, ("petunia_violet", "petunia_white"), .36, 1.0, 3)
+x0, z0, x1, z1 = ISLAND.bounds
+for i in range(int((x1 - x0) / .44)):
+    for j in range(int((z1 - z0) / .44)):
+        x, z = x0 + (i + .5 * (j % 2)) * .44 + rnd.uniform(-.05, .05), z0 + j * .44 + rnd.uniform(-.05, .05)
+        if ISLAND.buffer(-1.3).contains(Point(x, z)):
+            tone = math.sin(x * .95 + 1.3 * math.sin(z * .6)) + math.sin(z * 1.05 + x * .35)
+            plant("petunia_pink" if tone > .7 else "marigold_yellow" if tone > 0 else "petunia_violet" if tone > -.8 else "petunia_white", x, z, 1.08, .36)
 hedge = []
 way = line((372, 300), (735, 168))
 for i in range(int(way.length / .62) + 1):  # сплошная стриженая изгородь из фото
@@ -119,9 +160,7 @@ def far_point(px, py):
     return round(145.73 + 5.6 + a - TILT * b, 2), round(-142.54 - .5 + TILT * a + b, 2)
 
 
-trees = [["tree_poplar", *P(486, 318), 1.0], ["tree_poplar", *P(428, 356), .97], ["tree_poplar", *P(384, 372), 1.06], ["tree_poplar", *P(345, 404), .9],
-         ["tree_poplar", *P(300, 574), 1.0], ["tree_poplar", *P(200, 612), 1.04],
-         ["tree_apricot", *P(285, 290), 1.0], ["tree_cherry", *P(452, 108), 1.0], ["tree_walnut", *P(240, 352), .72], ["tree_cherry", *P(560, 118), .9]]
+trees = [["tree_apricot", *P(285, 290), 1.0], ["tree_cherry", *P(452, 108), 1.0], ["tree_walnut", *P(240, 352), .72], ["tree_cherry", *P(560, 118), .9]]
 for kind, px, py, s in (("tree_walnut", 850, 285, .95), ("tree_acacia", 872, 330, 1.0), ("tree_walnut", 925, 300, .85), ("tree_acacia", 942, 262, .9), ("tree_acacia", 905, 405, .95),
                         ("tree_spruce", 905, 478, .95), ("tree_spruce", 1020, 560, 1.05), ("tree_spruce", 1100, 378, .9), ("tree_spruce", 1096, 448, 1.0), ("tree_acacia", 940, 430, 1.05),
                         ("tree_walnut", 1030, 420, .9), ("tree_acacia", 1000, 490, .85), ("tree_acacia", 1010, 690, 1.05), ("tree_walnut", 1045, 640, .9), ("tree_acacia", 1030, 740, 1.0),
@@ -207,7 +246,7 @@ for p in far_w:
 wires = [[*reversed(far_w), *chain_s, P(551, 296), street[3]], street]
 
 # ---------- трава ----------
-hard = unary_union([asphalt, gravel, walk, ISLAND, dirt.buffer(-1.5)])
+hard = unary_union([asphalt, gravel, walk, ISLAND, verge.buffer(.2), dirt.buffer(-1.5)])
 busy = unary_union([hard.buffer(.15), homes.buffer(.3)])
 near_road = unary_union([KURKCHI.buffer(15), WEST.buffer(10), ISLAND.buffer(26), EAST.buffer(9)])
 grass, dry = [], []
@@ -255,10 +294,10 @@ surfaces = {"asphalt": asphalt, "gravel": gravel, "walk": walk, "dirt": dirt, "b
 data = {
     "centre": CENTRE, "face": round(FACE, 4), "surfaces": {k: {"tri": mesh(g, 2.0 if k in ("asphalt", "gravel", "walk") else 1.0), "rim": rim(g)} for k, g in surfaces.items()},
     "kerbs": [[[round(v, 3) for v in c] for c in k.coords] for k in kerbs],
-    "yucca": yucca, "roses": roses, "hedge": hedge, "trees": trees, "fences": fences, "poles": poles, "wires": wires, "grass": grass, "dry": dry,
+    "yucca": yucca, "flowers": flowers, "hedge": hedge, "trees": trees, "fences": fences, "poles": poles, "wires": wires, "grass": grass, "dry": dry,
     "car": [*P(742, 322), round(math.atan2(-1, -.35), 3)],
     "near": [[b["id"], b["x"], b["z"], b["yaw"], [list(c) for c in foot(b).exterior.coords]] for b in B["near"]],
     "far": [[b["id"], b["x"], b["z"], [list(c) for c in foot(b).exterior.coords]] for b in B["far"]],
 }
 json.dump(data, open("tools/memorial_layout.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-print({k: len(v["tri"]) // 6 for k, v in data["surfaces"].items()}, "юкка", len(yucca), "изгородь", len(hedge), "деревья", len(trees), "трава", len(grass), len(dry))
+print({k: len(v["tri"]) // 6 for k, v in data["surfaces"].items()}, "юкка", len(yucca), "цветы", {k: len(v) for k, v in flowers.items()}, "изгородь", len(hedge), "деревья", len(trees), "трава", len(grass), len(dry))

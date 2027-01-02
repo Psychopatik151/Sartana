@@ -11,12 +11,21 @@ const SCENE := "res://world/memorial.tscn"
 const OUT := "res://world/memorial/"
 const TERRAIN := "res://world/terrain/terrain3d%s%s.res"
 const REGION := 512
-const WIDE := Vector3(1.28, 0.95, 1.28)  # тополя у памятника раскидистее обычных
+const FLOWER := preload("res://assets/materials/flowers.tres")
+## Цветы: цвет, высота, радиус кустика, сколько венчиков, радиус венчика, сердцевина.
+const FLOWERS := {
+	"petunia_white": [Color(0.86, 0.85, 0.82), 0.22, 0.2, 10, 0.05, Color(0.75, 0.72, 0.35)],
+	"petunia_pink": [Color(0.8, 0.16, 0.42), 0.23, 0.21, 10, 0.052, Color(0.9, 0.75, 0.8)],
+	"petunia_violet": [Color(0.32, 0.1, 0.52), 0.22, 0.21, 10, 0.052, Color(0.16, 0.05, 0.28)],
+	"marigold": [Color(0.9, 0.34, 0.03), 0.25, 0.19, 9, 0.048, Color(0.62, 0.16, 0.02)],
+	"marigold_yellow": [Color(0.92, 0.66, 0.06), 0.27, 0.21, 9, 0.052, Color(0.85, 0.42, 0.03)],
+	"salvia": [Color(0.74, 0.03, 0.04), 0.36, 0.17, 9, 0.0, Color.WHITE],
+	"rose": [Color(0.66, 0.03, 0.08), 0.68, 0.34, 12, 0.07, Color(0.42, 0.01, 0.04)],
+}
 const CELL := 48.0  # м, ячейка MultiMesh
 
 const KERB := preload("res://assets/materials/kerb_white.tres")
 const WIRE := preload("res://assets/materials/metal_dark.tres")
-const LIME := preload("res://assets/materials/whitewash_old.tres")
 const BULB := preload("res://assets/materials/facade_lamp.tres")
 
 ## Покрытия: материал, подъём над землёй, есть ли опора, глубина боковины.
@@ -308,10 +317,12 @@ func _green() -> void:
 		var box := BoxShape3D.new()
 		box.size = Vector3(a.distance_to(b), 2.0, 0.9)
 		_solid(box, Transform3D(Basis(Vector3.UP, -Vector2(b.x - a.x, b.z - a.z).angle()), (a + b) * 0.5 + Vector3.UP * 0.8))
-	list = []
-	for p: Array in _layout.roses:
-		list.append(Transform3D(Basis(Vector3.UP, p[0]).scaled(Vector3.ONE * p[2]), _at(Vector2(p[0], p[1]), 0.1)))
-	_multi(list, "res://assets/models/vegetation/bush_a.glb", "Розы", 120.0, null, true)
+	for kind: String in _layout.flowers:
+		list = []
+		for p: Array in _layout.flowers[kind]:
+			list.append(Transform3D(Basis(Vector3.UP, p[2]).scaled(Vector3.ONE * p[3]), _at(Vector2(p[0], p[1]), 0.1)))
+		_flower(kind)
+		_multi(list, OUT + "mesh_%s.res" % kind, kind, 110.0, null, false)
 	for kind: Array in [["grass", "Трава", null], ["dry", "СухаяТрава", load("res://assets/materials/grass_dry.tres")]]:
 		list = []
 		for p: Array in _layout[kind[0]]:
@@ -319,16 +330,66 @@ func _green() -> void:
 		_multi(list, "res://world/street/mesh_grass_clump.res", kind[1], 60.0, kind[2], false)
 	var group := Node3D.new()
 	_add(_root, group, "Деревья")
-	var poplars := Node3D.new()
-	_add(group, poplars, "Тополя")
 	for i in _layout.trees.size():
 		var t: Array = _layout.trees[i]
 		var node := _instance("res://assets/models/vegetation/%s.glb" % t[0])
-		node.transform = Transform3D(Basis(Vector3.UP, i * 1.9).scaled(Vector3.ONE * t[3] * (WIDE if t[0] == "tree_poplar" else Vector3.ONE)), _at(Vector2(t[1], t[2]), 0.85 if t[0] == "tree_poplar" else 0.0))
-		_add(poplars if t[0] == "tree_poplar" else group, node, t[0])
-		if t[0] == "tree_poplar":  # побелка на стволе
-			_pile.lathe(LIME, node.transform, PackedVector2Array([Vector2(0.4, -1.0), Vector2(0.385, 0.0), Vector2(0.3, 0.4), Vector2(0.27, 0.6)]), 12)
-	_mesh("Побелка", "lime", false, poplars)
+		node.transform = Transform3D(Basis(Vector3.UP, i * 1.9).scaled(Vector3.ONE * t[3]), _at(Vector2(t[1], t[2])))
+		_add(group, node, t[0])
+
+
+## Кустик цветов: розетка листьев и венчики из нескольких граней, цвет в вершинах.
+func _flower(kind: String) -> void:
+	var rule: Array = FLOWERS[kind]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(kind)
+	var tall: float = rule[1]
+	var wide: float = rule[2]
+	for i in 11:
+		var a := i * 2.4 + rng.randf_range(-0.2, 0.2)
+		var out := Vector3(cos(a), 0.0, sin(a))
+		var side := Vector3(-out.z, 0.0, out.x) * wide * 0.42
+		var level := tall * (0.25 + 0.5 * (i % 3) / 2.0)
+		var tone := Color(0.13, 0.27, 0.07).lerp(Color(0.25, 0.42, 0.13), rng.randf())
+		var root := out * wide * 0.12
+		var middle := out * wide * 0.62 + Vector3.UP * level
+		var tip := out * wide * rng.randf_range(0.95, 1.15) + Vector3.UP * level * 0.75
+		var up := (Vector3.UP + out * 0.4).normalized()
+		_pile.quad(FLOWER, root, middle - side, tip, middle + side, up, tone)
+	for i: int in rule[3]:
+		var far := sqrt((i + 0.5) / rule[3]) * wide * 0.9
+		var a := i * 2.4 + 0.6
+		var spot := Vector3(cos(a) * far, tall * (1.0 - 0.45 * pow(far / wide, 2.0)) * rng.randf_range(0.9, 1.08), sin(a) * far)
+		var tone: Color = (rule[0] as Color).lerp(Color.WHITE, rng.randf_range(0.0, 0.14)).darkened(rng.randf_range(0.0, 0.12))
+		if kind == "salvia":  # свеча из мелких цветков
+			_spike(spot * Vector3(1, 0.55, 1), tall * rng.randf_range(0.5, 0.65), 0.035, tone)
+			continue
+		var tilt := (Vector3.UP + Vector3(cos(a), 0, sin(a)) * far / wide * 0.9).normalized()
+		_corolla(spot, tilt, rule[4], tone, rule[5], rng.randf() * TAU)
+	_save(_pile.commit(), "mesh_" + kind)
+
+
+func _spike(foot: Vector3, height: float, radius: float, tone: Color) -> void:
+	for k in 4:
+		var n := [Vector3.RIGHT, Vector3.BACK, Vector3.LEFT, Vector3.FORWARD]
+		var a: Vector3 = n[k] * radius
+		var b: Vector3 = n[(k + 1) % 4] * radius
+		var normal: Vector3 = (n[k] + n[(k + 1) % 4] + Vector3.UP * 0.5).normalized()
+		_pile.tri(FLOWER, [foot + a, foot + b, foot + Vector3.UP * height], [normal, normal, normal], [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO], tone.darkened(0.12 * (k % 2)))
+
+
+## Венчик: приподнятый край и сердцевина другого цвета.
+func _corolla(at: Vector3, axis: Vector3, radius: float, tone: Color, heart: Color, turn: float) -> void:
+	var x := axis.cross(Vector3.RIGHT if absf(axis.x) < 0.8 else Vector3.BACK).normalized()
+	var z := axis.cross(x)
+	var ring: Array[Vector3] = []
+	for k in 5:
+		var a := turn + k * TAU / 5
+		ring.append(at + (x * cos(a) + z * sin(a)) * radius)
+	var base := at - axis * radius * 0.3
+	for k in 5:
+		_pile.tri(FLOWER, [base, ring[k], ring[(k + 1) % 5]], [axis, axis, axis], [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO], tone.darkened(0.09 * (k % 2)))
+	var top := at + axis * radius * 0.03
+	_pile.tri(FLOWER, [top + x * radius * 0.34, top + (z - x * 0.5) * radius * 0.34, top - (z + x * 0.5) * radius * 0.34], [axis, axis, axis], [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO], heart)
 
 
 ## Одинаковые предметы ячейками, чтобы невидимые не рисовались.
