@@ -4,6 +4,8 @@ extends Node3D
 
 @export var free_arms := false  # руки ничего не держат, их можно отвести от широкого тела
 
+var belly_room := 1.0  # сколько места пузу: за рулём оно прижато, CarDriver ставит меньше 1
+
 var _meshes: Array[MeshInstance3D] = []
 
 @onready var _bag: HeroBag = $Rig/Skeleton3D/BagSway
@@ -22,6 +24,7 @@ func _ready() -> void:
 
 ## fat и muscle от 0 до 1.
 func show_body(fat: float, muscle: float) -> void:
+	fat *= belly_room
 	for mesh in _meshes:
 		mesh.set_blend_shape_value(mesh.find_blend_shape_by_name(&"Fat"), fat)
 		mesh.set_blend_shape_value(mesh.find_blend_shape_by_name(&"Muscle"), muscle)

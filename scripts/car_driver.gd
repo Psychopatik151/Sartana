@@ -8,6 +8,7 @@ extends Node3D
 @export var rim_radius := 0.215
 @export var palm := 0.075  # от запястья до середины ладони
 
+const BELLY_ROOM := 0.85  # большее пузо упёрлось бы в руль
 const MAX_HAND_TURN := 0.9  # дальше руль проскальзывает в ладонях
 
 var turn := 0.0  # поворот руля, рад
@@ -19,7 +20,10 @@ var _wheel_rest := Transform3D.IDENTITY
 
 ## Сажает за руль копию модели игрока.
 func seat(model_scene: PackedScene) -> void:
-	add_child(model_scene.instantiate())
+	var model := model_scene.instantiate()
+	if model is HeroBody:
+		model.belly_room = BELLY_ROOM
+	add_child(model)
 	_skeleton = find_children("*", "Skeleton3D", true, false)[0]
 	var animation: AnimationPlayer = find_children("*", "AnimationPlayer", true, false)[0]
 	animation.play("Driving")

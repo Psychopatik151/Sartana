@@ -15,7 +15,13 @@ python tools/models/hero/assemble.py tex # сетка и текстура кож
 python tools/models/hero/export.py hero/hero.glb
 ```
 
-Результат появится в папке `hero`, скопируйте его в `assets/models/hero`. Промежуточные файлы `*.npz`, `*.npy`, `parts.pkl` можно удалить.
+Результат появится в папке `hero`, скопируйте его в `assets/models/hero`. Потом добавьте пузо и мышцы, без этого шага фигура в игре не меняется:
+
+```
+python tools/models/hero/body_shapes.py assets/models/hero/hero.glb
+```
+
+Этот шаг можно повторять отдельно, ему нужен только архив makehuman. Промежуточные файлы `*.npz`, `*.npy`, `parts.pkl` можно удалить.
 
 | Файл | Что в нём менять |
 | --- | --- |
@@ -23,4 +29,5 @@ python tools/models/hero/export.py hero/hero.glb
 | `hair.py` | причёска |
 | `garments.py` | длина и свобода одежды |
 | `parts.py`, `assemble.py` | обувь, сумка, капюшон, молния |
+| `body_shapes.py` | насколько велики пузо (`BELLY`) и мышцы (`GAIN`) |
 | `export.py` | цвета и блеск материалов, таблица `MAT` |
