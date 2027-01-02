@@ -8,13 +8,13 @@
 [node name="SchoolToilet" type="Node3D" unique_id=523407398]
 
 [node name="Туалет" parent="." unique_id=1951678002 instance=ExtResource("1_yhywu")]
-transform = Transform3D(0.2559171, 0, -0.9666987, 0, 1, 0, 0.9666987, 0, 0.2559171, 432.473, 14.73, 225.555)
+transform = Transform3D(0.2559171, 0, -0.9666987, 0, 1, 0, 0.9666987, 0, 0.2559171, 432.473, 15.6522, 225.555)
 
 [node name="БетонныйБлок" parent="." unique_id=766014188 instance=ExtResource("2_6vkh8")]
-transform = Transform3D(0.3067689, 0, -0.951784, 0, 1, 0, 0.951784, 0, 0.3067689, 437.622, 14.71, 224.293)
+transform = Transform3D(0.3067689, 0, -0.951784, 0, 1, 0, 0.951784, 0, 0.3067689, 437.622, 15.6325, 224.293)
 
 [node name="Рюкзак" parent="." unique_id=92009641 instance=ExtResource("3_hhw83")]
-transform = Transform3D(0.4518128, 0, -0.8921128, 0, 1, 0, 0.8921128, 0, 0.4518128, 436.892, 15.155, 223.297)
+transform = Transform3D(0.4518128, 0, -0.8921128, 0, 1, 0, 0.8921128, 0, 0.4518128, 436.892, 16.078, 223.297)
 
 [node name="Рюкзак2" parent="." unique_id=915754841 instance=ExtResource("4_fnhri")]
-transform = Transform3D(-0.5713941, 0, 0.8206758, 0, 1, 0, -0.8206758, 0, -0.5713941, 437.794, 15.155, 225.334)
+transform = Transform3D(-0.5713941, 0, 0.8206758, 0, 1, 0, -0.8206758, 0, -0.5713941, 437.794, 16.0774, 225.334)

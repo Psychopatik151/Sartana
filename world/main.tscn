@@ -29,6 +29,7 @@
 [ext_resource type="PackedScene" path="res://world/sparta.tscn" id="21_sparta"]
 [ext_resource type="PackedScene" path="res://world/school_lights.tscn" id="22_school_lights"]
 [ext_resource type="PackedScene" path="res://world/school_moped.tscn" id="16_moped"]
+[ext_resource type="PackedScene" path="res://world/water.tscn" id="23_water"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.29, 0.5, 0.78, 1)
@@ -115,6 +116,8 @@ data_directory = "res://world/terrain"
 material = SubResource("TerrainMat")
 assets = ExtResource("3_assets")
 
+[node name="Water" parent="." instance=ExtResource("23_water")]
+
 [node name="SchoolPlaque" parent="." instance=ExtResource("15_plaque")]
 position = Vector3(407.2, 14.266, 278.17)
 rotation = Vector3(0, -1.2501, 0)
@@ -143,7 +146,7 @@ time = NodePath("../DayCycle")
 [node name="Stadium" parent="." instance=ExtResource("14_stadium")]
 
 [node name="Player" parent="." node_paths=PackedStringArray("terrain") instance=ExtResource("5_player")]
-position = Vector3(360.3, 14.8, 293.3)
+position = Vector3(360.3, 14.7301, 293.3)
 rotation = Vector3(0, -1.25, 0)
 terrain = NodePath("../Terrain3D")
 
@@ -162,7 +165,7 @@ script = ExtResource("2_cam")
 terrain = NodePath("../Terrain3D")
 
 [node name="EntranceSign" parent="." instance=ExtResource("6_sign")]
-position = Vector3(-1951.5, 43.92, 664.0)
+position = Vector3(-1951.5, 43.9037, 664.0)
 
 [node name="Ambience" parent="." node_paths=PackedStringArray("time", "terrain") instance=ExtResource("ambience")]
 time = NodePath("../DayCycle")
