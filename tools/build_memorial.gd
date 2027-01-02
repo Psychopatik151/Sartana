@@ -11,7 +11,7 @@ const SCENE := "res://world/memorial.tscn"
 const OUT := "res://world/memorial/"
 const TERRAIN := "res://world/terrain/terrain3d%s%s.res"
 const REGION := 512
-const WIDE := Vector3(1.4, 0.95, 1.4)  # тополя у памятника раскидистее обычных
+const WIDE := Vector3(1.28, 0.95, 1.28)  # тополя у памятника раскидистее обычных
 const CELL := 48.0  # м, ячейка MultiMesh
 
 const KERB := preload("res://assets/materials/kerb_white.tres")
@@ -327,7 +327,7 @@ func _green() -> void:
 		node.transform = Transform3D(Basis(Vector3.UP, i * 1.9).scaled(Vector3.ONE * t[3] * (WIDE if t[0] == "tree_poplar" else Vector3.ONE)), _at(Vector2(t[1], t[2]), 0.85 if t[0] == "tree_poplar" else 0.0))
 		_add(poplars if t[0] == "tree_poplar" else group, node, t[0])
 		if t[0] == "tree_poplar":  # побелка на стволе
-			_pile.lathe(LIME, node.transform, PackedVector2Array([Vector2(0.37, -1.0), Vector2(0.31, -0.5), Vector2(0.28, 0.45)]), 12)
+			_pile.lathe(LIME, node.transform, PackedVector2Array([Vector2(0.4, -1.0), Vector2(0.385, 0.0), Vector2(0.3, 0.4), Vector2(0.27, 0.6)]), 12)
 	_mesh("Побелка", "lime", false, poplars)
 
 
