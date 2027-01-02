@@ -9,6 +9,25 @@
 [ext_resource type="Material" path="res://assets/materials/bike_black.tres" id="black"]
 [ext_resource type="Material" path="res://assets/materials/bike_orange.tres" id="orange"]
 [ext_resource type="Material" path="res://assets/materials/bike_sky.tres" id="sky"]
+[ext_resource type="PackedScene" path="res://scenes/mopeds/dio_18.tscn" id="dio_18"]
+[ext_resource type="PackedScene" path="res://scenes/mopeds/dio_27.tscn" id="dio_27"]
+[ext_resource type="PackedScene" path="res://scenes/mopeds/dio_28_zx.tscn" id="dio_28_zx"]
+[ext_resource type="PackedScene" path="res://scenes/mopeds/dio_34.tscn" id="dio_34"]
+[ext_resource type="PackedScene" path="res://scenes/mopeds/dio_35_zx.tscn" id="dio_35_zx"]
+[ext_resource type="PackedScene" path="res://scenes/mopeds/karpaty.tscn" id="karpaty"]
+[ext_resource type="PackedScene" path="res://scenes/mopeds/delta.tscn" id="delta"]
+[ext_resource type="PackedScene" path="res://scenes/mopeds/ural.tscn" id="ural"]
+[ext_resource type="Material" path="res://assets/materials/moto_black.tres" id="moto_black"]
+[ext_resource type="Material" path="res://assets/materials/moto_blue.tres" id="moto_blue"]
+[ext_resource type="Material" path="res://assets/materials/moto_cherry.tres" id="moto_cherry"]
+[ext_resource type="Material" path="res://assets/materials/moto_green.tres" id="moto_green"]
+[ext_resource type="Material" path="res://assets/materials/moto_orange.tres" id="moto_orange"]
+[ext_resource type="Material" path="res://assets/materials/moto_red.tres" id="moto_red"]
+[ext_resource type="Material" path="res://assets/materials/moto_silver.tres" id="moto_silver"]
+[ext_resource type="Material" path="res://assets/materials/moto_teal.tres" id="moto_teal"]
+[ext_resource type="Material" path="res://assets/materials/moto_violet.tres" id="moto_violet"]
+[ext_resource type="Material" path="res://assets/materials/moto_white.tres" id="moto_white"]
+[ext_resource type="Material" path="res://assets/materials/moto_yellow.tres" id="moto_yellow"]
 
 [node name="Transport" type="Node3D" groups=["transport"]]
 script = ExtResource("1")
@@ -42,6 +61,8 @@ modulate = Color(1, 0.85, 0.55, 1)
 outline_size = 10
 
 [node name="Велосипеды" type="Node3D" parent="."]
+
+[node name="Мопеды" type="Node3D" parent="."]
 
 [node name="Предметы" type="Node3D" parent="."]
 
@@ -258,3 +279,159 @@ paint = ExtResource("blue")
 position = Vector3(330.00, 0, 1400.00)
 rotation = Vector3(0, 0.0000, 0)
 paint = ExtResource("blue")
+
+[node name="ШколаDio27" parent="Мопеды" instance=ExtResource("dio_27")]
+position = Vector3(361.60, 0, 298.20)
+rotation = Vector3(0, -0.3491, 0)
+paint = ExtResource("moto_red")
+
+[node name="ФутбольнаяПлощадкаDio28Zx" parent="Мопеды" instance=ExtResource("dio_28_zx")]
+position = Vector3(499.85, 0, 326.74)
+rotation = Vector3(0, 0.2094, 0)
+paint = ExtResource("moto_yellow")
+second_paint = ExtResource("moto_black")
+
+[node name="ФутбольнаяПлощадкаDelta" parent="Мопеды" instance=ExtResource("delta")]
+position = Vector3(501.61, 0, 326.37)
+rotation = Vector3(0, 0.2094, 0)
+paint = ExtResource("moto_blue")
+
+[node name="ОстановкаШколаDio35Zx" parent="Мопеды" instance=ExtResource("dio_35_zx")]
+position = Vector3(363.46, 0, 369.68)
+rotation = Vector3(0, 3.4907, 0)
+paint = ExtResource("moto_blue")
+second_paint = ExtResource("moto_white")
+
+[node name="СпартаDio18" parent="Мопеды" instance=ExtResource("dio_18")]
+position = Vector3(353.5, 0, 380.5)
+rotation = Vector3(0, 0.2443, 0)
+paint = ExtResource("moto_white")
+second_paint = ExtResource("moto_red")
+
+[node name="СпартаKarpaty" parent="Мопеды" instance=ExtResource("karpaty")]
+position = Vector3(355.2, 0, 380.1)
+rotation = Vector3(0, 0.2443, 0)
+paint = ExtResource("moto_cherry")
+
+[node name="ОстановкаЛицейDio34" parent="Мопеды" instance=ExtResource("dio_34")]
+position = Vector3(197.10, 0, -152.91)
+rotation = Vector3(0, 1.0472, 0)
+paint = ExtResource("moto_violet")
+
+[node name="ЛицейDio28Zx" parent="Мопеды" instance=ExtResource("dio_28_zx")]
+position = Vector3(264.17, 0, -50.38)
+rotation = Vector3(0, 0.1745, 0)
+paint = ExtResource("moto_black")
+second_paint = ExtResource("moto_yellow")
+
+[node name="ОстановкаШмидтаDelta" parent="Мопеды" instance=ExtResource("delta")]
+position = Vector3(40.07, 0, -522.75)
+rotation = Vector3(0, 0.3491, 0)
+paint = ExtResource("moto_red")
+
+[node name="КрайняяУлицаUral" parent="Мопеды" instance=ExtResource("ural")]
+position = Vector3(-118.91, 0, -943.01)
+rotation = Vector3(0, 1.2217, 0)
+paint = ExtResource("moto_green")
+
+[node name="ОстановкаШевченкоDio27" parent="Мопеды" instance=ExtResource("dio_27")]
+position = Vector3(555.57, 0, -294.13)
+rotation = Vector3(0, 1.3090, 0)
+paint = ExtResource("moto_teal")
+
+[node name="ОстановкаКолхознаяDio35Zx" parent="Мопеды" instance=ExtResource("dio_35_zx")]
+position = Vector3(845.75, 0, -365.07)
+rotation = Vector3(0, 1.2217, 0)
+paint = ExtResource("moto_black")
+second_paint = ExtResource("moto_red")
+
+[node name="ОстановкаСадоваяKarpaty" parent="Мопеды" instance=ExtResource("karpaty")]
+position = Vector3(1208.20, 0, -1060.00)
+rotation = Vector3(0, 0.0000, 0)
+paint = ExtResource("moto_green")
+
+[node name="Детсад166Dio34" parent="Мопеды" instance=ExtResource("dio_34")]
+position = Vector3(778.38, 0, 45.83)
+rotation = Vector3(0, 1.3963, 0)
+paint = ExtResource("moto_silver")
+
+[node name="ХрамUral" parent="Мопеды" instance=ExtResource("ural")]
+position = Vector3(503.01, 0, 887.91)
+rotation = Vector3(0, 0.3491, 0)
+paint = ExtResource("moto_black")
+
+[node name="ПаркКирьяковаDio28Zx" parent="Мопеды" instance=ExtResource("dio_28_zx")]
+position = Vector3(444.59, 0, 830.31)
+rotation = Vector3(0, 2.2689, 0)
+paint = ExtResource("moto_red")
+second_paint = ExtResource("moto_white")
+
+[node name="ОстановкаСартанаDio18" parent="Мопеды" instance=ExtResource("dio_18")]
+position = Vector3(469.63, 0, 667.43)
+rotation = Vector3(0, 0.2618, 0)
+paint = ExtResource("moto_red")
+second_paint = ExtResource("moto_white")
+
+[node name="ПоликлиникаDio27" parent="Мопеды" instance=ExtResource("dio_27")]
+position = Vector3(180.57, 0, 828.37)
+rotation = Vector3(0, 1.3090, 0)
+paint = ExtResource("moto_white")
+
+[node name="ДомКультурыDio35Zx" parent="Мопеды" instance=ExtResource("dio_35_zx")]
+position = Vector3(-35.43, 0, 805.87)
+rotation = Vector3(0, 1.3090, 0)
+paint = ExtResource("moto_yellow")
+second_paint = ExtResource("moto_black")
+
+[node name="ДомКультурыDio28Zx" parent="Мопеды" instance=ExtResource("dio_28_zx")]
+position = Vector3(-35.07, 0, 804.52)
+rotation = Vector3(0, 1.3090, 0)
+paint = ExtResource("moto_blue")
+second_paint = ExtResource("moto_white")
+
+[node name="ПереулокРечнойKarpaty" parent="Мопеды" instance=ExtResource("karpaty")]
+position = Vector3(-301.62, 0, 892.33)
+rotation = Vector3(0, 1.3963, 0)
+paint = ExtResource("moto_blue")
+
+[node name="ОстановкаСлободкаDio18" parent="Мопеды" instance=ExtResource("dio_18")]
+position = Vector3(-988.69, 0, 895.81)
+rotation = Vector3(0, 1.6581, 0)
+paint = ExtResource("moto_blue")
+second_paint = ExtResource("moto_white")
+
+[node name="УлицаСтепнаяUral" parent="Мопеды" instance=ExtResource("ural")]
+position = Vector3(-1.85, 0, 1245.44)
+rotation = Vector3(0, 0.1745, 0)
+paint = ExtResource("moto_blue")
+
+[node name="СтавокРыбакиKarpaty" parent="Мопеды" instance=ExtResource("karpaty")]
+position = Vector3(-355.00, 0, -467.80)
+rotation = Vector3(0, -1.5708, 0)
+paint = ExtResource("moto_orange")
+
+[node name="ГагаринаDio27" parent="Мопеды" instance=ExtResource("dio_27")]
+position = Vector3(-1189.89, 0, 679.39)
+rotation = Vector3(0, 0.2793, 0)
+paint = ExtResource("moto_black")
+
+[node name="ШмидтаDio34" parent="Мопеды" instance=ExtResource("dio_34")]
+position = Vector3(762.85, 0, -754.69)
+rotation = Vector3(0, 1.6406, 0)
+paint = ExtResource("moto_red")
+
+[node name="ДружнаяDelta" parent="Мопеды" instance=ExtResource("delta")]
+position = Vector3(-129.46, 0, -175.15)
+rotation = Vector3(0, 1.7802, 0)
+paint = ExtResource("moto_green")
+
+[node name="СоборнаяВостокDio27" parent="Мопеды" instance=ExtResource("dio_27")]
+position = Vector3(926.11, 0, 836.87)
+rotation = Vector3(0, 2.6005, 0)
+paint = ExtResource("moto_violet")
+
+[node name="СпартаDio28Zx" parent="Мопеды" instance=ExtResource("dio_28_zx")]
+position = Vector3(351.8, 0, 380.9)
+rotation = Vector3(0, 0.2443, 0)
+paint = ExtResource("moto_violet")
+second_paint = ExtResource("moto_yellow")

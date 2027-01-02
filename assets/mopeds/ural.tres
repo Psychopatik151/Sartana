@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="MopedSpecs" format=3]
+
+[ext_resource type="Script" path="res://scripts/moped_specs.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/audio/moped/boxer_idle.wav" id="idle"]
+[ext_resource type="AudioStream" path="res://assets/audio/car/engine_load_low.wav" id="mid"]
+[ext_resource type="AudioStream" path="res://assets/audio/car/engine_load_mid.wav" id="high"]
+[ext_resource type="AudioStream" path="res://assets/audio/moped/boxer_start.wav" id="start"]
+[ext_resource type="AudioStream" path="res://assets/audio/car/engine_stop.wav" id="stop"]
+
+[resource]
+script = ExtResource("1")
+title = "Урал с коляской"
+hint = "«Урал»"
+cruise_speed = 95.0
+max_speed = 105.0
+acceleration = 2.4
+thrust = 2.0
+braking = 4.8
+steer_angle = 36.0
+cornering = 4.2
+rider_lean = 0.36
+gears = 4
+idle_rpm = 900.0
+top_rpm = 5000.0
+smoke = 0.15
+loops = Array[AudioStream]([ExtResource("idle"), ExtResource("mid"), ExtResource("high")])
+loop_rpm = PackedFloat32Array(900, 2580, 5112)
+start_sound = ExtResource("start")
+stop_sound = ExtResource("stop")
