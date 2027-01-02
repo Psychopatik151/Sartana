@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/car_2114.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/police/police_car.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/traffic/car_pilot.gd" id="3"]
+[ext_resource type="Material" path="res://assets/materials/police_paint.tres" id="4"]
+[ext_resource type="PackedScene" path="res://assets/models/npc/police_young.glb" id="5"]
+
+[sub_resource type="BoxMesh" id="bar"]
+size = Vector3(1.05, 0.05, 0.22)
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.05, 0.05, 0.06, 1)
+
+[sub_resource type="BoxMesh" id="lamp"]
+size = Vector3(0.42, 0.1, 0.19)
+
+[sub_resource type="StandardMaterial3D" id="blue_left"]
+albedo_color = Color(0.03, 0.1, 0.55, 1)
+roughness = 0.2
+emission = Color(0.1, 0.3, 1, 1)
+emission_energy_multiplier = 6.0
+
+[sub_resource type="StandardMaterial3D" id="blue_right"]
+albedo_color = Color(0.03, 0.1, 0.55, 1)
+roughness = 0.2
+emission = Color(0.1, 0.3, 1, 1)
+emission_energy_multiplier = 6.0
+
+[node name="PoliceCar" instance=ExtResource("1")]
+script = ExtResource("2")
+available = false
+paint = ExtResource("4")
+driver_model = ExtResource("5")
+
+[node name="Pilot" type="Node" parent="."]
+script = ExtResource("3")
+cruise_speed = 55.0
+
+[node name="Screen" type="VisibleOnScreenNotifier3D" parent="."]
+aabb = AABB(-1, 0, -2.3, 2, 1.7, 4.6)
+
+[node name="Beacon" type="Node3D" parent="."]
+position = Vector3(0, 1.4, -0.35)
+
+[node name="Bar" type="MeshInstance3D" parent="Beacon"]
+mesh = SubResource("bar")
+material_override = SubResource("dark")
+
+[node name="Left" type="MeshInstance3D" parent="Beacon"]
+position = Vector3(0.3, 0.07, 0)
+mesh = SubResource("lamp")
+material_override = SubResource("blue_left")
+
+[node name="Right" type="MeshInstance3D" parent="Beacon"]
+position = Vector3(-0.3, 0.07, 0)
+mesh = SubResource("lamp")
+material_override = SubResource("blue_right")
+
+[node name="Light" type="OmniLight3D" parent="Beacon"]
+visible = false
+position = Vector3(0, 0.25, 0)
+light_color = Color(0.2, 0.4, 1, 1)
+light_energy = 3.0
+omni_range = 11.0
+
+[node name="TextLeft" type="Label3D" parent="."]
+position = Vector3(0.875, 0.8, -0.1)
+rotation = Vector3(-0.12, 1.5708, 0)
+pixel_size = 0.0016
+shaded = true
+double_sided = false
+text = "ПОЛІЦІЯ"
+font_size = 96
+outline_size = 0
+modulate = Color(0.03, 0.12, 0.42, 1)
+
+[node name="TextRight" type="Label3D" parent="."]
+position = Vector3(-0.875, 0.8, -0.1)
+rotation = Vector3(-0.12, -1.5708, 0)
+pixel_size = 0.0016
+shaded = true
+double_sided = false
+text = "ПОЛІЦІЯ"
+font_size = 96
+outline_size = 0
+modulate = Color(0.03, 0.12, 0.42, 1)
+
+[node name="TextHood" type="Label3D" parent="."]
+position = Vector3(0, 0.93, 1.35)
+rotation = Vector3(-1.45, 0, 0)
+pixel_size = 0.0016
+shaded = true
+double_sided = false
+text = "ПОЛІЦІЯ"
+font_size = 96
+outline_size = 0
+modulate = Color(0.03, 0.12, 0.42, 1)

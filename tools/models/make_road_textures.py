@@ -59,9 +59,16 @@ def tiled(size):
     return "uv1_scale = Vector3({0:.4g}, {0:.4g}, {0:.4g})".format(1 / size)
 
 
+GRAIN = ["normal_enabled = true", 'normal_texture = ExtResource("3")', "detail_enabled = true", "detail_blend_mode = 3",
+         "detail_uv_layer = 1", 'detail_albedo = ExtResource("2")', 'detail_normal = ExtResource("3")',
+         "uv2_scale = Vector3(0.5, 0.5, 0.5)", "roughness = 0.95"]
+
 worn("asphalt_worn", 2048, 34, 1100, .45)
 worn("asphalt_walk", 1024, 14, 320, .4, .8)
-# Материалы асфальта и земли собирает make_ground_materials.py
+material("asphalt_worn", ["albedo_color = Color(0.72, 0.71, 0.69, 1)", *GRAIN, tiled(9)], ["asphalt_worn", "asphalt", "asphalt_n"])
+material("asphalt_walk", ["albedo_color = Color(0.78, 0.765, 0.74, 1)", *GRAIN, tiled(5)], ["asphalt_walk", "asphalt", "asphalt_n"])
+material("asphalt_patch", ["albedo_color = Color(0.43, 0.425, 0.42, 1)", "roughness = 0.9", "normal_enabled = true",
+                           'normal_texture = ExtResource("2")', tiled(1.6)], ["asphalt", "asphalt_n"])
 
 N = 1024
 # Белёный бордюр: известь по бетону, сколы и грязь. Плитка 2 x 2 м.
@@ -78,6 +85,7 @@ clod = noise(N, 12, 120, .7)
 rgb = (.36 + .05 * clod + .03 * noise(N, 2, 9))[..., None] * np.array([1, .8, .59])
 leaf = np.clip((noise(N, 20, 90, .5) - 1.7) * 3, 0, 1)[..., None]
 save("soil", rgb * (1 - leaf) + np.array([.38, .42, .2]) * leaf)
+material("soil", ["roughness = 1.0", "metallic_specular = 0.1", tiled(2)], ["soil"])
 # Стёртая разметка
 wear = np.clip((.6 * noise(N, 4, 60, .8) + .7 * noise(N, 60, 260, .2) + 1.05) * 2.2, 0, 1)
 rgb = np.repeat((.86 + .03 * noise(N, 3, 30))[..., None], 3, 2)
