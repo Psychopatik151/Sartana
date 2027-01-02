@@ -17,6 +17,7 @@ const ASPHALT := "asphalt"
 const WALKWAY := "asphalt_walk"
 const CLEAR := Vector2(1.9, 0.8)  # ширина и высота коридора, который должен быть свободен
 const RETRY_BLOCKED := 120.0  # с, через столько перегороженный участок проверят снова
+const RETRY_CLOSED := 25.0  # с, а место, где кто-то стоял, раньше: он мог уйти
 
 var ready_to_use := false
 var terrain: Terrain3D
@@ -111,7 +112,7 @@ func avoid(at: Vector3) -> void:
 	var id := _closest(at)
 	if id >= 0:
 		_graph.set_point_disabled(id)
-		_closed[id] = Time.get_ticks_msec() + int(RETRY_BLOCKED * 1000.0)
+		_closed[id] = Time.get_ticks_msec() + int(RETRY_CLOSED * 1000.0)
 
 
 ## Высота дороги или земли в этом месте. Под колёсами дороги чуть выше рельефа.

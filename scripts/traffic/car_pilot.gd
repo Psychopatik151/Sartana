@@ -348,7 +348,7 @@ func _check_progress(delta: float) -> void:
 ## Дальше не проехать: назад и в объезд. Если не выходит раз за разом, встаёт на дорогу неподалёку.
 func _give_up() -> void:
 	_fails += 1
-	if _fails > (1 if gliding else TRIES) and not _is_seen() or _fails > TRIES * 2:
+	if _fails > (0 if gliding else TRIES) and not _is_seen() or _fails > TRIES * 2:
 		_fails = 0
 		place_on_road(car.global_position, 30.0)
 		_resume()
@@ -458,7 +458,7 @@ func _ground(at: Vector3) -> float:
 
 
 func _put(spot: Vector3) -> bool:
-	var exits := road_map.exits(spot)
+	var exits := Array(road_map.exits(spot)).filter(func(to: Vector3) -> bool: return _flat(to - spot) > 1.0)
 	if exits.is_empty():
 		return false
 	var land := road_map.height(spot, [car.get_rid()])

@@ -69,7 +69,8 @@ func _go() -> void:
 	_rest = 3.0
 	_no_way += 1
 	if _no_way > 2 and pilot.gliding:  # заперт со всех сторон, а герой далеко и не видит
-		pilot.place_on_road(car.global_position, 60.0)
+		_no_way = 0
+		pilot.place_on_road(_hero().global_position, 120.0)
 
 
 func _on_arrived() -> void:
