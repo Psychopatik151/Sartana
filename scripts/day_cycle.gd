@@ -87,6 +87,11 @@ func total_minutes() -> float:
 	return (days * 24.0 + hour) * 60.0
 
 
+## Переводит часы вперёд на столько часов. Полночь и день недели учтёт _process.
+func skip(hours: float) -> void:
+	hour += maxf(hours, 0.0)
+
+
 ## Идёт ли сейчас время от часа from до часа to. Промежуток может переходить через полночь.
 func is_between(from: float, to: float) -> bool:
 	return hour >= from and hour < to if from <= to else hour >= from or hour < to

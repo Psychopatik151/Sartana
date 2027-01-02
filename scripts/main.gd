@@ -21,6 +21,7 @@ var _labels := Node3D.new()
 ## Велосипеды и доступ к машинам лежат отдельной сценой, чтобы не мешать правкам карты.
 var _transport: Transport = preload("res://world/transport.tscn").instantiate()
 var _minimap: Minimap = preload("res://scenes/minimap.tscn").instantiate()
+var _police: Police = preload("res://scenes/police/police.tscn").instantiate()
 var _wallet: Wallet = preload("res://scenes/wallet.tscn").instantiate()
 
 @onready var _terrain: Terrain3D = $Terrain3D
@@ -39,6 +40,11 @@ func _ready() -> void:
 	_minimap.places = CONTROL_POINTS
 	add_child(_minimap)
 	add_child(_wallet)
+	_police.terrain = _terrain
+	_police.player = _player
+	_police.transport = _transport
+	_police.day = _day
+	add_child(_police)
 	add_child(_labels)
 	for title: String in CONTROL_POINTS:
 		var point: Vector2 = CONTROL_POINTS[title]
