@@ -29,6 +29,7 @@
 [ext_resource type="PackedScene" path="res://world/sparta.tscn" id="21_sparta"]
 [ext_resource type="PackedScene" path="res://world/school_lights.tscn" id="22_school_lights"]
 [ext_resource type="PackedScene" path="res://world/school_moped.tscn" id="16_moped"]
+[ext_resource type="PackedScene" path="res://world/memorial.tscn" id="23_memorial"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.29, 0.5, 0.78, 1)
@@ -208,3 +209,5 @@ street = NodePath("../StreetKurkchi")
 [node name="SchoolLights" parent="." instance=ExtResource("22_school_lights")]
 position = Vector3(407.2, 14.266, 278.17)
 rotation = Vector3(0, -1.2501, 0)
+
+[node name="Memorial" parent="." instance=ExtResource("23_memorial")]

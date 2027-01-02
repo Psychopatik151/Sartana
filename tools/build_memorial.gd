@@ -224,7 +224,7 @@ func _fences() -> void:
 			var level := maxf(_ground(p), _ground(q))
 			for leaf: Array in [["gate", 0.0], ["wicket", 3.5]]:
 				var node := _instance("res://assets/models/props/%s_%s.glb" % [leaf[0], gate[1]])
-				var spot := p + way * leaf[1]
+				var spot: Vector2 = p + way * leaf[1]
 				node.position = Vector3(spot.x, level, spot.y)
 				node.rotation.y = -way.angle()
 				_add(group, node, leaf[0])
