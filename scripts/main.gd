@@ -34,6 +34,8 @@ var _police: Police = preload("res://scenes/police/police.tscn").instantiate()
 var _wallet: Wallet = preload("res://scenes/wallet.tscn").instantiate()
 var _needs: HeroNeeds = preload("res://scenes/needs.tscn").instantiate()
 var _body: BodyShape = preload("res://scenes/body_shape.tscn").instantiate()
+## Реалистичная картинка, F6 листает варианты и прежний вид.
+var _realism := Realism.new()
 var _save := SaveGame.new()
 var _pause: PauseMenu = preload("res://scenes/pause_menu.tscn").instantiate()
 
@@ -64,6 +66,9 @@ func _ready() -> void:
 	add_child(_needs)
 	_weather.day = _day
 	add_child(_weather)
+	_realism.day = _day
+	_realism.weather = _weather
+	_realism.world = $WorldEnvironment
 	_lamps.terrain = _terrain
 	add_child(_lamps)
 	_night_people.day_crowd = $NpcKurkchi
@@ -74,6 +79,7 @@ func _ready() -> void:
 	_police.transport = _transport
 	_police.day = _day
 	add_child(_police)
+	add_child(_realism)
 	_body.player = _player
 	_body.transport = _transport
 	add_child(_body)
