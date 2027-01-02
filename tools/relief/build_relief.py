@@ -321,6 +321,8 @@ clay = smooth((steepness - .32) / .35)[..., None] * (1 - quarter[..., None]) * (
 hollow = np.clip((after - gaussian_filter(after, 5)) * .55, -.14, .10) * (1 - .6 * quarter)
 new = paint[..., :3] * (1 - clay * .6) + np.array((158, 128, 84)) * clay * .6
 new *= 1 + hollow[..., None] * (~(building | water | road))[..., None]  # цвет дорог не трогаем: по нему ездят машины и рисуется мини-карта
+dry = smooth((after - lv + .1) / .25) * known * water  # берег и насыпь были закрашены как вода
+new += (np.array((134, 122, 84)) - new) * dry[..., None]
 paint[..., :3] = np.clip(new, 0, 255)
 
 after.astype("<f4").tofile(OUT / "after.f32")
