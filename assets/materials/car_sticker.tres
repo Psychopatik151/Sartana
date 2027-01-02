@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/car_sticker.png" id="1"]
+
+[resource]
+render_priority = 1
+transparency = 1
+cull_mode = 2
+albedo_color = Color(0.95, 0.95, 0.94, 1)
+albedo_texture = ExtResource("1")
+roughness = 0.5
+texture_repeat = false

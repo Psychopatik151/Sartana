@@ -2,6 +2,8 @@
 
 Машина (`assets/models/car_2103`): [Soviet Car. VAZ-2103 Zhiguli](https://sketchfab.com/3d-models/0afaec0b8352486b836e921c77381859), автор [assg709](https://sketchfab.com/assg709), лицензия [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Изменено: размер, материалы и цвета, отдельные колёса и руль, убраны шторки, добавлен вымышленный украинский номер.
 
+Копейка (`assets/models/car_2101`) сделана из той же модели assg709, лицензия та же, CC BY 4.0. Изменено: фары, решётка, подфарники, задние фонари, отделка, цвета и номер, добавлена наклейка.
+
 Машина (`assets/models/car_2114`): сделана из [Lada Samara Vaz 2108](https://sketchfab.com/3d-models/8fea11575f0845fa99e7db14ecb23fe2), автор [CristianMFQ](https://sketchfab.com/cristianFQ), лицензия [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Изменено: пять дверей вместо трёх, передок, бамперы, молдинги и спойлер как у ВАЗ-2114, материалы и цвета, отдельные колёса и руль, меньше треугольников, добавлен вымышленный украинский номер.
 
 | Что | Источник | Лицензия |
