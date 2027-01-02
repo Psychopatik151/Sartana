@@ -31,9 +31,9 @@ func _ready() -> void:
 func say(kind: StringName, important := false) -> bool:
 	if not important and _silence > 0.0:
 		return false
-	var crowd := get_tree().get_first_node_in_group(&"crowd") as NpcCrowd
-	if crowd and crowd.is_talking():
-		return false
+	for crowd: NpcCrowd in get_tree().get_nodes_in_group(&"crowd"):
+		if crowd.is_talking():
+			return false
 	var line := _take(kind)
 	if line.is_empty():
 		return false

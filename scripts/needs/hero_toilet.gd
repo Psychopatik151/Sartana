@@ -16,7 +16,7 @@ const LONG := 7.0
 const LOOK := 0.6  # с между проверками, кто видит
 const LINE_TIME := 4.0
 const SIDE_VIEW := 1.1  # рад, на столько можно повернуть камеру в сторону
-const STREAM_PLACE := Vector3(0.0, 0.84, 0.22)
+const STREAM_PLACE := Vector3(0.0, 0.8, 0.2)
 const PUDDLE_AHEAD := 0.85
 const PUDDLE_SIZE := 0.75
 const PUDDLE_LIFE := 45.0
@@ -82,9 +82,7 @@ func _stop() -> void:
 	_sound.stop()
 	_puddle = null
 	_needs.player.frozen = false
-	var crowd := _crowd()
-	if crowd:
-		crowd.kids_look_away = false
+	_hide_from_kids(false)
 	create_tween().tween_property(_pose, "influence", 0.0, 0.3)
 
 
@@ -141,23 +139,22 @@ func _add_puddle(place: Transform3D) -> void:
 
 # --- свидетели ---
 
-func _crowd() -> NpcCrowd:
-	return get_tree().get_first_node_in_group(&"crowd") as NpcCrowd
+func _hide_from_kids(on: bool) -> void:
+	for crowd: NpcCrowd in get_tree().get_nodes_in_group(&"crowd"):
+		crowd.kids_look_away = on
 
 
 ## За раз замечает один ближайший, чтобы реплики не звучали хором.
 func _look_for_witness() -> void:
-	var crowd := _crowd()
-	if not crowd:
-		return
-	crowd.kids_look_away = true
+	_hide_from_kids(true)
 	var best := see_distance
 	var found: Npc
-	for npc in crowd.people:
-		var distance := npc.global_position.distance_to(global_position)
-		if distance < best and npc.is_adult() and npc not in _seen and npc.can_react() and npc.sees(crowd.player_head):
-			best = distance
-			found = npc
+	for crowd: NpcCrowd in get_tree().get_nodes_in_group(&"crowd"):
+		for npc in crowd.people:
+			var distance := npc.global_position.distance_to(global_position)
+			if distance < best and npc.is_adult() and npc not in _seen and npc.can_react() and npc.sees(crowd.player_head):
+				best = distance
+				found = npc
 	if not found:
 		return
 	_seen.append(found)
