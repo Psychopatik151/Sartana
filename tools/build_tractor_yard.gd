@@ -29,9 +29,11 @@ const TRACTORS := [
 ]
 
 ## Сплошной забор со стороны школы, по месту снесённого длинного корпуса. Обычная плита вдоль улицы, дальше высокая.
-## Последние два отрезка идут вплотную к кованой школьной ограде: сквозь неё двор был бы виден.
+## У стадиона он заменяет кованую ограду. На стыках бетонные упоры, сверху колючая проволока.
 const STREET_WALL := [Vector2(462.3, 206.6), Vector2(450.9, 209.6)]
 const SCHOOL_WALL := [Vector2(450.9, 209.6), Vector2(476.67, 306.8), Vector2(520.9, 295.2), Vector2(530.4, 333.43), Vector2(535.43, 355.53)]
+## Большое дерево у забора со стороны школы: место и размер.
+const BIG_TREE := [Vector2(452.45, 229.9), 1.35]
 const CHUNK := 6  # плит в одном куске: кусок рисуется за один вызов
 ## Где стоял корпус: там растёт редкая трава.
 const OLD_HOUSE := [Vector2(462.3, 206.6), Vector2(450.9, 209.6), Vector2(476.8, 307.3), Vector2(506.7, 299.4), Vector2(503.5, 287.3),
@@ -71,6 +73,11 @@ func _initialize() -> void:
 	_wall(yard, wall, body, STREET_WALL, "fence_concrete", 2.5, "street")
 	_wall(yard, wall, body, SCHOOL_WALL, "fence_concrete_high", 2.95, "school")
 	_grass(yard)
+	var tree := _instance("res://assets/models/vegetation/tree_walnut.glb")
+	tree.position = _ground(BIG_TREE[0])
+	tree.rotation.y = 0.7
+	tree.scale = Vector3.ONE * BIG_TREE[1]
+	_add(yard, yard, tree, "БольшоеДерево")
 	var scene := PackedScene.new()
 	scene.pack(yard)
 	print(SCENE, " ", error_string(ResourceSaver.save(scene, SCENE)))
@@ -130,6 +137,12 @@ func _wall(yard: Node, group: Node, body: Node, points: Array, model: String, to
 	var panel := _mesh(model)
 	var base := _mesh("fence_concrete_foot")
 	var post := _mesh("fence_concrete_post")
+	var buttress := _mesh("fence_buttress")
+	var coping := _mesh("fence_coping")
+	var bracket := _mesh("fence_bracket")
+	var wire := _mesh("fence_barbed_wire")
+	var fit := Basis.from_scale(Vector3(1, top / 2.95, 1))  # детали сделаны под высокую плиту
+	var lower := Vector3(0, top - 2.95, 0)
 	for k in points.size() - 1:
 		var a: Vector2 = points[k]
 		var b: Vector2 = points[k + 1]
@@ -139,6 +152,7 @@ func _wall(yard: Node, group: Node, body: Node, points: Array, model: String, to
 		var step := a.distance_to(b) / count
 		for first in range(0, count, CHUNK):
 			var tool := SurfaceTool.new()
+			var wires := SurfaceTool.new()
 			var origin := _ground(a + dir * step * first)
 			var put := func(mesh: Mesh, at: Vector3, basis: Basis) -> void:
 				tool.append_from(mesh, 0, Transform3D(basis, at - origin))
@@ -147,6 +161,24 @@ func _wall(yard: Node, group: Node, body: Node, points: Array, model: String, to
 				var q := _ground(a + dir * step * (i + 1))
 				var level := (p.y + q.y) / 2
 				put.call(panel, Vector3(p.x, level, p.z), turn * Basis.from_scale(Vector3(step / PANEL, 1, 1)))
+				put.call(coping, Vector3(p.x, level, p.z) + lower, turn * Basis.from_scale(Vector3(step / PANEL, 1, 1)))
+				# на углах проволока тянется до проволоки соседнего отрезка
+				var from := -_corner(points, k) if i == 0 else 0.0
+				var to := step + (_corner(points, k + 1) if i == count - 1 else 0.0)
+				var rise := Basis(Vector3(1, (q.y - p.y) / step, 0), Vector3.UP, Vector3.BACK)
+				var start := p + Vector3(dir.x, (q.y - p.y) / step, dir.y) * from
+				wires.append_from(wire, 0, Transform3D(turn * rise * Basis.from_scale(Vector3((to - from) / PANEL, 1, 1)), start + lower - origin))
+				wires.append_from(bracket, 0, Transform3D(turn, p + lower - origin))
+				if i == count - 1:
+					wires.append_from(bracket, 0, Transform3D(turn, q + lower - origin))
+				if i > 0:
+					put.call(buttress, p, turn * fit)
+					var stop := CollisionShape3D.new()
+					stop.shape = BoxShape3D.new()
+					stop.shape.size = Vector3(0.4, top + 0.5, 0.6)
+					stop.position = p + turn * Vector3(0, top / 2 - 0.25, 0.35)
+					stop.basis = turn
+					_add(yard, body, stop, "Упор")
 				if i > 0:
 					put.call(base, p, turn)
 				elif top > 2.6:
@@ -168,6 +200,24 @@ func _wall(yard: Node, group: Node, body: Node, points: Array, model: String, to
 			node.mesh = mesh
 			node.position = origin
 			_add(yard, group, node, "Забор")
+			wires.set_material(wire.surface_get_material(0))
+			var barbed := MeshInstance3D.new()
+			barbed.mesh = wires.commit()
+			path = OUT + "wire_%s_%d_%d.res" % [file, k, first / CHUNK]
+			ResourceSaver.save(barbed.mesh, path, ResourceSaver.FLAG_COMPRESS)
+			barbed.mesh.take_over_path(path)
+			barbed.position = origin
+			barbed.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			barbed.visibility_range_end = 110.0  # дальше её всё равно не разглядеть
+			_add(yard, group, barbed, "Проволока")
+
+
+## Насколько удлинить проволоку на углу забора: она висит с наружной стороны. Внутри угла длина отрицательная.
+func _corner(points: Array, k: int) -> float:
+	if k == 0 or k == points.size() - 1:
+		return 0.0
+	var turn: float = (points[k] - points[k - 1]).angle_to(points[k + 1] - points[k])
+	return -0.28 * tan(turn / 2)
 
 
 ## Редкая трава и бурьян на месте корпуса.

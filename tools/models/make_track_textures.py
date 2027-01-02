@@ -18,7 +18,7 @@ from shapely.geometry import Polygon
 TEX = Path("assets/textures")
 X0, Z0, W, H, PX = 426, 316, 76, 57, .05  # те же числа в tools/build_stadium.gd
 WIDTH = 5.0  # как у рыжей полосы на земле
-HOLES = 70
+HOLES = 12  # дорожка старая, но ухоженная: выбоин немного
 rng = np.random.default_rng(1986)
 nx, nz = round(W / PX), round(H / PX)
 
@@ -44,9 +44,9 @@ def draw(polygon):
 track = Polygon(next(a["points"] for a in json.load(open("tools/street_vectors.json", encoding="utf-8"))["areas"] if a["class"] == "track"))
 ring = signed(draw(track) & ~draw(track.buffer(-WIDTH)))
 
-# Край выкрошен: мелкие сколы везде, местами откусаны большие куски
-bite = np.clip(field(5) - .75, 0, 1.3) * .95
-edge = signed(ring - .12 - .13 * np.abs(field(.7)) - .05 * np.abs(field(.25)) - bite > 0)
+# Край почти целый, по нему стоит бордюр: мелкие сколы, изредка откусан кусок
+bite = np.clip(field(5) - 1.7, 0, 1) * .5
+edge = signed(ring - .02 - .03 * np.abs(field(.7)) - .02 * np.abs(field(.25)) - bite > 0)
 
 # Ямы: неровные пятна, часть кучками
 yy, xx = np.mgrid[0:nz, 0:nx] * PX
@@ -62,15 +62,15 @@ while len(spots) < HOLES:
     if not (0 <= i < nz and 0 <= j < nx) or ring[i, j] < .5:
         continue
     spots.append((x, z))
-    r, turn, long = rng.choice([.28, .45, .7, .95], p=[.35, .35, .2, .1]), rng.uniform(0, np.pi), rng.uniform(1, 1.7)
+    r, turn, long = rng.choice([.2, .3, .42], p=[.45, .35, .2]), rng.uniform(0, np.pi), rng.uniform(1, 1.7)
     dx, dz = xx - x, yy - z
     u, v = dx * np.cos(turn) + dz * np.sin(turn), dz * np.cos(turn) - dx * np.sin(turn)
     holes |= np.hypot(u / long, v) + .2 * rough * r + .05 * rim < r
 pit = signed(holes)
 
 near = np.exp(-np.clip(-pit, 0, None) / .8)  # вокруг ям асфальт рассыпается
-damage = np.clip(.5 + .3 * field(4) + .6 * near + .35 * np.exp(-np.clip(edge, 0, None) / .5), 0, 1)
-grass = np.clip(.28 + .3 * field(2.5) + .6 * np.exp(-np.clip(edge, 0, None) / .45) - .5 * (pit > -.1), 0, 1)
+damage = np.clip(.2 + .17 * field(4) + .5 * near + .12 * np.exp(-np.clip(edge, 0, None) / .5), 0, 1)
+grass = np.clip(.08 + .2 * field(2.5) + .4 * np.exp(-np.clip(edge, 0, None) / .45) - .5 * (pit > -.1), 0, 1)
 far = lambda d: np.clip(.5 + d / 2, 0, 1)
 Image.fromarray((np.dstack([far(edge), far(pit), damage, grass]) * 255 + .5).astype("uint8")).save(TEX / "track_wear.png", optimize=True)
 
