@@ -128,6 +128,11 @@ func total_minutes() -> float:
 	return (days * 24.0 + hour) * 60.0
 
 
+## Переводит часы вперёд на столько часов. Полночь и день недели учтёт _process.
+func skip(hours: float) -> void:
+	hour += maxf(hours, 0.0)
+
+
 ## Сколько игровых часов проходит за столько настоящих секунд. Нужно тому, кто в пути: шагает он в настоящем времени.
 func hours_in(seconds: float) -> float:
 	return seconds * 24.0 / (day_minutes * 60.0) if day_minutes > 0.0 else seconds / 120.0

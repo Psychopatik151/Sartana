@@ -25,6 +25,7 @@ var _yablochko: Car = preload("res://world/yablochko.tscn").instantiate()
 ## Велосипеды и доступ к машинам лежат отдельной сценой, чтобы не мешать правкам карты.
 var _transport: Transport = preload("res://world/transport.tscn").instantiate()
 var _minimap: Minimap = preload("res://scenes/minimap.tscn").instantiate()
+var _police: Police = preload("res://scenes/police/police.tscn").instantiate()
 var _wallet: Wallet = preload("res://scenes/wallet.tscn").instantiate()
 var _body: BodyShape = preload("res://scenes/body_shape.tscn").instantiate()
 
@@ -45,6 +46,11 @@ func _ready() -> void:
 	_minimap.places = CONTROL_POINTS
 	add_child(_minimap)
 	add_child(_wallet)
+	_police.terrain = _terrain
+	_police.player = _player
+	_police.transport = _transport
+	_police.day = _day
+	add_child(_police)
 	_body.player = _player
 	_body.transport = _transport
 	add_child(_body)
